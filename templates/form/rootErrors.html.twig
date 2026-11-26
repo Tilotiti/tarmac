@@ -1,0 +1,13 @@
+{% use "bootstrap_5_layout.html.twig" %}
+
+{# Erreurs globales du formulaire (jeton CSRF expiré, règle portant sur l'ensemble,
+   erreur remontée d'une collection) : affichées en tête, quel que soit le gabarit.
+   Un gabarit qui rend ses champs un par un n'a donc plus à appeler form_errors(form).
+   Les formulaires GET (filtres de liste) restent muets : une valeur de filtre périmée
+   dans une URL ne doit pas afficher d'alerte. #}
+{% block form_start %}
+	{{- parent() -}}
+	{%- if method|upper != 'GET' -%}
+		{{- form_errors(form) -}}
+	{%- endif -%}
+{% endblock %}

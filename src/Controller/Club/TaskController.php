@@ -125,17 +125,6 @@ class TaskController extends ExtendedController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Ensure at least one subtask
-            if ($task->getSubTasks()->count() === 0) {
-                $this->addFlash('error', 'atLeastOneSubTaskRequired');
-                return $this->render('club/task/new.html.twig', [
-                    'club' => $club,
-                    'task' => $task,
-                    'anomaly' => $anomaly,
-                    'form' => $form,
-                ]);
-            }
-
             // Security check: non-pilots cannot create tasks for aircraft equipment
             $isPilot = $this->isGranted('PILOT');
             if (!$isPilot && $task->getEquipment()->getType()->isAircraft()) {

@@ -1,6 +1,7 @@
 twig:
     file_name_pattern: "*.twig"
-    form_themes: ["bootstrap_5_layout.html.twig", "form/time_spent_type.html.twig"]
+    # rootErrors en dernier : time_spent_type réimporte le form_start de Bootstrap
+    form_themes: ["bootstrap_5_layout.html.twig", "form/time_spent_type.html.twig", "form/rootErrors.html.twig"]
     globals:
         subdomainService: '@App\Service\SubdomainService'
 
