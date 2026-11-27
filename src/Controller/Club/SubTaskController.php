@@ -380,6 +380,13 @@ class SubTaskController extends ExtendedController
                 return $this->redirectToRoute('club_subtask_show', ['taskId' => $task->getId(), 'id' => $subTask->getId()]);
             }
 
+            // Une ligne envoyée sans membre n'est pas enregistrable : on l'écarte, comme la clôture en masse
+            foreach ($subTask->getContributions()->toArray() as $contribution) {
+                if ($contribution->getMembership() === null) {
+                    $subTask->removeContribution($contribution);
+                }
+            }
+
             // If no contributions, auto-create one for doneBy
             if ($subTask->getContributions()->isEmpty() && $doneByMembership instanceof Membership) {
                 $subTask->addContribution(
