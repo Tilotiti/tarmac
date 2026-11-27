@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "var/log/dompdf.html"
+        ],
+        "createdAt": "2026-11-27T11:29:19.963Z",
+        "reason": "user confirmed: journal généré par Dompdf pendant les tests, ignoré par Git, jamais affiché à un utilisateur"
+      }
+    ]
+  }
+}
