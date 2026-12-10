@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\AerodromeRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Intl\Countries;
 use function Symfony\Component\String\u;
 
 #[ORM\Entity(repositoryClass: AerodromeRepository::class)]
@@ -29,13 +30,17 @@ class Aerodrome
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $municipality = null;
 
+    /** Code ISO 3166-1 alpha-2 (FR, CH…). */
+    #[ORM\Column(length: 2)]
+    private string $country = 'FR';
+
     #[ORM\Column]
     private float $latitude = 0.0;
 
     #[ORM\Column]
     private float $longitude = 0.0;
 
-    /** Nom + commune + OACI en ASCII minuscule, pour une recherche insensible aux accents. */
+    /** Nom + commune + pays + OACI en ASCII minuscule, pour une recherche insensible aux accents. */
     #[ORM\Column(length: 512)]
     private string $searchIndex = '';
 
@@ -56,6 +61,15 @@ class Aerodrome
     public function setName(string $name): static { $this->name = $name; return $this; }
     public function getMunicipality(): ?string { return $this->municipality; }
     public function setMunicipality(?string $municipality): static { $this->municipality = $municipality; return $this; }
+    public function getCountry(): string { return $this->country; }
+    public function setCountry(string $country): static { $this->country = $country; return $this; }
+
+    /** Ex. « Suisse » pour CH. */
+    public function getCountryName(): string
+    {
+        return Countries::exists($this->country) ? Countries::getName($this->country, 'fr') : $this->country;
+    }
+
     public function getLatitude(): float { return $this->latitude; }
     public function setLatitude(float $latitude): static { $this->latitude = $latitude; return $this; }
     public function getLongitude(): float { return $this->longitude; }
@@ -64,7 +78,7 @@ class Aerodrome
 
     public function refreshSearchIndex(): static
     {
-        $this->searchIndex = self::normalizeForSearch(implode(' ', array_filter([$this->name, $this->municipality, $this->icaoCode])));
+        $this->searchIndex = self::normalizeForSearch(implode(' ', array_filter([$this->name, $this->municipality, $this->getCountryName(), $this->icaoCode])));
 
         return $this;
     }
@@ -72,12 +86,21 @@ class Aerodrome
     /**
      * Ex. si le nom contient la commune : « Megève Altiport · LFHM ».
      * Ex. sinon, la commune est ajoutée entre parenthèses : « Altiport (Megève) · LFHM ».
+     * Ex. hors de France, le pays suit la commune : « Montricher Airfield (Suisse) · LSTR ».
      */
     public function getLabel(): string
     {
-        $label = $this->name;
+        $place = [];
         if ($this->municipality !== null && mb_stripos($this->name, $this->municipality) === false) {
-            $label .= ' (' . $this->municipality . ')';
+            $place[] = $this->municipality;
+        }
+        if ($this->country !== 'FR') {
+            $place[] = $this->getCountryName();
+        }
+
+        $label = $this->name;
+        if ($place !== []) {
+            $label .= ' (' . implode(', ', $place) . ')';
         }
         if ($this->icaoCode !== null) {
             $label .= ' · ' . $this->icaoCode;
