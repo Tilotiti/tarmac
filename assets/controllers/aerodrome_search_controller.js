@@ -63,7 +63,7 @@ export default class extends Controller {
             name.textContent = item.name;
             button.appendChild(name);
 
-            const meta = [item.municipality, item.icaoCode].filter(Boolean).join(' · ');
+            const meta = [item.municipality, item.country, item.icaoCode].filter(Boolean).join(' · ');
             if (meta !== '') {
                 const details = document.createElement('span');
                 details.className = 'aerodrome-results__meta';

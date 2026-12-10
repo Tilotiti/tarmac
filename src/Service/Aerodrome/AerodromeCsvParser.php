@@ -4,10 +4,20 @@ namespace App\Service\Aerodrome;
 
 /**
  * Lit le fichier airports.csv d'OurAirports (domaine public) et ne garde
- * que les terrains d'un pays, des types susceptibles d'accueillir un club.
+ * que les terrains des pays retenus, des types susceptibles d'accueillir un club.
  */
 final class AerodromeCsvParser
 {
+    /**
+     * Union européenne, Espace économique européen, Suisse et Royaume-Uni.
+     * Les départements d'outre-mer ont leur propre code dans la source (GP, RE…) : ils restent hors liste.
+     */
+    public const COUNTRIES = [
+        'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
+        'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
+        'IS', 'LI', 'NO',
+        'CH', 'GB',
+    ];
     private const TYPES = ['small_airport', 'medium_airport', 'large_airport'];
     private const COLUMNS = ['id', 'type', 'name', 'latitude_deg', 'longitude_deg', 'iso_country', 'municipality', 'icao_code', 'gps_code'];
 
@@ -38,9 +48,11 @@ final class AerodromeCsvParser
     ];
 
     /**
-     * @return iterable<array{sourceId: int, icaoCode: ?string, name: string, municipality: ?string, latitude: float, longitude: float}>
+     * @param list<string> $countries codes ISO 3166-1 alpha-2
+     *
+     * @return iterable<array{sourceId: int, icaoCode: ?string, name: string, municipality: ?string, country: string, latitude: float, longitude: float}>
      */
-    public function parse(string $path, string $country = 'FR'): iterable
+    public function parse(string $path, array $countries = self::COUNTRIES): iterable
     {
         $handle = fopen($path, 'r');
         if ($handle === false) {
@@ -60,7 +72,8 @@ final class AerodromeCsvParser
             }
 
             while (($row = fgetcsv($handle, escape: '')) !== false) {
-                if (($row[$index['iso_country']] ?? '') !== $country) {
+                $country = $row[$index['iso_country']] ?? '';
+                if (!in_array($country, $countries, true)) {
                     continue;
                 }
                 if (!in_array($row[$index['type']] ?? '', self::TYPES, true)) {
@@ -82,6 +95,7 @@ final class AerodromeCsvParser
                     'icaoCode' => $icao === '' ? null : $icao,
                     'name' => trim((string) $row[$index['name']]),
                     'municipality' => $municipality === '' ? null : $municipality,
+                    'country' => $country,
                     'latitude' => (float) $row[$index['latitude_deg']],
                     'longitude' => (float) $row[$index['longitude_deg']],
                 ];

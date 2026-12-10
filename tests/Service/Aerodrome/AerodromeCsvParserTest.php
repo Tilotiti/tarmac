@@ -7,12 +7,22 @@ use PHPUnit\Framework\TestCase;
 
 class AerodromeCsvParserTest extends TestCase
 {
-    public function testKeepsOnlyFrenchAirportsOfAcceptedTypes(): void
+    public function testKeepsOnlyAirportsOfAcceptedCountriesAndTypes(): void
     {
         $rows = iterator_to_array((new AerodromeCsvParser())->parse(__DIR__ . '/../../fixtures/airports-sample.csv'), false);
 
-        $this->assertCount(3, $rows);
-        $this->assertSame([4145, 4104, 28915], array_column($rows, 'sourceId'));
+        // Berlin et Montricher entrent, le terrain russe reste dehors.
+        $this->assertSame([4145, 4104, 2212, 28915, 29516], array_column($rows, 'sourceId'));
+        $this->assertSame(['FR', 'FR', 'DE', 'FR', 'CH'], array_column($rows, 'country'));
+    }
+
+    public function testFiltersOnGivenCountries(): void
+    {
+        $rows = iterator_to_array((new AerodromeCsvParser())->parse(__DIR__ . '/../../fixtures/airports-sample.csv', ['CH']), false);
+
+        $this->assertSame([29516], array_column($rows, 'sourceId'));
+        $this->assertSame('LSTR', $rows[0]['icaoCode']);
+        $this->assertSame('Montricher', $rows[0]['municipality']);
     }
 
     public function testMapsColumnsAndNullsEmptyValues(): void
@@ -30,8 +40,8 @@ class AerodromeCsvParserTest extends TestCase
     {
         $rows = iterator_to_array((new AerodromeCsvParser())->parse(__DIR__ . '/../../fixtures/airports-sample.csv'), false);
 
-        $this->assertSame('LFJT', $rows[2]['icaoCode']);
-        $this->assertSame('Le Louroux', $rows[2]['municipality']);
+        $this->assertSame('LFJT', $rows[3]['icaoCode']);
+        $this->assertSame('Le Louroux', $rows[3]['municipality']);
     }
 
     public function testFailsOnMissingColumn(): void

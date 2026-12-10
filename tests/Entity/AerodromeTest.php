@@ -45,7 +45,27 @@ class AerodromeTest extends TestCase
             ->setIcaoCode('LFHM')
             ->refreshSearchIndex();
 
-        $this->assertSame('megeve altiport megeve lfhm', $aerodrome->getSearchIndex());
+        $this->assertSame('megeve altiport megeve france lfhm', $aerodrome->getSearchIndex());
+    }
+
+    public function testLabelAndSearchIndexNameTheCountryOutsideFrance(): void
+    {
+        $montricher = (new Aerodrome())
+            ->setName('Montricher Airfield')
+            ->setMunicipality('Montricher')
+            ->setCountry('CH')
+            ->setIcaoCode('LSTR')
+            ->refreshSearchIndex();
+
+        $this->assertSame('Montricher Airfield (Suisse) · LSTR', $montricher->getLabel());
+        $this->assertSame('montricher airfield montricher suisse lstr', $montricher->getSearchIndex());
+
+        $altiport = (new Aerodrome())
+            ->setName('Altiport')
+            ->setMunicipality('Saanen')
+            ->setCountry('CH');
+
+        $this->assertSame('Altiport (Saanen, Suisse)', $altiport->getLabel());
     }
 
     public function testNormalizeForSearchTreatsPunctuationAsSpaces(): void

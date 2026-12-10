@@ -28,6 +28,8 @@ final class AerodromeApiController extends AbstractController
                 'name' => $aerodrome->getName(),
                 'municipality' => $aerodrome->getMunicipality(),
                 'icaoCode' => $aerodrome->getIcaoCode(),
+                // Vide pour la France : la plupart des clubs sont français
+                'country' => $aerodrome->getCountry() === 'FR' ? null : $aerodrome->getCountryName(),
             ],
             $aerodromeRepository->search($query),
         ));

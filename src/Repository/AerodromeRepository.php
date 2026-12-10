@@ -29,7 +29,10 @@ class AerodromeRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('aerodrome')
             ->andWhere('aerodrome.searchIndex LIKE :needle')
             ->setParameter('needle', '%' . addcslashes($needle, '%_') . '%')
-            ->orderBy('aerodrome.name', 'ASC')
+            // Les terrains français d'abord : sinon « Saint » remplit les 10 places de terrains étrangers
+            ->addSelect("CASE WHEN aerodrome.country = 'FR' THEN 0 ELSE 1 END AS HIDDEN outside_france")
+            ->orderBy('outside_france', 'ASC')
+            ->addOrderBy('aerodrome.name', 'ASC')
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
