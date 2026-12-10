@@ -35,6 +35,22 @@ class OnboardingApiTest extends FunctionalTestCase
         $this->assertTrue(json_decode((string) $this->client->getResponse()->getContent(), true)['available']);
     }
 
+    public function testAerodromeSearchListsFrenchAerodromesFirstAndNamesForeignCountries(): void
+    {
+        $annemasse = (new Aerodrome())->setSourceId(3)->setName('Annemasse Montricher')->setMunicipality('Annemasse')->setIcaoCode('LFLI')->setLatitude(46.1)->setLongitude(6.2)->refreshSearchIndex();
+        $montricher = (new Aerodrome())->setSourceId(4)->setName('Aaa Montricher Airfield')->setMunicipality('Montricher')->setCountry('CH')->setIcaoCode('LSTR')->setLatitude(46.5)->setLongitude(6.4)->refreshSearchIndex();
+        $this->entityManager()->persist($annemasse);
+        $this->entityManager()->persist($montricher);
+        $this->entityManager()->flush();
+        $this->client->loginUser($this->createUser('membre@example.test'));
+
+        $this->client->request('GET', $this->www('/api/aerodromes?q=montricher'));
+
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame(['LFLI', 'LSTR'], array_column($data, 'icaoCode'));
+        $this->assertSame([null, 'Suisse'], array_column($data, 'country'));
+    }
+
     public function testAerodromeSearchIgnoresHyphens(): void
     {
         $aerodrome = (new Aerodrome())->setSourceId(2)->setName('Bailleau-Armenonville')->setMunicipality('Bailleau-Armenonville')->setIcaoCode('LFFL')->setLatitude(48.5)->setLongitude(1.6)->refreshSearchIndex();
