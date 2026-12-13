@@ -19,19 +19,6 @@
 	</div>
 {% endblock %}
 
-{% block user_dropdown %}
-	{{ parent() }}
-
-	<div class="nav-item ms-2 d-flex align-items-center">
-		<a href="{{ url('public_news') }}" class="nav-link tarmac-news-link" title="{{ 'news'|trans }}" aria-label="{{ 'news'|trans }}">
-			<i class="ti ti-speakerphone"></i>
-			{% if has_unread_news() %}
-				<span class="tarmac-news-dot" aria-label="{{ 'newsUnread'|trans }}"></span>
-			{% endif %}
-		</a>
-	</div>
-{% endblock %}
-
 {% block navbar_menu %}
 	<div class="navbar-nav flex-md-row order-md-last">
 		<div class="nav-item {{ app.request.attributes.get('_route') starts with 'club_task' ? 'active' : '' }}">

@@ -69,6 +69,42 @@
     }
 }
 
+/* Le logo large de l'administration laisse la place à l'icône des nouveautés et à l'avatar */
+@media (max-width: 575.98px) {
+    .navbar-brand img.tarmac-admin-logo {
+        height: 24px !important;
+    }
+}
+
+/* Sans session, la barre porte trois icônes et « Créer mon club » : elle reste sur une ligne dès 320 px */
+@media (max-width: 767.98px) {
+    .tarmac-navbar-anonymous .tarmac-brand__tagline {
+        display: none;
+    }
+}
+@media (max-width: 575.98px) {
+    .tarmac-navbar-anonymous .navbar-brand {
+        margin-right: 0 !important;
+    }
+    .tarmac-navbar-anonymous .navbar-nav {
+        gap: 0;
+        padding-left: 0;
+    }
+    .tarmac-navbar-anonymous .navbar-nav .nav-item {
+        margin-right: 0 !important;
+    }
+    .tarmac-navbar-anonymous .navbar-nav .nav-link {
+        min-width: 44px;
+        justify-content: center;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+    .tarmac-navbar-anonymous .navbar-nav .btn {
+        padding-left: 0.375rem;
+        padding-right: 0.375rem;
+    }
+}
+
 /* Desktop navbar alignment */
 @media (min-width: 768px) {
 
@@ -3186,11 +3222,17 @@ h3, .h3 { font-size: 1.2rem; }
     height: auto;
     border-radius: var(--tblr-border-radius);
 }
-.tarmac-news-link {
+.navbar .navbar-nav .tarmac-news-link {
     position: relative;
     min-width: 44px;
-    min-height: 44px;
+    min-height: 44px; /* .navbar .nav-link de Tabler pose 2.5rem, plus précis que la classe seule */
     justify-content: center;
+}
+.tarmac-news-link,
+.tarmac-news-link:hover,
+.tarmac-news-link:focus,
+.tarmac-news-link:active {
+    text-decoration: none;
 }
 .tarmac-news-link .ti {
     font-size: 1.25rem;
