@@ -40,7 +40,7 @@
 							<p class="mb-0">
 								{{ entry.text }}
 								{% if entry.guide %}
-									<a href="{{ path('public_guide') }}">{{ 'newsSeeGuide'|trans }}</a>
+									<a href="{{ path('public_guide_page', {path: entry.guide}) }}">{{ 'newsSeeGuide'|trans }}</a>
 								{% endif %}
 							</p>
 						</div>

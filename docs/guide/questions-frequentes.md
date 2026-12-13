@@ -1,0 +1,43 @@
+---
+title: Questions fréquentes
+order: 90
+description: Les réponses aux questions que les membres posent le plus souvent.
+routes: [public_reset_password_request, public_reset_password]
+---
+
+## Tarmac marche-t-il sur un téléphone ?
+
+Oui. Tarmac est pensé d'abord pour le téléphone, pour servir à l'atelier et au hangar. Si un écran vous gêne, signalez-le à votre gestionnaire.
+
+## Où voir ce qui change dans Tarmac ?
+
+Ouvrez **Nouveautés** dans votre menu utilisateur, en haut à droite. La page est publique : vous la lisez aussi sans être connecté. Dans votre club, l'icône du porte-voix porte un point rouge quand un article vous attend. Le point disparaît dès que vous ouvrez la page.
+
+## J'ai oublié mon mot de passe.
+
+1. Sur la page de connexion, cliquez sur **Mot de passe oublié ?**.
+2. Saisissez votre adresse e-mail et cliquez sur **Envoyer le lien de réinitialisation**.
+3. Ouvrez l'e-mail et cliquez sur le lien.
+4. Choisissez un nouveau mot de passe et cliquez sur **Réinitialiser mon mot de passe**.
+
+Le lien reste valable une heure.
+
+## Je suis dans plusieurs clubs. Comment passer de l'un à l'autre ?
+
+Ouvrez votre menu utilisateur, en haut à droite, puis **Mes clubs**. Chaque club a sa propre adresse, par exemple `https://mon-club.tarmac.center`.
+
+## J'ai noté du temps par erreur. Comment l'annuler ?
+
+Ouvrez la sous-tâche concernée. Dans le bloc **Ma contribution**, cliquez sur **Supprimer ma contribution**, ou corrigez le temps puis **Mettre à jour mon temps**.
+
+## Je ne vois pas le menu « Plans d'entretien ».
+
+Le menu est réservé aux gestionnaires du club. Si vous en avez besoin, demandez à un gestionnaire de vous donner ce rôle.
+
+## Pourquoi je ne peux pas clôturer une sous-tâche sur un planeur ou un avion ?
+
+Sur un planeur ou un avion, seul un membre **Pilote** valide la réalisation. Sans ce rôle, demandez à un pilote du club de clôturer la sous-tâche une fois l'opération faite. Voir [Marquer comme terminé](entretien/terminer).
+
+## Un bug, une suggestion ?
+
+Cliquez sur **Besoin d'aide ?** en bas de page pour écrire au support, ou parlez-en à votre gestionnaire.

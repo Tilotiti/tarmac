@@ -76,8 +76,8 @@ Cœur : `Club` ←→ `Membership` ←→ `User`. Un `Membership` porte les rôl
 ### Doctrine — aliases de QueryBuilder
 Toujours utiliser des aliases **descriptifs et complets** : `createQueryBuilder('contribution')`, `->join('contribution.subTask', 'subtask')`. Pas de `c`, `t`, `m`, `eq1`. Pour plusieurs jointures sur la même entité, suffixer le contexte : `equipment_glider`, `subtask_awaiting_inspection`.
 
-### Guide utilisateur — règle d'entretien
-La documentation utilisateur vit dans `templates/public/guide/index.html.twig` (route `public_guide`, accessible depuis le dropdown utilisateur). **À chaque modification fonctionnelle** de l'app — ajout / suppression / renommage de fonctionnalité, changement de workflow (tâches, achats, plans, invitations…), modification d'un rôle ou d'une permission, changement de navigation, renommage de vocabulaire métier — **mettre à jour le guide en cohérence dans le même commit**. Si une section devient obsolète, la corriger ou la supprimer ; ne jamais laisser le guide décrire un comportement qui n'existe plus. Le ton reste didactique, accessible à un membre non-technique, écrit du point de vue d'un président de club qui explique à ses membres. Respecter le glossaire (Matériel, Membre, Gestionnaire, Qualifié, Pilote…).
+### Guide et nouveautés
+Voir `docs/architecture/guide.md` et `docs/architecture/news.md`. Une PR écrit son entrée dans `docs/news/` et ne touche pas au guide.
 
 ## Notes
 

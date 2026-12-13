@@ -26,7 +26,7 @@
 					{{ body|raw }}
 					{% if entry.guide %}
 						<p class="mt-4 mb-0">
-							<a href="{{ path('public_guide') }}" class="btn btn-outline-primary" style="min-height: 44px;">
+							<a href="{{ path('public_guide_page', {path: entry.guide}) }}" class="btn btn-outline-primary" style="min-height: 44px;">
 								<i class="ti ti-book-2 me-2"></i>
 								{{ 'newsSeeGuide'|trans }}
 							</a>

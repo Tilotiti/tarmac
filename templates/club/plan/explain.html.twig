@@ -18,7 +18,7 @@
 		<p class="mb-3">{{ 'planExplainNoPlanNote'|trans }}</p>
 		<div class="d-flex gap-2 flex-wrap">
 			<a href="{{ path('club_plan_new') }}" class="btn btn-primary" style="min-height:48px;"><i class="ti ti-plus me-2"></i>{{ 'planExplainCreateFirst'|trans }}</a>
-			<a href="{{ url('public_guide') }}#plans" class="btn btn-outline-secondary" style="min-height:48px;"><i class="ti ti-book-2 me-2"></i>{{ 'planExplainReadGuide'|trans }}</a>
+			<a href="{{ url('public_guide_page', {path: 'entretien/plans'}) }}" class="btn btn-outline-secondary" style="min-height:48px;"><i class="ti ti-book-2 me-2"></i>{{ 'planExplainReadGuide'|trans }}</a>
 		</div>
 	</div>
 {% endblock %}

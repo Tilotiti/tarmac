@@ -1,0 +1,11 @@
+{#- Les pages sous une catégorie, avec leur description. -#}
+<div class="list-group list-group-flush">
+	{% for child in pages %}
+		<a class="list-group-item list-group-item-action text-decoration-none" href="{{ path('public_guide_page', {path: child.urlPath}) }}">
+			<span class="d-block fw-semibold">{{ child.title }}</span>
+			{% if child.description %}
+				<span class="d-block text-secondary">{{ child.description }}</span>
+			{% endif %}
+		</a>
+	{% endfor %}
+</div>

@@ -4230,6 +4230,47 @@
         <source>newsSeeGuide</source>
         <target>Voir le guide</target>
       </trans-unit>
+      <!-- Guide -->
+      <trans-unit id="1940" resname="guidePretitle">
+        <source>guidePretitle</source>
+        <target>Aide</target>
+      </trans-unit>
+      <trans-unit id="1941" resname="guideNavigation">
+        <source>guideNavigation</source>
+        <target>Sommaire du guide</target>
+      </trans-unit>
+      <trans-unit id="1942" resname="guideToc">
+        <source>guideToc</source>
+        <target>Sur cette page</target>
+      </trans-unit>
+      <trans-unit id="1943" resname="guidePrevious">
+        <source>guidePrevious</source>
+        <target>Page précédente</target>
+      </trans-unit>
+      <trans-unit id="1944" resname="guideNext">
+        <source>guideNext</source>
+        <target>Page suivante</target>
+      </trans-unit>
+      <trans-unit id="1945" resname="guideVerified">
+        <source>guideVerified</source>
+        <target>Captures vérifiées le {date}.</target>
+      </trans-unit>
+      <trans-unit id="1946" resname="guideCalloutNote">
+        <source>guideCalloutNote</source>
+        <target>À savoir</target>
+      </trans-unit>
+      <trans-unit id="1947" resname="guideCalloutTip">
+        <source>guideCalloutTip</source>
+        <target>Astuce</target>
+      </trans-unit>
+      <trans-unit id="1948" resname="guideCalloutWarning">
+        <source>guideCalloutWarning</source>
+        <target>Attention</target>
+      </trans-unit>
+      <trans-unit id="1949" resname="guideCalloutImportant">
+        <source>guideCalloutImportant</source>
+        <target>Important</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>
