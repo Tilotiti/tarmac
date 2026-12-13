@@ -59,10 +59,10 @@
 			/* En-tête, répété sur chaque page : une feuille isolée dit de quel matériel elle parle. */
 			#header {
 				position: fixed;
-				top: -15mm;
+				top: -16.5mm;
 				left: 0;
 				right: 0;
-				height: 14.5mm;
+				height: 16mm;
 				border-bottom: 1.5pt solid #0b1d2e;
 			}
 
@@ -94,6 +94,17 @@
 				font-size: 10pt;
 				font-weight: bold;
 				color: #0b1d2e;
+			}
+
+			/* QR code vers le plan appliqué : noir sur blanc, 14 mm. Le filet reste à 2 mm, la marge blanche que le lecteur attend (4 modules). */
+			.header-qr {
+				width: 14mm;
+				padding-left: 3mm;
+			}
+
+			.header-qr img {
+				width: 14mm;
+				height: 14mm;
 			}
 
 			/* Pied de page, répété sur chaque page. « Page x / y » est posé par PdfRenderer, à droite de la première ligne. */
@@ -292,6 +303,7 @@
 						<div>{{ club.name }} · {{ 'workCardAppliedAt'|trans({date: application.appliedAt|date('d/m/Y')}) }}</div>
 						<div class="header-progress">{{ 'workCardProgress'|trans({date: 'workCardDateTime'|trans({date: 'now'|date('d/m/Y'), time: 'now'|date('H:i')}), done: doneCount, total: subTaskCount}) }}</div>
 					</td>
+					<td class="header-qr"><img alt="" src="{{ qrCode }}"></td>
 				</tr>
 			</table>
 		</div>
