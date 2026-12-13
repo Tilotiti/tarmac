@@ -39,6 +39,13 @@ shots:
   - file: entretien/images/appliquer-un-plan-1.webp
     url: '{club}/plans/applications/1'
     user: manager
+  - file: entretien/images/appliquer-un-plan-2.webp
+    url: '{club}/plans/applications/1'
+    user: manager
+    steps:
+      - click: '.page-header [data-dropdown-target="toggle"]'
+      - wait: '.page-header .dropdown-menu.show'
+    highlight: '.page-header .dropdown-menu.show'
   - file: entretien/images/taches-1.webp
     url: '{club}/tasks'
     user: pilot
@@ -48,6 +55,13 @@ shots:
   - file: entretien/images/sous-taches-1.webp
     url: '{club}/tasks/3/subtasks/9'
     user: pilot
+  - file: entretien/images/contribuer-1.webp
+    url: '{club}/tasks/3/subtasks/9'
+    user: pilot
+    selector: '#time-spent'
+    steps:
+      - click: '#time-spent [data-contribution-members-filter-target="addButton"]'
+      - pause: '0.5'
   - file: entretien/images/anomalies-1.webp
     url: '{club}/anomalies'
     user: pilot

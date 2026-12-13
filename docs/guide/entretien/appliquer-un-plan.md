@@ -33,6 +33,14 @@ Un plan appliqué par erreur s'annule depuis cette fiche : **Plus d'actions**, p
 
 ## Imprimer les cartes de travail
 
-Certains membres préfèrent le papier à l'atelier. Depuis la fiche d'une application, cliquez sur **Imprimer la carte de travail**. Tarmac produit un PDF avec les cartes de travail du plan, à emporter au hangar pour noter les opérations au fil de l'eau.
+Certains membres préfèrent le papier à l'atelier. Le bouton **Imprimer la carte de travail** (**PDF** sur un téléphone) se trouve :
+
+- sur la fiche d'une application ;
+- sur la fiche d'un matériel qui porte une application en cours ;
+- sur une tâche ou une sous-tâche née d'un plan.
+
+Cliquez dessus, puis choisissez **Paysage** ou **Portrait**. Tarmac ouvre un PDF avec les cartes de travail du plan, à emporter au hangar pour noter les opérations au fil de l'eau.
+
+![Le choix de l'orientation de la carte de travail](images/appliquer-un-plan-2.webp)
 
 Un gestionnaire reporte ensuite ces notes dans Tarmac, puis réimprime les cartes à jour. Le club peut ainsi mêler Tarmac et papier, selon les habitudes de chacun.
