@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        # Même version majeure que server_version dans config/packages/doctrine.yaml.
+        image: postgres:16-alpine
+        env:
+          # Base jetable, accessible depuis le seul runner : pas de mot de passe à versionner.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Composer lance cache:clear à l'installation : en test, il lit .env.test.
+      APP_ENV: test
+      # Doctrine ajoute le suffixe _test : la base créée s'appelle tarmac_test.
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/tarmac?charset=utf8
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_pgsql, gd, zip
+          ini-values: memory_limit=512M
+          coverage: none
+
+      - name: Dossier du cache Composer
+        id: composer
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      # Les scripts post-install téléchargent aussi assets/vendor (importmap:install),
+      # que les tests fonctionnels demandent.
+      - run: composer install --no-interaction --no-progress
+
+      - run: php bin/console lint:xliff translations/
+      - run: php bin/console lint:twig templates/
+
+      - name: Base de test
+        run: |
+          php bin/console doctrine:database:create
+          php bin/console doctrine:migrations:migrate --no-interaction
+
+      - run: bin/phpunit
