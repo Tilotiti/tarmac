@@ -74,7 +74,7 @@
 				</span>
 			</a>
 		</div>
-		<div class="nav-item dropdown {{ (app.request.attributes.get('_route') starts with 'club_member' and not (app.request.attributes.get('_route') starts with 'club_member_logbook')) or app.request.attributes.get('_route') starts with 'club_invitation' or app.request.attributes.get('_route') starts with 'club_equipment' or app.request.attributes.get('_route') starts with 'club_plan' or app.request.attributes.get('_route') starts with 'club_specialisation' ? 'active' : '' }}" data-controller="dropdown">
+		<div class="nav-item dropdown {{ (app.request.attributes.get('_route') starts with 'club_member' and not (app.request.attributes.get('_route') starts with 'club_member_logbook')) or app.request.attributes.get('_route') starts with 'club_invitation' or app.request.attributes.get('_route') starts with 'club_equipment' or app.request.attributes.get('_route') starts with 'club_plan' or app.request.attributes.get('_route') starts with 'club_specialisation' or app.request.attributes.get('_route') starts with 'club_settings' ? 'active' : '' }}" data-controller="dropdown">
 			<a href="#" class="nav-link dropdown-toggle d-flex align-items-center px-2" data-dropdown-target="toggle" aria-expanded="false" aria-haspopup="true">
 				<span class="nav-link-icon d-md-none d-lg-inline-block">
 					<i class="ti ti-home"></i>
@@ -100,6 +100,10 @@
 					<a href="{{ path('club_specialisations') }}" class="dropdown-item {{ app.request.attributes.get('_route') starts with 'club_specialisation' ? 'active' : '' }}">
 						<i class="ti ti-tag me-2"></i>
 						{{ 'specialisations'|trans }}
+					</a>
+					<a href="{{ path('club_settings_aerodrome') }}" class="dropdown-item {{ app.request.attributes.get('_route') == 'club_settings_aerodrome' ? 'active' : '' }}">
+						<i class="ti ti-map-pin me-2"></i>
+						{{ 'aerodrome'|trans }}
 					</a>
 					{% set healthReport = club_health_report(club) %}
 					{% if not healthReport.isComplete %}

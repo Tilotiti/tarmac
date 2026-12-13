@@ -2656,6 +2656,8 @@ a.tarmac-kpi:hover {
     color: #fff;
 }
 .dropdown-divider { border-top-color: var(--td-border); margin: 0.35rem 0; }
+/* Menu principal : cibles tactiles d'au moins 44 px */
+.navbar-nav .dropdown-menu .dropdown-item { min-height: 44px; }
 
 /* ---------- Tableaux ---------- */
 .table {

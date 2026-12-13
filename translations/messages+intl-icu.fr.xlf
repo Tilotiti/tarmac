@@ -3676,7 +3676,7 @@
       </trans-unit>
       <trans-unit id="1805" resname="planExplainDescribeBody">
         <source>planExplainDescribeBody</source>
-        <target>Pour un type de matériel (planeur, avion, infrastructure), vous listez les tâches récurrentes et leur fréquence : visite annuelle, contrôle des 50 heures, graissage du treuil.</target>
+        <target>Pour un type de matériel (planeur, avion ou autre), vous listez les tâches et leurs sous-tâches : visite annuelle, contrôle des 50 heures, graissage du treuil. Chaque sous-tâche porte une difficulté et peut demander la validation d'un qualifié.</target>
       </trans-unit>
       <trans-unit id="1806" resname="planExplainApplyTitle">
         <source>planExplainApplyTitle</source>
@@ -3684,7 +3684,7 @@
       </trans-unit>
       <trans-unit id="1807" resname="planExplainApplyBody">
         <source>planExplainApplyBody</source>
-        <target>Le même plan sert à tous vos planeurs. Vous l'appliquez à chacun, avec sa date de départ.</target>
+        <target>Le même plan sert à tous vos planeurs. Vous l'appliquez à chacun, avec une échéance si vous en voulez une.</target>
       </trans-unit>
       <trans-unit id="1808" resname="planExplainGenerateTitle">
         <source>planExplainGenerateTitle</source>
@@ -3692,11 +3692,11 @@
       </trans-unit>
       <trans-unit id="1809" resname="planExplainGenerateBody">
         <source>planExplainGenerateBody</source>
-        <target>Les tâches apparaissent au bon moment, chaque membre y contribue, les qualifiés signent, le carnet mécanicien se remplit.</target>
+        <target>Dès que vous appliquez le plan, les tâches sont créées. Chaque membre y contribue, les qualifiés signent, le carnet mécanicien se remplit.</target>
       </trans-unit>
       <trans-unit id="1810" resname="planExplainNoPlanNote">
         <source>planExplainNoPlanNote</source>
-        <target>Vous pouvez aussi créer des tâches ponctuelles sans plan. Le plan sert à ne plus y penser.</target>
+        <target>Vous pouvez aussi créer des tâches ponctuelles sans plan. Avec un plan, vous ne ressaisissez pas la même liste pour chaque appareil.</target>
       </trans-unit>
       <trans-unit id="1811" resname="planExplainCreateFirst">
         <source>planExplainCreateFirst</source>

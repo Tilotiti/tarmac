@@ -56,6 +56,36 @@ class HealthCheckTest extends FunctionalTestCase
         $this->assertSelectorNotExists('.tarmac-healthcheck');
     }
 
+    public function testManagerReachesAerodromeFromClubMenuOnceSet(): void
+    {
+        $manager = $this->createUser('manager@example.test');
+        $club = $this->createClub('Club', 'club');
+        $club->addMembership((new Membership())->setUser($manager)->setClub($club)->setIsManager(true));
+        $aerodrome = (new Aerodrome())->setSourceId(1)->setName('Bailleau')->setLatitude(48.5)->setLongitude(1.6)->refreshSearchIndex();
+        $this->entityManager()->persist($aerodrome);
+        $club->setAerodrome($aerodrome);
+        $this->entityManager()->flush();
+        $this->client->loginUser($manager);
+
+        $this->client->request('GET', $this->clubUrl($club));
+
+        $this->assertSelectorExists('.navbar a.dropdown-item[href="/reglages/aerodrome"]');
+    }
+
+    public function testPlainMemberHasNoAerodromeLink(): void
+    {
+        $member = $this->createUser('membre@example.test');
+        $club = $this->createClub('Club', 'club');
+        $club->addMembership((new Membership())->setUser($member)->setClub($club));
+        $this->entityManager()->flush();
+        $this->client->loginUser($member);
+
+        $this->client->request('GET', $this->clubUrl($club));
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('a[href="/reglages/aerodrome"]');
+    }
+
     public function testManagerSetsAerodrome(): void
     {
         $manager = $this->createUser('manager@example.test');
