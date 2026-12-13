@@ -36,11 +36,11 @@ La page **Confidentialité**, en bas de chaque page, dit quelles données Tarmac
 
 ## Je suis dans plusieurs clubs. Comment passer de l'un à l'autre ?
 
-Ouvrez votre menu utilisateur, en haut à droite, puis **Mes clubs**. Chaque club a sa propre adresse, par exemple `https://mon-club.tarmac.center`. Une tâche, un plan ou une anomalie s'ouvre seulement à l'adresse de son club : ailleurs, Tarmac répond que la page est introuvable.
+Ouvrez votre menu utilisateur, en haut à droite, puis **Mes clubs**. Chaque club a sa propre adresse, par exemple `https://mon-club.tarmac.center`. Les tâches, plans, anomalies, matériels, fiches de membre, invitations et spécialisations s'ouvrent seulement à l'adresse de leur club : ailleurs, Tarmac répond que la page est introuvable.
 
 ## J'ai noté du temps par erreur. Comment l'annuler ?
 
-Ouvrez la sous-tâche concernée. Dans le bloc **Suivi du temps**, retirez votre ligne avec la corbeille, ou corrigez le temps, puis cliquez sur **Enregistrer le temps**. Une sous-tâche clôturée se rouvre d'abord avec **Réouvrir la sous-tâche**.
+Ouvrez la sous-tâche concernée. Dans le bloc **Suivi du temps**, retirez votre ligne avec la corbeille, remettez le temps à 0 h ou corrigez-le, puis cliquez sur **Enregistrer le temps**. Une sous-tâche clôturée se rouvre d'abord avec **Réouvrir la sous-tâche**.
 
 ## Je ne vois pas le menu « Plans d'entretien ».
 
