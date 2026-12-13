@@ -141,7 +141,7 @@ class ConnectController extends ExtendedController
         return $this->render('public/security/consume.html.twig');
     }
 
-    /** Le retour d'un « Relier » : même contrôle du pass que la connexion, puis le lien, si aucun autre compte ne le porte. */
+    /** Le retour d'un « Relier » : même contrôle du pass que la connexion, puis le lien, si le compte n'a pas déjà ce fournisseur et si aucun autre compte ne porte cette identité. */
     private function linkWithPass(Request $request): Response
     {
         $session = $request->getSession();
@@ -162,6 +162,12 @@ class ConnectController extends ExtendedController
 
         $user = $this->getUser();
         $identity = $pass->identity;
+        // Un lien par fournisseur : un nouveau ne remplace jamais l'ancien sans « Retirer »
+        if (null !== $user->getSubject($identity->provider)) {
+            $this->addFlash('danger', 'socialAccountAlreadyLinked');
+
+            return $this->redirectToRoute('public_profile_edit');
+        }
         $holder = $this->users->findOneBy([$identity->provider->value.'Subject' => $identity->subject]);
         if (null !== $holder && $holder !== $user) {
             $this->addFlash('danger', 'socialAccountLinkedElsewhere');

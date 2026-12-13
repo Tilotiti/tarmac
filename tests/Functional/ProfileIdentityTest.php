@@ -37,6 +37,24 @@ class ProfileIdentityTest extends FunctionalTestCase
         self::assertSame('ms-sub', $this->reload($other)->getSubject(IdentityProvider::Microsoft));
     }
 
+    public function testSecondIdentityOfTheSameProviderIsRefused(): void
+    {
+        $user = $this->createUser('pilote@example.test');
+        $this->client->loginUser($user);
+
+        // L'écran n'offre pas ce cas : le lien se pose pendant le voyage vers le broker (autre onglet, POST
+        // direct), puis un pass valide arrive pour un autre compte Google
+        $this->link('google', new Identity(IdentityProvider::Google, 'autre-google-sub', 'autre@gmail.example', true), function () use ($user): void {
+            $this->reload($user)->setSubject(IdentityProvider::Google, 'google-sub');
+            $this->entityManager()->flush();
+        });
+
+        self::assertResponseRedirects($this->www('/profile'));
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'Retirez ce lien');
+        self::assertSame('google-sub', $this->reload($user)->getSubject(IdentityProvider::Google));
+    }
+
     public function testUnlinkClearsTheSubject(): void
     {
         $user = $this->createUser('pilote@example.test');
@@ -93,10 +111,14 @@ class ProfileIdentityTest extends FunctionalTestCase
         self::assertSame('google-sub', $this->reload($user)->getSubject(IdentityProvider::Google));
     }
 
-    private function link(string $provider, Identity $identity): void
+    /** @param (\Closure(): void)|null $meanwhile ce qui se passe pendant le voyage vers le broker */
+    private function link(string $provider, Identity $identity, ?\Closure $meanwhile = null): void
     {
         $crawler = $this->client->request('GET', $this->www('/profile'));
         $this->client->submit($crawler->filter('form[action$="/profile/connect/'.$provider.'"]')->form());
+        if (null !== $meanwhile) {
+            $meanwhile();
+        }
         parse_str((string) parse_url((string) $this->client->getResponse()->headers->get('Location'), \PHP_URL_QUERY), $parameters);
         $pass = static::getContainer()->get(PassCodec::class)->issue($identity, 'https://www.tarmac.test', $parameters['nonce']);
         $this->client->request('POST', $this->www('/connect/consume'), ['pass' => $pass]);

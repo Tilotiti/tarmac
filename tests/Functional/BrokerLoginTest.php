@@ -85,6 +85,18 @@ class BrokerLoginTest extends FunctionalTestCase
         self::assertResponseRedirects($this->www('/login'));
     }
 
+    public function testPassSignedForAnotherSessionIsRefused(): void
+    {
+        $this->createUser('pilote@example.test');
+        $issue = $this->pass(new Identity(IdentityProvider::Google, 'google-sub', 'pilote@example.test', true));
+
+        // Un pass bien signé, pour la bonne origine, mais avec le nonce d'une autre session
+        $this->consume(fn (string $nonce): string => $issue(bin2hex(random_bytes(16))));
+
+        self::assertResponseRedirects($this->www('/login'));
+        $this->assertLoggedOut();
+    }
+
     public function testExpiredPassIsRefused(): void
     {
         $this->createUser('pilote@example.test');

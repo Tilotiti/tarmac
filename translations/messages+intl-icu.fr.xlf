@@ -4421,6 +4421,11 @@
         <source>privacyRightsBody</source>
         <target>Vous modifiez votre nom et votre adresse depuis votre profil. Pour recevoir une copie de vos données ou supprimer votre compte, écrivez à l’adresse ci-dessus.</target>
       </trans-unit>
+      <!-- Connexion Google / Microsoft : un lien par fournisseur -->
+      <trans-unit id="1987" resname="socialAccountAlreadyLinked">
+        <source>socialAccountAlreadyLinked</source>
+        <target>Votre compte Tarmac est déjà relié à ce fournisseur. Retirez ce lien avant d'en relier un autre.</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>

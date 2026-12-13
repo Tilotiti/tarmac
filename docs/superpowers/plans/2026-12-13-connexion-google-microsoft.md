@@ -190,7 +190,7 @@ Chaque point a son test dans la tâche qui porte le code.
 
 **Interfaces:**
 - Produces: `public_privacy` `GET /confidentialite` sans session ; `public_microsoft_identity` `GET /.well-known/microsoft-identity-association.json` → `{"associatedApplications":[{"applicationId":"<MICROSOFT_OAUTH_CLIENT_ID>"}]}`, 404 sans la variable.
-- Le texte dit : les données du compte (nom, adresse, adhésions, saisies), ce que Google et Microsoft transmettent (identifiant, adresse, nom), qu'aucune donnée ne part chez eux, et le contact `contact@tarmac.aero`. Thibault relit le texte.
+- Le texte dit : les données du compte (nom, adresse, adhésions, saisies), ce que Google et Microsoft transmettent (identifiant, adresse, nom), qu'aucune donnée ne part chez eux, et le contact `contact@tarmac.center`. Thibault relit le texte.
 
 - [ ] **Step 1:** tests : la page répond 200 sans session ; le JSON porte l'identifiant ; sans variable, 404.
 - [ ] **Step 2:** `bin/phpunit tests/Functional/PrivacyTest.php` → échec.
