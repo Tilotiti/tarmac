@@ -1,0 +1,137 @@
+Licence Tarmac 1.0
+
+Titulaire : Thibault Henry
+Logiciel : Tarmac, code source publié sur https://github.com/Tilotiti/tarmac
+
+Le texte de cette licence s'inspire de la licence PolyForm Strict 1.0.0. Il
+en diffère et n'est pas une licence PolyForm.
+
+
+1. Acceptation
+
+Pour recevoir un droit au titre de cette licence, vous acceptez toutes ses
+conditions. Chaque condition limite chacun de vos droits.
+
+
+2. Ce que vous pouvez faire
+
+Le titulaire vous accorde, sans contrepartie, les droits suivants sur le
+logiciel :
+
+a) lire et étudier le code source ;
+
+b) auditer le logiciel, sa sécurité comprise, et publier le résultat de
+   l'audit, avec les courts extraits de code qu'il cite ;
+
+c) faire fonctionner une instance du logiciel sur un ordinateur que vous
+   contrôlez, ou dans un service d'intégration continue tel que GitHub
+   Actions, pour l'évaluer, le tester, reproduire une anomalie ou préparer
+   une contribution, à deux conditions : aucune autre personne n'accède à
+   cette instance, et vous n'y mettez aucune donnée réelle d'un club ;
+
+d) copier et modifier le logiciel pour les seuls usages a), b) et c) ;
+
+e) dupliquer le dépôt sur GitHub (« fork »), y publier des branches
+   modifiées pour préparer une contribution, et proposer des contributions
+   au dépôt du titulaire.
+
+
+3. Ce que vous ne pouvez pas faire
+
+Tout usage absent de l'article 2 demande l'accord écrit du titulaire. En
+particulier, sans cet accord, vous ne pouvez pas :
+
+a) héberger le logiciel, modifié ou non, pour vous-même ou pour d'autres, à
+   titre gratuit ou payant ;
+
+b) donner à une autre personne l'accès à une instance du logiciel, modifié
+   ou non, par un réseau ou de toute autre façon ;
+
+c) distribuer le code du logiciel, modifié ou non, hors du dépôt dupliqué
+   sur GitHub que prévoit l'article 2 e) ;
+
+d) vendre, louer ou revendre le logiciel, ou un service qui l'utilise ;
+
+e) mettre à la disposition d'autres personnes un logiciel ou un service tiré
+   du logiciel, ou destiné à le remplacer. Le dépôt dupliqué et les
+   contributions de l'article 2 e) n'entrent pas dans cette interdiction.
+
+Un club, une association ou une fédération reste soumis à ces interdictions,
+quel que soit son statut ou son financement.
+
+Les usages de l'article 2 restent permis, même quand ils semblent entrer
+dans la liste ci-dessus.
+
+
+4. Contributions
+
+Vous proposez une contribution quand vous soumettez au dépôt du titulaire du
+code, du texte, une image ou tout autre contenu, par une « pull request » ou
+de toute autre façon.
+
+Dès que vous proposez une contribution, vous accordez au titulaire une
+licence non exclusive, gratuite, mondiale et pour toute la durée des droits
+d'auteur. Elle lui permet d'utiliser, reproduire, modifier, adapter,
+héberger, distribuer et mettre à disposition du public votre contribution,
+sous toute forme, et de la placer sous les conditions de son choix, celles
+de cette licence comprises. Le titulaire peut transmettre cette licence à
+une personne qu'il désigne.
+
+Vous déclarez être l'auteur de votre contribution, ou détenir les droits qui
+vous permettent d'accorder cette licence. Vous gardez vos droits d'auteur
+sur votre contribution.
+
+Le modèle de « pull request » vous demande de cocher une case. Cette case
+confirme la licence ci-dessus, qui existe dès la proposition. Le titulaire
+ne fusionne pas une contribution dont la case reste vide.
+
+
+5. Aucun autre droit
+
+Cette licence ne vous permet pas de transmettre vos droits à une autre
+personne, ni de lui accorder une sous-licence. Elle ne vous accorde aucun
+droit sur le nom « Tarmac » ni sur ses logos. Elle n'empêche pas le
+titulaire d'accorder d'autres licences.
+
+
+6. Violation
+
+Si le titulaire vous signale par écrit une violation de cette licence, vous
+disposez de 30 jours à compter de ce signalement pour cesser la violation et
+réparer ses effets. Passé ce délai, vos droits prennent fin. Si vous
+commettez une nouvelle violation dans les 12 mois qui suivent la réparation,
+vos droits prennent fin dès que le titulaire vous la signale par écrit, sans
+nouveau délai.
+
+
+7. Aucune garantie
+
+Dans la limite permise par la loi, le titulaire fournit le logiciel tel
+quel, sans garantie. Il ne répond d'aucun dommage lié au logiciel ou à son
+usage.
+
+
+8. Droit applicable
+
+Le droit français régit cette licence. Les tribunaux français compétents
+tranchent tout litige qui la concerne.
+
+
+9. Définitions
+
+Le « titulaire » est Thibault Henry, ou toute personne à qui il transmet ses
+droits.
+
+Le « logiciel » est l'ensemble du dépôt Tarmac : code source, modèles,
+feuilles de style, traductions, documentation et images, dans toutes leurs
+versions.
+
+« Vous » désigne la personne physique ou morale qui reçoit le logiciel, et
+toute personne qui agit pour elle.
+
+Une « instance » est une copie du logiciel en fonctionnement.
+
+« Héberger » signifie faire fonctionner une instance du logiciel sur un
+serveur, un ordinateur ou un service en ligne, au-delà de l'usage prévu à
+l'article 2 c). Conserver le code sur GitHub, dans les conditions de
+l'article 2 e), n'est pas héberger.

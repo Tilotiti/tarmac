@@ -1,5 +1,8 @@
 # Tarmac
 
+Ce code est ouvert : vous pouvez le lire, l'auditer, le tester sur votre ordinateur et proposer des contributions ([CONTRIBUTING.md](CONTRIBUTING.md)).
+Vous ne pouvez pas l'héberger, ni pour vous ni pour d'autres, ni le revendre : voir [LICENSE](LICENSE).
+
 ## Déploiement
 
 Heroku Scheduler, une fois par jour : `php bin/console app:users:purge-unverified`. L'add-on s'active depuis le dashboard Heroku ; ce n'est pas automatisable depuis le dépôt.
