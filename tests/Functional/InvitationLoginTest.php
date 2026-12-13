@@ -60,7 +60,7 @@ class InvitationLoginTest extends FunctionalTestCase
         $this->client->request('GET', $this->www('/invitation/' . $invitation->getToken()));
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('button[type="submit"]', 'Créer mon compte et rejoindre');
+        $this->assertSelectorTextContains('form[name="registration_form"] button[type="submit"]', 'Créer mon compte et rejoindre');
     }
 
     public function testRegistrationFromAnInvitationLogsTheMemberIn(): void

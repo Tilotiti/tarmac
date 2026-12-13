@@ -3297,3 +3297,41 @@ h3, .h3 { font-size: 1.2rem; }
     display: block;
     padding: .25rem 0;
 }
+
+/* Boutons « Continuer avec Google / Microsoft » (component/brokerButtons.html.twig) */
+.tarmac-broker-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.tarmac-broker-button,
+.tarmac-broker-button:hover,
+.tarmac-broker-button:focus,
+.tarmac-broker-button:active {
+    text-decoration: none;
+}
+
+.tarmac-broker-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    background: var(--td-paper);
+    border: 1px solid var(--td-border);
+    color: var(--td-ink);
+    font-weight: 600;
+}
+
+.tarmac-broker-button:hover,
+.tarmac-broker-button:focus {
+    background: var(--td-paper);
+    border-color: var(--td-ink-2);
+    color: var(--td-ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.tarmac-broker-logo {
+    flex: none;
+}

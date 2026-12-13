@@ -4292,6 +4292,14 @@
         <source>socialNeedsJavascript</source>
         <target>Cette page a besoin de JavaScript pour terminer la connexion.</target>
       </trans-unit>
+      <trans-unit id="1955" resname="continueWith">
+        <source>continueWith</source>
+        <target>Continuer avec {provider}</target>
+      </trans-unit>
+      <trans-unit id="1956" resname="or">
+        <source>or</source>
+        <target>ou</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>
