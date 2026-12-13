@@ -20,6 +20,7 @@ use App\Security\Voter\SubTaskVoter;
 use App\Security\Voter\TaskVoter;
 use App\Service\ClubResolver;
 use App\Service\Maintenance\AnomalyStatusService;
+use App\Service\Maintenance\ContributionManager;
 use App\Service\Maintenance\SubTaskOrderer;
 use App\Service\Maintenance\TaskStatusService;
 use App\Service\SubdomainService;
@@ -50,6 +51,7 @@ class SubTaskController extends ExtendedController
         private readonly TranslatorInterface $translator,
         private readonly CommentNotificationService $commentNotificationService,
         private readonly AnomalyStatusService $anomalyStatusService,
+        private readonly ContributionManager $contributionManager,
     ) {
         parent::__construct($subdomainService);
     }
@@ -414,6 +416,9 @@ class SubTaskController extends ExtendedController
                     $subTask->removeContribution($toRemove);
                 }
             }
+
+            // Une ligne retirée puis rajoutée pour le même membre reprend la contribution en base (contrainte d'unicité)
+            $this->contributionManager->reattachStored($subTask);
 
             $totalTimeSpent = 0.0;
             foreach ($subTask->getContributions() as $contribution) {

@@ -23,14 +23,16 @@
 
 - `Form/SubTaskCompleteFormType` porte la collection `contributions`, avec `Form/ContributionItemType` pour chaque ligne, et le valideur `doneBy` quand l'option `with_done_by` vaut `true`. `templates/club/task/subtask/timeSpentPanel.html.twig` l'affiche.
 - Le formulaire part vers `club_subtask_contribution_save`. Le bouton **Clôturer la sous-tâche** le détourne vers `club_subtask_complete` par `formaction`.
+- `ContributionController::save` répond 404 pour une sous-tâche d'un autre club que celui du sous-domaine, même à un membre des deux clubs.
 - `ContributionController::save` (`club_subtask_contribution_save`, POST) relit le formulaire sans valideur (`with_done_by: false`, `allow_extra_fields`), puis appelle `Service/Maintenance/ContributionManager::save()`.
-- `SubTaskController::complete` (`club_subtask_complete`) enregistre la liste et clôture. Sans contribution, il note 1 h pour le valideur.
-- `ContributionManager::save()` écarte une ligne sans membre, refuse deux lignes d'un même membre (`DuplicateContributionException`, rien n'est écrit), écrit un événement « contribution » au journal. Une ligne retirée puis rajoutée pour le même membre réutilise la contribution en base : Doctrine insère avant de supprimer, et la contrainte d'unicité casserait l'enregistrement.
+- `SubTaskController::complete` (`club_subtask_complete`) enregistre la liste et clôture. Sans contribution, il note 1 h pour le valideur. Il appelle aussi `ContributionManager::reattachStored()`.
+- Limite connue : le formulaire relie une ligne enregistrée à sa contribution par sa position dans la liste (`createdAt DESC`). Si un autre membre enregistre entre l'affichage et l'envoi, les positions glissent, et un temps peut passer sur la ligne d'un autre membre. Le risque reste faible.
+- `ContributionManager::save()` écarte une ligne sans membre, refuse deux lignes d'un même membre (`DuplicateContributionException`, rien n'est écrit), écrit un événement « contribution » au journal. Une ligne retirée puis rajoutée pour le même membre réutilise la contribution en base (`reattachStored()`) : Doctrine insère avant de supprimer, et la contrainte d'unicité casserait l'enregistrement.
 - `Form/TimeSpentType` convertit les heures et minutes en heures décimales. Son gabarit `templates/form/time_spent_type.html.twig` porte les boutons, que `assets/controllers/time_stepper_controller.js` anime.
 - `contribution-members-filter` masque les membres déjà pris dans les sélecteurs. Il traite les lignes de la dernière à la première : une ligne ajoutée cède son membre à une ligne plus ancienne.
 - `contribution-total` recalcule le total à chaque changement.
 
 ## Tests
 
-- `tests/Functional/ContributionSaveTest` : saisie de deux membres sans changer le statut, correction et retrait, ligne retirée puis rajoutée, doublon refusé, ligne sans membre écartée, refus sur sous-tâche close, sur matériel privé et hors du club, ligne de la personne connectée en tête, clôture qui garde le temps affiché, enregistrement qui ne clôture pas, boutons selon le profil (membre non pilote, Gestionnaire).
+- `tests/Functional/ContributionSaveTest` : saisie de deux membres sans changer le statut, correction et retrait, ligne retirée puis rajoutée, doublon refusé, ligne sans membre écartée, refus sur sous-tâche close, sur matériel privé et hors du club, ligne de la personne connectée en tête, clôture qui garde le temps affiché, enregistrement qui ne clôture pas, boutons selon le profil (membre non pilote, Gestionnaire), ligne retirée puis rajoutée à la clôture, membre d'un autre club forgé, envoi sans jeton CSRF, sous-tâche d'un autre club depuis ce sous-domaine.
 - `tests/Functional/SubTaskCompletionTest` : une ligne sans membre à la clôture.

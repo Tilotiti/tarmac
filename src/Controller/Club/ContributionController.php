@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Form\SubTaskCompleteFormType;
 use App\Security\Voter\SubTaskVoter;
 use App\Service\Maintenance\ContributionManager;
+use App\Service\ClubResolver;
 use App\Service\Maintenance\DuplicateContributionException;
 use App\Service\SubdomainService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -26,6 +27,7 @@ class ContributionController extends ExtendedController
 {
     public function __construct(
         SubdomainService $subdomainService,
+        private readonly ClubResolver $clubResolver,
         private readonly ContributionManager $contributionManager,
     ) {
         parent::__construct($subdomainService);
@@ -43,7 +45,8 @@ class ContributionController extends ExtendedController
             'id' => $subTask->getId(),
         ]);
 
-        if ($subTask->getTask() !== $task) {
+        // Le sous-domaine fixe le club : une sous-tâche d'un autre club n'existe pas ici, même pour un membre des deux
+        if ($subTask->getTask() !== $task || $task->getClub() !== $this->clubResolver->resolve()) {
             throw $this->createNotFoundException();
         }
 

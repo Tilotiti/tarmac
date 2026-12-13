@@ -41,19 +41,7 @@ class ContributionManager
             $byMembership[$membershipId] = $contribution;
         }
 
-        // Une ligne retirée puis rajoutée pour le même membre : la base garde l'ancienne ligne, sinon la contrainte
-        // d'unicité casse l'enregistrement (Doctrine insère avant de supprimer).
-        $stored = $this->entityManager->getRepository(Contribution::class)->findBy(['subTask' => $subTask]);
-        foreach ($stored as $storedContribution) {
-            $membershipId = $storedContribution->getMembership()->getId();
-            $current = $byMembership[$membershipId] ?? null;
-            if ($current === null || $current === $storedContribution) {
-                continue;
-            }
-            $storedContribution->setTimeSpent($current->getTimeSpent());
-            $subTask->removeContribution($current);
-            $subTask->addContribution($storedContribution);
-        }
+        $this->reattachStored($subTask);
 
         $activity = new Activity();
         $activity->setTask($subTask->getTask());
@@ -63,5 +51,29 @@ class ContributionManager
         $this->entityManager->persist($activity);
 
         $this->entityManager->flush();
+    }
+
+    /**
+     * Une ligne retirée puis rajoutée pour le même membre : la sous-tâche reprend la contribution déjà en base, avec le
+     * nouveau temps. Sinon Doctrine insère la nouvelle ligne avant de supprimer l'ancienne, et la contrainte d'unicité
+     * casse l'enregistrement. La liste doit déjà compter une ligne au plus par membre.
+     */
+    public function reattachStored(SubTask $subTask): void
+    {
+        $byMembership = [];
+        foreach ($subTask->getContributions() as $contribution) {
+            $byMembership[$contribution->getMembership()->getId()] = $contribution;
+        }
+
+        $stored = $this->entityManager->getRepository(Contribution::class)->findBy(['subTask' => $subTask]);
+        foreach ($stored as $storedContribution) {
+            $current = $byMembership[$storedContribution->getMembership()->getId()] ?? null;
+            if ($current === null || $current === $storedContribution) {
+                continue;
+            }
+            $storedContribution->setTimeSpent($current->getTimeSpent());
+            $subTask->removeContribution($current);
+            $subTask->addContribution($storedContribution);
+        }
     }
 }

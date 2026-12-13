@@ -105,8 +105,9 @@ class ContributionSaveTest extends FunctionalTestCase
         $this->contribute($this->teammateMembership, '2');
         $this->client->loginUser($this->member);
 
+        // L'index 0 portait la ligne enregistrée : la nouvelle ligne arrive sous un index neuf, comme après « Ajouter un membre »
         $this->save([
-            ['membership' => $this->teammateMembership->getId(), 'timeSpent' => ['hours' => '4', 'minutes' => '0']],
+            5 => ['membership' => $this->teammateMembership->getId(), 'timeSpent' => ['hours' => '4', 'minutes' => '0']],
         ]);
 
         self::assertResponseRedirects($this->showUrl());
@@ -217,6 +218,85 @@ class ContributionSaveTest extends FunctionalTestCase
         self::assertSame(['julien@example.test' => '1.00', 'marie@example.test' => '3.00'], $this->times($subTask));
     }
 
+    public function testClosingWithARemovedRowAddedBackKeepsOneContribution(): void
+    {
+        $this->memberMembership->setIsPilote(true);
+        $this->contribute($this->teammateMembership, '2');
+        $this->client->loginUser($this->member);
+
+        // La ligne enregistrée de Marie disparaît, une nouvelle ligne pour Marie la remplace, puis « Clôturer »
+        $crawler = $this->client->request('GET', $this->showUrl());
+        $form = $crawler->selectButton('Clôturer la sous-tâche')->form();
+        $values = $form->getPhpValues();
+        // L'index 0 portait la ligne enregistrée : la nouvelle ligne arrive sous un index neuf, comme après « Ajouter un membre »
+        $values[$form->getName()]['contributions'] = [
+            5 => ['membership' => (string) $this->teammateMembership->getId(), 'timeSpent' => ['hours' => '4', 'minutes' => '0']],
+        ];
+        $this->client->request('POST', $form->getUri(), $values);
+
+        self::assertResponseRedirects();
+        $subTask = $this->reload();
+        self::assertTrue($subTask->isDone());
+        self::assertSame(['marie@example.test' => '4.00'], $this->times($subTask));
+    }
+
+    public function testMemberOfAnotherClubCannotBeForged(): void
+    {
+        $otherClub = $this->createClub('Vol à voile de Chartres', 'chartres');
+        $outsider = $this->createUser('pierre@example.test');
+        $outsiderMembership = new Membership();
+        $otherClub->addMembership($outsiderMembership);
+        $outsider->addMembership($outsiderMembership);
+        $this->entityManager()->persist($outsiderMembership);
+        $this->entityManager()->flush();
+        $this->client->loginUser($this->member);
+
+        $this->save([
+            ['membership' => $outsiderMembership->getId(), 'timeSpent' => ['hours' => '1', 'minutes' => '0']],
+        ]);
+
+        self::assertResponseRedirects($this->showUrl());
+        self::assertSame([], $this->times($this->reload()));
+    }
+
+    public function testPostWithoutCsrfTokenIsRefused(): void
+    {
+        $this->client->loginUser($this->member);
+
+        $crawler = $this->client->request('GET', $this->showUrl());
+        $form = $crawler->filter('form[action$="/contributions/save"]')->form();
+        $values = $form->getPhpValues();
+        unset($values[$form->getName()]['_token']);
+        $values[$form->getName()]['contributions'] = [
+            ['membership' => $this->teammateMembership->getId(), 'timeSpent' => ['hours' => '1', 'minutes' => '0']],
+        ];
+        $this->client->request('POST', $form->getUri(), $values);
+
+        self::assertResponseRedirects($this->showUrl());
+        self::assertSame([], $this->times($this->reload()));
+    }
+
+    public function testMemberOfTwoClubsCannotWriteOnTheOtherClubFromThisSubdomain(): void
+    {
+        $otherClub = $this->createClub('Vol à voile de Chartres', 'chartres');
+        $otherMembership = new Membership();
+        $otherClub->addMembership($otherMembership);
+        $this->member->addMembership($otherMembership);
+        $this->entityManager()->persist($otherMembership);
+        $this->entityManager()->flush();
+        $this->client->loginUser($this->member);
+
+        // La sous-tâche appartient au club « beauce » : depuis « chartres », elle n'existe pas
+        $url = 'https://chartres.' . static::getContainer()->getParameter('domain')
+            . '/tasks/' . $this->task->getId() . '/subtasks/' . $this->subTask->getId() . '/contributions/save';
+        $this->client->request('POST', $url, ['sub_task_complete_form' => ['contributions' => [
+            ['membership' => $otherMembership->getId(), 'timeSpent' => ['hours' => '1', 'minutes' => '0']],
+        ]]]);
+
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame([], $this->times($this->reload()));
+    }
+
     public function testSaveKeepsTheSubTaskOpenEvenWhenTheMemberCanClose(): void
     {
         $this->memberMembership->setIsPilote(true);
@@ -279,7 +359,7 @@ class ContributionSaveTest extends FunctionalTestCase
     }
 
     /**
-     * @param list<array{membership: int|string, timeSpent: array{hours: string, minutes: string}}> $rows
+     * @param array<int, array{membership: int|string, timeSpent: array{hours: string, minutes: string}}> $rows
      */
     private function save(array $rows, bool $withDoneBy = false): void
     {
