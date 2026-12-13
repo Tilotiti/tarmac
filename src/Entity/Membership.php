@@ -39,7 +39,7 @@ class Membership
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private ?\DateTimeImmutable $createdAt = null;
 
-    /** La dernière visite du membre dans l'espace du club, écrite au plus une fois par jour. Null : aucune visite connue. */
+    /** Le jour (à minuit) de la dernière visite du membre dans l'espace du club. Null : aucune visite connue. */
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $lastVisitAt = null;
 

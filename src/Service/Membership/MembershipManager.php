@@ -15,7 +15,7 @@ class MembershipManager
     }
 
     /**
-     * Note la visite du membre dans son club, une fois par jour au plus. La date déjà chargée suffit à décider :
+     * Note le jour de la visite du membre dans son club, une fois par jour au plus. La date déjà chargée suffit à décider :
      * une page de plus le même jour ne coûte aucune requête. L'écriture passe par un UPDATE ciblé, pour ne pas
      * enregistrer au passage une autre entité modifiée pendant la requête.
      *
@@ -23,21 +23,22 @@ class MembershipManager
      */
     public function markVisit(Membership $membership, ?\DateTimeImmutable $now = null): bool
     {
-        $now ??= new \DateTimeImmutable();
+        // Seul le jour compte : l'heure ne sert à aucun chiffre, et la page Confidentialité annonce le jour.
+        $today = ($now ?? new \DateTimeImmutable())->setTime(0, 0);
         $lastVisitAt = $membership->getLastVisitAt();
-        if (null !== $lastVisitAt && $lastVisitAt->setTimezone($now->getTimezone())->format('Y-m-d') === $now->format('Y-m-d')) {
+        if (null !== $lastVisitAt && $lastVisitAt->setTimezone($today->getTimezone())->format('Y-m-d') === $today->format('Y-m-d')) {
             return false;
         }
 
         $this->entityManager->createQueryBuilder()
             ->update(Membership::class, 'membership')
-            ->set('membership.lastVisitAt', ':now')
+            ->set('membership.lastVisitAt', ':today')
             ->where('membership.id = :id')
-            ->setParameter('now', $now, 'datetimetz_immutable')
+            ->setParameter('today', $today, 'datetimetz_immutable')
             ->setParameter('id', $membership->getId())
             ->getQuery()
             ->execute();
-        $membership->setLastVisitAt($now);
+        $membership->setLastVisitAt($today);
 
         return true;
     }

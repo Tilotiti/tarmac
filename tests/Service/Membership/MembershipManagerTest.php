@@ -15,7 +15,7 @@ class MembershipManagerTest extends FunctionalTestCase
 
         self::assertTrue($this->manager()->markVisit($membership, $now));
 
-        self::assertEquals($now, $this->reload($membership)->getLastVisitAt());
+        self::assertEquals(new \DateTimeImmutable('2026-12-13 00:00'), $this->reload($membership)->getLastVisitAt());
     }
 
     public function testSecondVisitTheSameDayWritesNothing(): void
@@ -25,7 +25,7 @@ class MembershipManagerTest extends FunctionalTestCase
 
         self::assertFalse($this->manager()->markVisit($membership, new \DateTimeImmutable('2026-12-13 18:30')));
 
-        self::assertEquals(new \DateTimeImmutable('2026-12-13 09:00'), $this->reload($membership)->getLastVisitAt());
+        self::assertEquals(new \DateTimeImmutable('2026-12-13 00:00'), $this->reload($membership)->getLastVisitAt());
     }
 
     public function testVisitTheNextDayIsStored(): void
@@ -35,7 +35,7 @@ class MembershipManagerTest extends FunctionalTestCase
 
         self::assertTrue($this->manager()->markVisit($membership, new \DateTimeImmutable('2026-12-14 00:10')));
 
-        self::assertEquals(new \DateTimeImmutable('2026-12-14 00:10'), $this->reload($membership)->getLastVisitAt());
+        self::assertEquals(new \DateTimeImmutable('2026-12-14 00:00'), $this->reload($membership)->getLastVisitAt());
     }
 
     public function testClubPageStoresTheVisitOncePerDay(): void
@@ -47,8 +47,7 @@ class MembershipManagerTest extends FunctionalTestCase
         $this->client->request('GET', $base . '/tasks');
         $this->assertResponseIsSuccessful();
         $first = $this->reload($membership)->getLastVisitAt();
-        self::assertNotNull($first);
-        self::assertEqualsWithDelta(time(), $first->getTimestamp(), 5);
+        self::assertEquals(new \DateTimeImmutable('today'), $first);
 
         $this->entityManager()->getConnection()->executeStatement(
             'UPDATE membership SET last_visit_at = :morning WHERE id = :id',

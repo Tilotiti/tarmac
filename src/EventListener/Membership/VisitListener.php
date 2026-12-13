@@ -11,8 +11,9 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * Une page servie sur le sous-domaine d'un club note la visite du membre connecté. Le voteur du club a déjà
- * chargé les adhésions du club : trouver celle du membre ne coûte pas de requête.
+ * Une page servie sur le sous-domaine d'un club note la visite du membre connecté. Pour un membre, le voteur du club
+ * a déjà chargé les adhésions du club : trouver la sienne ne coûte pas de requête. Pour un administrateur, le voteur
+ * répond sans les charger : la recherche coûte une requête par page.
  */
 #[AsEventListener(event: KernelEvents::RESPONSE)]
 class VisitListener

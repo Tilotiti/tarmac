@@ -42,8 +42,8 @@
 ## La dernière visite
 
 - `Membership::lastVisitAt` porte le jour de la dernière visite du membre dans l'espace du club. La migration du 13/12/2026 l'ajoute vide : l'écran affiche « jamais » pour une visite inconnue.
-- `EventListener/Membership/VisitListener` écoute la réponse de chaque requête principale de moins de 400. Il prend le club que la page a déjà résolu (`ClubResolver::getClub()`) et l'adhésion du membre dans les adhésions que le voteur a chargées.
-- `Service/Membership/MembershipManager::markVisit()` compare la date en mémoire avec le jour courant. Il écrit au plus une fois par jour, par un `UPDATE` ciblé qui n'enregistre aucune autre entité.
+- `EventListener/Membership/VisitListener` écoute la réponse de chaque requête principale de moins de 400. Il prend le club que la page a déjà résolu (`ClubResolver::getClub()`) et l'adhésion du membre dans les adhésions du club. Pour un membre, le voteur les a déjà chargées : aucune requête de plus. Pour un administrateur, le voteur répond sans les charger : une requête de plus par page.
+- `Service/Membership/MembershipManager::markVisit()` compare la date en mémoire avec le jour courant. Il écrit au plus une fois par jour, par un `UPDATE` ciblé qui n'enregistre aucune autre entité. Il garde le jour à minuit, sans l'heure.
 - La page Confidentialité mentionne cette date.
 
 ## Les comptages
