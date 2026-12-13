@@ -137,7 +137,10 @@ class Report
                 lastVisitAt: $lastVisitAt,
                 actions: $actions,
                 doneSubTasks: $features[Feature::Maintenance->value]['actions'] ?? 0,
-                features: array_values(array_filter(Feature::cases(), static fn (Feature $feature): bool => in_array($feature->value, $used, true))),
+                features: array_values(array_map(
+                    static fn (Feature $feature): array => ['feature' => $feature, 'actions' => $features[$feature->value]['actions']],
+                    array_filter(Feature::cases(), static fn (Feature $feature): bool => in_array($feature->value, $used, true)),
+                )),
                 state: ClubState::of(
                     started: null !== ($features[Feature::Maintenance->value]['last'] ?? null),
                     actions: $actions,

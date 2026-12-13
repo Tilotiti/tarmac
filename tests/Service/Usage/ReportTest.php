@@ -63,7 +63,7 @@ class ReportTest extends FunctionalTestCase
         self::assertSame(ClubState::Active, $clubs['alpha']->state);
         self::assertSame(2, $clubs['alpha']->actions);
         self::assertSame(2, $clubs['alpha']->doneSubTasks);
-        self::assertSame([Feature::Maintenance], $clubs['alpha']->features);
+        self::assertSame([['feature' => Feature::Maintenance, 'actions' => 2]], $clubs['alpha']->features);
         self::assertSame(1, $clubs['alpha']->equipments);
         self::assertNull($clubs['alpha']->lastVisitAt);
 

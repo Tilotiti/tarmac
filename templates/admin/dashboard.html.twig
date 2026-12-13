@@ -62,8 +62,8 @@
 							</div>
 							{% if club.features is not empty %}
 								<div class="d-flex gap-1 flex-wrap mt-2">
-									{% for feature in club.features %}
-										<span class="badge bg-azure-lt"><i class="ti {{ feature.icon }} me-1"></i>{{ feature.label|trans }}</span>
+									{% for row in club.features %}
+										<span class="badge bg-azure-lt"><i class="ti {{ row.feature.icon }} me-1"></i>{{ row.feature.label|trans }} · {{ row.actions }}</span>
 									{% endfor %}
 								</div>
 							{% endif %}

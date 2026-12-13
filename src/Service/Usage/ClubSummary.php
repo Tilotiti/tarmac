@@ -8,7 +8,7 @@ namespace App\Service\Usage;
 final readonly class ClubSummary
 {
     /**
-     * @param list<Feature> $features les fonctions utilisées sur 30 jours
+     * @param list<array{feature: Feature, actions: int}> $features les fonctions utilisées sur 30 jours, avec leurs actions
      */
     public function __construct(
         public int $id,
