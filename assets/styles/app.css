@@ -69,13 +69,6 @@
     }
 }
 
-/* Le logo large de l'administration laisse la place à l'icône des nouveautés et à l'avatar */
-@media (max-width: 575.98px) {
-    .navbar-brand img.tarmac-admin-logo {
-        height: 24px !important;
-    }
-}
-
 /* Sans session, la barre porte trois icônes et « Créer mon club » : elle tient sur une ligne dès 320 px */
 .tarmac-navbar-anonymous .tarmac-brand__tagline {
     display: none;
