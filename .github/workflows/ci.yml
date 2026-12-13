@@ -21,7 +21,7 @@ jobs:
     services:
       postgres:
         # Même version majeure que server_version dans config/packages/doctrine.yaml.
-        image: postgres:16-alpine
+        image: postgres:17-alpine
         env:
           # Base jetable, accessible depuis le seul runner : pas de mot de passe à versionner.
           POSTGRES_HOST_AUTH_METHOD: trust

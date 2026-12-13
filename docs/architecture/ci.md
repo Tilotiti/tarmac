@@ -13,7 +13,7 @@ PHP 8.5, `memory_limit` à 512M, job coupé après 10 minutes. Les tests fonctio
 
 ## Base de données
 
-PostgreSQL 16, la version que déclare `config/packages/doctrine.yaml`. La base s'appelle `tarmac_test` : Doctrine ajoute le suffixe `_test`. Elle n'a pas de mot de passe et disparaît avec le job.
+PostgreSQL 17, la version de production (17.10 le 13/12/2026), que déclare aussi `config/packages/doctrine.yaml`. La base s'appelle `tarmac_test` : Doctrine ajoute le suffixe `_test`. Elle n'a pas de mot de passe et disparaît avec le job.
 
 Le workflow définit deux variables, `APP_ENV` et `DATABASE_URL`. Les autres viennent de `.env` et `.env.test`.
 
