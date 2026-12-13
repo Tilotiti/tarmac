@@ -143,6 +143,7 @@ class EquipmentController extends ExtendedController
     }
 
     #[Route('/{id}', name: 'club_equipment_show')]
+    #[IsGranted('VIEW', 'equipment')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'equipments', 'route' => 'club_equipments'],
@@ -152,11 +153,6 @@ class EquipmentController extends ExtendedController
     {
         $club = $this->clubResolver->resolve();
         $user = $this->getUser();
-
-        // Ensure equipment belongs to this club
-        if ($equipment->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         // Non-managers can only view club equipment or private equipment they own
         if (!$this->isGranted('MANAGE', $club) && $equipment->isPrivate() && !$equipment->getOwners()->contains($user)) {
@@ -191,7 +187,7 @@ class EquipmentController extends ExtendedController
     }
 
     #[Route('/{id}/edit', name: 'club_equipment_edit')]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'equipment')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'equipments', 'route' => 'club_equipments'],
@@ -201,11 +197,6 @@ class EquipmentController extends ExtendedController
     public function edit(Request $request, Equipment $equipment): Response
     {
         $club = $this->clubResolver->resolve();
-
-        // Ensure equipment belongs to this club
-        if ($equipment->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         $form = $this->createForm(EquipmentType::class, $equipment, [
             'club' => $club,
@@ -228,16 +219,9 @@ class EquipmentController extends ExtendedController
     }
 
     #[Route('/{id}/disable', name: 'club_equipment_disable', methods: ['POST'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'equipment')]
     public function disable(Equipment $equipment): Response
     {
-        $club = $this->clubResolver->resolve();
-
-        // Ensure equipment belongs to this club
-        if ($equipment->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
-
         $equipment->setActive(false);
         $this->entityManager->flush();
 
@@ -247,16 +231,9 @@ class EquipmentController extends ExtendedController
     }
 
     #[Route('/{id}/enable', name: 'club_equipment_enable', methods: ['POST'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'equipment')]
     public function enable(Equipment $equipment): Response
     {
-        $club = $this->clubResolver->resolve();
-
-        // Ensure equipment belongs to this club
-        if ($equipment->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
-
         $equipment->setActive(true);
         $this->entityManager->flush();
 
@@ -266,7 +243,7 @@ class EquipmentController extends ExtendedController
     }
 
     #[Route('/{id}/apply-plan', name: 'club_equipment_apply_plan', methods: ['GET', 'POST'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'equipment')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'equipments', 'route' => 'club_equipments'],
@@ -276,11 +253,6 @@ class EquipmentController extends ExtendedController
     public function applyPlan(Equipment $equipment, Request $request): Response
     {
         $club = $this->clubResolver->resolve();
-
-        // Ensure equipment belongs to this club
-        if ($equipment->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         // Get available maintenance plans for this equipment type
         $qb = $this->planRepository->queryAll();

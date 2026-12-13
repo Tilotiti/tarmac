@@ -52,7 +52,7 @@
 	{% include 'component/myClubsLink.html.twig' %}
 	<a href="{{ path('public_profile_edit') }}" class="dropdown-item">
 		<i class="ti ti-user"></i>
-		Mon profil
+		{{ 'myProfile'|trans }}
 	</a>
 	<div class="dropdown-divider"></div>
 	<a href="{{ path('public_logout') }}" class="dropdown-item">
