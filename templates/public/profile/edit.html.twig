@@ -47,17 +47,55 @@
 						<div class="tarmac-panel__title">
 							<i class="ti ti-lock"></i>Sécurité
 						</div>
+						{% if not hasPassword %}
+							<p class="text-secondary">{{ 'choosePasswordHelp'|trans }}</p>
+						{% endif %}
 						{{ form_start(passwordForm) }}
-						{{ form_row(passwordForm.oldPassword) }}
+						{% if hasPassword %}
+							{{ form_row(passwordForm.oldPassword) }}
+						{% endif %}
 						{{ form_row(passwordForm.plainPassword) }}
 
 						<div class="d-flex justify-content-end mt-3">
 							<button type="submit" class="btn btn-primary">
-								<i class="ti ti-key me-2"></i>Modifier mon mot de passe
+								<i class="ti ti-key me-2"></i>{{ (hasPassword ? 'changePassword' : 'choosePassword')|trans }}
 							</button>
 						</div>
 						{{ form_end(passwordForm) }}
 					</div>
+
+					{% if broker_enabled() %}
+						{% set impersonating = is_granted('IS_IMPERSONATOR') %}
+						<div class="tarmac-panel mt-3">
+							<div class="tarmac-panel__title">
+								<i class="ti ti-link"></i>{{ 'linkedAccounts'|trans }}
+							</div>
+							<p class="text-secondary">{{ 'linkedAccountsHelp'|trans }}</p>
+							{% for provider, linked in linkedProviders %}
+								{% set name = provider == 'google' ? 'Google' : 'Microsoft' %}
+								<div class="tarmac-linked-account">
+									{{ include('component/brokerLogo.html.twig', {provider: provider}) }}
+									<div class="tarmac-linked-account__name">
+										<strong>{{ name }}</strong>
+										<span class="text-secondary">{{ (linked ? 'accountLinkedState' : 'accountNotLinkedState')|trans }}</span>
+									</div>
+									{% if not impersonating %}
+										{% if linked %}
+											<form method="post" action="{{ path('public_connect_unlink', {provider: provider}) }}" data-turbo="false">
+												<input type="hidden" name="_token" value="{{ csrf_token('profile_unlink') }}">
+												<button type="submit" class="btn btn-outline-secondary">{{ 'unlinkAccount'|trans }}</button>
+											</form>
+										{% else %}
+											<form method="post" action="{{ path('public_connect_link', {provider: provider}) }}" data-turbo="false">
+												<input type="hidden" name="_token" value="{{ csrf_token('profile_link') }}">
+												<button type="submit" class="btn btn-outline-primary">{{ 'linkAccount'|trans }}</button>
+											</form>
+										{% endif %}
+									{% endif %}
+								</div>
+							{% endfor %}
+						</div>
+					{% endif %}
 
 				</div>
 			</div>

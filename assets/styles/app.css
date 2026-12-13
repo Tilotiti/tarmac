@@ -3335,3 +3335,23 @@ h3, .h3 { font-size: 1.2rem; }
 .tarmac-broker-logo {
     flex: none;
 }
+
+/* Une ligne de « Comptes reliés » dans le profil */
+.tarmac-linked-account {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--td-border);
+}
+
+.tarmac-linked-account__name {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.tarmac-linked-account .btn {
+    min-height: 44px;
+}

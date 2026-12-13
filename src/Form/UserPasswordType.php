@@ -4,66 +4,30 @@ namespace App\Form;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
-use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
+/** Le changement de mot de passe : l'ancien, puis le nouveau et sa confirmation (ChoosePasswordType). */
 class UserPasswordType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder
-            ->add('oldPassword', PasswordType::class, [
-                'label' => 'currentPassword',
-                'mapped' => false,
-                'attr' => [
-                    'autocomplete' => 'current-password',
-                    'class' => 'form-control',
-                ],
-                'constraints' => [
-                    new NotBlank(message: 'currentPasswordRequired'),
-                ],
-            ])
-            ->add('plainPassword', RepeatedType::class, [
-                'type' => PasswordType::class,
-                'options' => [
-                    'attr' => [
-                        'autocomplete' => 'new-password',
-                        'class' => 'form-control',
-                    ],
-                ],
-                'first_options' => [
-                    'constraints' => [
-                        new NotBlank(message: 'passwordRequired'),
-                        new Length(
-                            min: 6,
-                            minMessage: 'passwordMinLength',
-                            max: 4096,
-                            maxMessage: 'valueTooLong',
-                        ),
-                    ],
-                    'label' => 'newPassword',
-                ],
-                'second_options' => [
-                    'label' => 'confirmNewPassword',
-                ],
-                'invalid_message' => 'passwordMatch',
-                'mapped' => false,
-            ])
-        ;
+        $builder->add('oldPassword', PasswordType::class, [
+            'label' => 'currentPassword',
+            'mapped' => false,
+            'priority' => 1,
+            'attr' => [
+                'autocomplete' => 'current-password',
+                'class' => 'form-control',
+            ],
+            'constraints' => [
+                new NotBlank(message: 'currentPasswordRequired'),
+            ],
+        ]);
     }
 
-    public function configureOptions(OptionsResolver $resolver): void
+    public function getParent(): string
     {
-        $resolver->setDefaults([]);
+        return ChoosePasswordType::class;
     }
 }
-
-
-
-
-
-
-

@@ -4300,6 +4300,58 @@
         <source>or</source>
         <target>ou</target>
       </trans-unit>
+      <trans-unit id="1957" resname="linkedAccounts">
+        <source>linkedAccounts</source>
+        <target>Comptes reliés</target>
+      </trans-unit>
+      <trans-unit id="1958" resname="linkedAccountsHelp">
+        <source>linkedAccountsHelp</source>
+        <target>Reliez Google ou Microsoft pour vous connecter en un clic, sans mot de passe.</target>
+      </trans-unit>
+      <trans-unit id="1959" resname="accountLinkedState">
+        <source>accountLinkedState</source>
+        <target>Relié</target>
+      </trans-unit>
+      <trans-unit id="1960" resname="accountNotLinkedState">
+        <source>accountNotLinkedState</source>
+        <target>Non relié</target>
+      </trans-unit>
+      <trans-unit id="1961" resname="linkAccount">
+        <source>linkAccount</source>
+        <target>Relier</target>
+      </trans-unit>
+      <trans-unit id="1962" resname="unlinkAccount">
+        <source>unlinkAccount</source>
+        <target>Retirer</target>
+      </trans-unit>
+      <trans-unit id="1963" resname="accountLinked">
+        <source>accountLinked</source>
+        <target>Le compte est relié. Vous pouvez vous connecter avec lui.</target>
+      </trans-unit>
+      <trans-unit id="1964" resname="accountUnlinked">
+        <source>accountUnlinked</source>
+        <target>Le lien est retiré.</target>
+      </trans-unit>
+      <trans-unit id="1965" resname="socialAccountLinkedElsewhere">
+        <source>socialAccountLinkedElsewhere</source>
+        <target>Ce compte Google ou Microsoft est déjà relié à un autre compte Tarmac.</target>
+      </trans-unit>
+      <trans-unit id="1966" resname="changePassword">
+        <source>changePassword</source>
+        <target>Modifier mon mot de passe</target>
+      </trans-unit>
+      <trans-unit id="1967" resname="choosePassword">
+        <source>choosePassword</source>
+        <target>Choisir mon mot de passe</target>
+      </trans-unit>
+      <trans-unit id="1968" resname="choosePasswordHelp">
+        <source>choosePasswordHelp</source>
+        <target>Votre compte n’a pas encore de mot de passe. Choisissez-en un pour vous connecter aussi avec votre e-mail.</target>
+      </trans-unit>
+      <trans-unit id="1969" resname="passwordChosen">
+        <source>passwordChosen</source>
+        <target>Votre mot de passe est enregistré.</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>
