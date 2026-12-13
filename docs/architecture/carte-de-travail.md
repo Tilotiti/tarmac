@@ -24,7 +24,7 @@ La carte de travail est le PDF d'un plan appliqué à un matériel. Le mécanici
 - `PlanApplicationController::print()` (`club_plan_application_print`) rend `templates/club/plan/application/print.html.twig`, puis `Service/PdfRenderer` le passe à dompdf. `?preview=1` rend le HTML sans le PDF.
 - dompdf ne connaît ni flexbox ni grille : la mise en page passe par des tableaux. Chaque tâche est un tableau, et son bandeau est le `thead`, que dompdf répète sur chaque page.
 - dompdf déplace une ligne de tableau entière sur la page suivante. `page-break-after: avoid` sur le bandeau lui interdit de couper entre le bandeau et la première sous-tâche.
-- Le contrôleur calcule le QR code une fois par carte, avec `endroid/qr-code`, en PNG (data URI), sans appel réseau. dompdf embarque cette image une seule fois et la redessine sur chaque page. Il mesure 14 mm : une cote plus grande fait déborder l'en-tête.
+- Le contrôleur calcule le QR code une fois par carte, avec `endroid/qr-code`, en PNG (data URI), sans appel réseau. dompdf embarque cette image une seule fois et la redessine sur chaque page. Il mesure 14 mm, et le filet de l'en-tête reste à 2 mm dessous : un lecteur attend 4 modules de blanc autour du code.
 - La police est Helvetica, une des polices de base du PDF : aucun fichier à charger, aucun réseau. Elle couvre le jeu de caractères Windows-1252.
 - La coche d'une sous-tâche réalisée est un SVG inscrit dans le gabarit. Aucune image ne vient du disque ni du réseau : le QR code est aussi inscrit dans la page.
 - `PdfRenderer::inlineResponse()` pose « Page x / y » après le rendu. Son paramètre `$pageNumberRight` aligne le numéro sur la marge droite. Les distances passées par le contrôleur suivent les marges du gabarit : les changer ensemble.
