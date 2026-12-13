@@ -60,10 +60,12 @@ Pendant **Se connecter comme**, un pass ne connecte personne, et le profil ne re
 | `OAUTH_BROKER_PUBLIC_KEYS` | partout | Les clés publiques Ed25519, en base64, séparées par des virgules. Sans elles, aucun bouton. |
 | `OAUTH_BROKER_PRIVATE_KEY` | production | La clé privée Ed25519 qui signe les pass. Sans elle, les routes du broker répondent 404. |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | production | Le client « Tarmac broker » du projet Google Cloud `tarmac-517610`. |
-| `MICROSOFT_OAUTH_CLIENT_ID`, `MICROSOFT_OAUTH_CLIENT_SECRET` | production | L'application « Tarmac » de Microsoft Entra (tenant Brikks), comptes professionnels et personnels. |
+| `MICROSOFT_OAUTH_CLIENT_ID`, `MICROSOFT_OAUTH_CLIENT_SECRET` | production | L'application « Tarmac » de Microsoft Entra, tenant Henry Corp (`0867a114-f5d4-4387-a9a8-55c01a6f6605`), comptes professionnels et personnels. Domaine de l'éditeur : `henry.pro`. |
 | `MICROSOFT_OAUTH_TENANT` | production | `common`. |
 
-Les adresses de retour déclarées chez Google et Microsoft : `https://www.tarmac.center/connect/google/check` et `https://www.tarmac.center/connect/microsoft/check`. `.env.test` porte une paire de clés de test : les tests signent leurs propres pass.
+Les adresses de retour déclarées chez Google et Microsoft : `https://www.tarmac.center/connect/google/check` et `https://www.tarmac.center/connect/microsoft/check`. `tests/bootstrap.php` tire une paire de clés à chaque lancement : les tests signent leurs propres pass.
+
+Le broker et le pass passent par l'extension PHP `sodium`. `composer.json` la demande (`ext-sodium`) : sans cette ligne, le buildpack PHP de Heroku ne l'installe pas, et `/connect/{provider}/broker` répond 500.
 
 ### Changer la paire de clés
 
@@ -78,7 +80,7 @@ Le secret « Heroku production » expire le **12/12/2028**. Avant cette date, cr
 
 ## La page Confidentialité
 
-Google et Microsoft demandent une page de confidentialité pour publier l'application. `Controller/Public/PrivacyController` sert `/confidentialite`, liée depuis le pied de page. Il sert aussi `/.well-known/microsoft-identity-association.json`, qui prouve à Microsoft que l'application appartient au domaine (vérification du domaine de l'éditeur). Cloudflare redirige `tarmac.center` vers `www` : le fichier répond sur `www.tarmac.center`.
+Google et Microsoft demandent une page de confidentialité pour publier l'application. `Controller/Public/PrivacyController` sert `/confidentialite`, liée depuis le pied de page. Il sert aussi `/.well-known/microsoft-identity-association.json`, qui prouverait à Microsoft que l'application appartient à `www.tarmac.center`. En production, l'Apache du buildpack PHP de Heroku refuse tout chemin qui commence par un point, `.well-known` compris (erreur 403) : la route ne répond pas. Le domaine de l'éditeur reste donc `henry.pro`, que le tenant Henry Corp a vérifié par DNS.
 
 ## Tests
 
