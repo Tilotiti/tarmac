@@ -3,6 +3,7 @@
 namespace App\Controller\Public;
 
 use App\Controller\ExtendedController;
+use App\Security\FormLoginAuthenticator;
 use App\Entity\Club;
 use App\Entity\JoinRequest;
 use App\Entity\User;
@@ -119,7 +120,7 @@ class OnboardingController extends ExtendedController
                 $this->entityManager->flush();
 
                 $this->emailVerification->send($user);
-                $this->security->login($user);
+                $this->security->login($user, FormLoginAuthenticator::class);
 
                 return $this->redirectToRoute('public_onboarding_verify');
             }
@@ -190,7 +191,7 @@ class OnboardingController extends ExtendedController
         }
 
         if ($this->getUser() !== $user) {
-            $this->security->login($user);
+            $this->security->login($user, FormLoginAuthenticator::class);
         }
         $this->addFlash('success', 'emailVerified');
 

@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Enum\IdentityProvider;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -12,6 +13,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_USER_GOOGLE_SUBJECT', fields: ['googleSubject'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_USER_MICROSOFT_SUBJECT', fields: ['microsoftSubject'])]
 #[UniqueEntity(fields: ['email'], message: 'emailUnique')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
@@ -53,6 +56,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /** La dernière ouverture de la page des nouveautés : la pastille s'allume pour un article plus récent. */
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $newsReadAt = null;
+
+    /** Le `sub` du compte Google relié : il ne change pas quand la personne change d'adresse. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $googleSubject = null;
+
+    /** Le `sub` du compte Microsoft relié. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $microsoftSubject = null;
 
     #[ORM\OneToMany(targetEntity: Membership::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     private \Doctrine\Common\Collections\Collection $memberships;
@@ -142,6 +153,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getPassword(): ?string
     {
         return $this->password;
+    }
+
+    public function hasPassword(): bool
+    {
+        return null !== $this->password && '' !== $this->password;
+    }
+
+    public function getSubject(IdentityProvider $provider): ?string
+    {
+        return match ($provider) {
+            IdentityProvider::Google => $this->googleSubject,
+            IdentityProvider::Microsoft => $this->microsoftSubject,
+        };
+    }
+
+    public function setSubject(IdentityProvider $provider, ?string $subject): static
+    {
+        match ($provider) {
+            IdentityProvider::Google => $this->googleSubject = $subject,
+            IdentityProvider::Microsoft => $this->microsoftSubject = $subject,
+        };
+
+        return $this;
     }
 
     public function setPassword(?string $password): static

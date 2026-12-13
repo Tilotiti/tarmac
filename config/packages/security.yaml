@@ -23,6 +23,8 @@ security:
             user_checker: App\Security\UserChecker
             custom_authenticators:
                 - App\Security\FormLoginAuthenticator
+                - App\Security\BrokerAuthenticator
+            entry_point: App\Security\FormLoginAuthenticator
             logout:
                 path: public_logout
                 target: public_landing
@@ -43,6 +45,9 @@ security:
         # Note: We don't use PUBLIC_ACCESS here because it bypasses the firewall
         # Instead, we let these routes go through the firewall but don't require authentication
         - { path: ^/login, roles: [] }
+        - { path: ^/connect, roles: [] }
+        - { path: ^/confidentialite, roles: [] }
+        - { path: ^/\.well-known, roles: [] }
         - { path: ^/reset-password, roles: [] }
         - { path: ^/invitation, roles: [] }
         - { path: ^/guide, roles: [] }

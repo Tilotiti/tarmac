@@ -30,6 +30,10 @@
 
 				<p class="text-center text-secondary mb-4">Créez votre compte pour accepter l'invitation</p>
 
+				{% if invitation is defined %}
+					{{ include('component/brokerButtons.html.twig', {invitation: invitation}) }}
+				{% endif %}
+
 				{{ form_start(registrationForm) }}
 				{{ form_row(registrationForm.plainPassword) }}
 

@@ -8,6 +8,7 @@ use App\Form\ChangePasswordFormType;
 use App\Form\RegistrationFormType;
 use App\Form\ResetPasswordRequestFormType;
 use App\Repository\InvitationRepository;
+use App\Security\FormLoginAuthenticator;
 use App\Service\InvitationService;
 use App\Service\SubdomainService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -179,7 +180,7 @@ class SecurityController extends AbstractController
                 }
 
                 // Automatically authenticate the user
-                $this->security->login($user);
+                $this->security->login($user, FormLoginAuthenticator::class);
 
                 // Redirect to club dashboard
                 $clubUrl = $this->subdomainService->generateClubUrl($invitation->getClub()->getSubdomain());
@@ -271,7 +272,7 @@ class SecurityController extends AbstractController
             $this->addFlash('success', 'passwordResetSuccess');
 
             // Auto-login the user and redirect to clubs page
-            $this->security->login($user);
+            $this->security->login($user, FormLoginAuthenticator::class);
 
             return $this->redirectToRoute('public_clubs');
         }

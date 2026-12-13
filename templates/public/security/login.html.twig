@@ -68,6 +68,8 @@
 					</button>
 				</form>
 
+				{{ include('component/brokerButtons.html.twig', {divider: 'before', invitation_token: invitation_token ?? null}) }}
+
 				<div class="text-center text-secondary mt-3" style="font-size:0.85rem;">
 					<a href="{{ path('public_landing') }}" style="color:var(--td-ink-2);">
 						<i class="ti ti-arrow-left me-1"></i>Retour à l'accueil

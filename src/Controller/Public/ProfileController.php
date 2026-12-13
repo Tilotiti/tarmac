@@ -2,9 +2,12 @@
 
 namespace App\Controller\Public;
 
+use App\Entity\Enum\IdentityProvider;
 use App\Entity\User;
+use App\Form\ChoosePasswordType;
 use App\Form\ProfileType;
 use App\Form\UserPasswordType;
+use App\Service\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,6 +22,7 @@ class ProfileController extends AbstractController
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly UserManager $userManager,
     ) {
     }
 
@@ -31,7 +35,9 @@ class ProfileController extends AbstractController
         }
 
         $profileForm = $this->createForm(ProfileType::class, $user);
-        $passwordForm = $this->createForm(UserPasswordType::class);
+        // Un compte né d'une connexion Google ou Microsoft n'a pas d'ancien mot de passe à saisir
+        $hasPassword = $user->hasPassword();
+        $passwordForm = $this->createForm($hasPassword ? UserPasswordType::class : ChoosePasswordType::class);
 
         $profileForm->handleRequest($request);
         $passwordForm->handleRequest($request);
@@ -45,26 +51,25 @@ class ProfileController extends AbstractController
 
         // Handle password form submission
         if ($passwordForm->isSubmitted() && $passwordForm->isValid()) {
-            // Verify old password
-            $oldPassword = $passwordForm->get('oldPassword')->getData();
-            if (!$passwordHasher->isPasswordValid($user, $oldPassword)) {
+            if ($hasPassword && !$passwordHasher->isPasswordValid($user, $passwordForm->get('oldPassword')->getData())) {
                 $this->addFlash('danger', 'passwordIncorrect');
                 return $this->redirectToRoute('public_profile_edit');
             }
 
-            // Set new password
             $plainPassword = $passwordForm->get('plainPassword')->getData();
-            $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
-
-            $this->entityManager->flush();
-            $this->addFlash('success', 'passwordChanged');
+            $this->userManager->choosePassword($user, $passwordHasher->hashPassword($user, $plainPassword));
+            $this->addFlash('success', $hasPassword ? 'passwordChanged' : 'passwordChosen');
             return $this->redirectToRoute('public_profile_edit');
         }
 
         return $this->render('public/profile/edit.html.twig', [
             'profileForm' => $profileForm,
             'passwordForm' => $passwordForm,
+            'hasPassword' => $hasPassword,
+            'linkedProviders' => array_combine(
+                array_map(static fn (IdentityProvider $provider): string => $provider->value, IdentityProvider::cases()),
+                array_map(static fn (IdentityProvider $provider): bool => null !== $user->getSubject($provider), IdentityProvider::cases()),
+            ),
         ]);
     }
 }
-
