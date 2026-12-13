@@ -189,6 +189,8 @@ class ContributionSaveTest extends FunctionalTestCase
         $mine = array_values(array_filter($rows, fn (array $row) => ($row['membership'] ?? null) === (string) $this->memberMembership->getId()));
         self::assertCount(1, $mine);
         self::assertSame(['hours' => '1', 'minutes' => '0'], $mine[0]['timeSpent']);
+        // Elle vient en tête, avant le temps déjà noté des autres
+        self::assertCount(1, $panel->filter('.tarmac-time-row')->first()->filter('select'));
     }
 
     public function testClosingFormShowsTimeAlreadySaved(): void

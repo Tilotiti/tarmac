@@ -45,7 +45,11 @@
 			<div class="empty text-center text-secondary border rounded py-3 mb-2">
 				<em>{{ 'timeSpentPanelEmpty'|trans }}</em>
 			</div>
-			{% for entry in form.contributions %}
+			{# La ligne de la personne connectée d'abord, puis les autres #}
+			{% for entry in form.contributions|filter(entry => entry.vars.data.membership.user.id|default(null) == app.user.id) %}
+				{{ _self.row(entry, false) }}
+			{% endfor %}
+			{% for entry in form.contributions|filter(entry => entry.vars.data.membership.user.id|default(null) != app.user.id) %}
 				{{ _self.row(entry, false) }}
 			{% endfor %}
 		</div>
