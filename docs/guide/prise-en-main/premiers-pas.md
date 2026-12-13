@@ -68,7 +68,7 @@ Le menu principal contient :
 
 Le logo vous ramène au tableau de bord.
 
-En haut à droite, votre avatar ouvre le menu utilisateur : **Mon profil**, **Guide utilisateur**, **Nouveautés**, **Créer un club**, **Mes clubs** si vous êtes dans plusieurs clubs, et **Déconnexion**.
+En haut à droite, votre avatar ouvre le menu utilisateur : **Mes clubs**, **Mon profil**, **Guide utilisateur**, **Nouveautés**, **Créer un club** et **Déconnexion**.
 
 Juste à gauche de l'avatar, l'icône du porte-voix ouvre les **Nouveautés**.
 

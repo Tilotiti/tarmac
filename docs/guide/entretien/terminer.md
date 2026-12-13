@@ -7,13 +7,16 @@ description: Clôturer une sous-tâche quand le travail est fait, et les règles
 Quand le travail d'une sous-tâche est fait, clôturez-la.
 
 1. Ouvrez la sous-tâche.
-2. Dans le bloc **Clôturer la sous-tâche**, choisissez qui valide la réalisation, à la question **Qui valide la réalisation de la tâche ?**.
-3. Indiquez qui a travaillé dessus et combien de temps.
-4. Cliquez sur **Marquer comme terminée**.
+2. Dans le bloc **Suivi du temps**, vérifiez qui a travaillé et combien de temps. Voir [Contribuer et commenter](contribuer).
+3. Si vous êtes gestionnaire, choisissez qui valide la réalisation sous la liste du temps.
+4. Cliquez sur **Clôturer la sous-tâche**. Tarmac enregistre le temps affiché et clôture la sous-tâche.
 
 Un membre se désigne lui-même. Un gestionnaire peut désigner un autre membre, par exemple quand il reporte une carte de travail papier.
 
-Si personne n'a noté de temps, Tarmac enregistre une heure pour la personne désignée.
+Si la liste est vide, Tarmac enregistre une heure pour la personne désignée.
+
+> [!WARNING]
+> Votre ligne est prête avec 1 h. Si vous clôturez pour quelqu'un d'autre et n'avez pas travaillé sur la sous-tâche, retirez-la avec la corbeille.
 
 ## Ce qui se passe ensuite
 
@@ -25,8 +28,8 @@ Si personne n'a noté de temps, Tarmac enregistre une heure pour la personne dé
 Seul un membre **Pilote** valide la réalisation d'une sous-tâche sur un planeur ou un avion. Le menu ne propose que les pilotes du club.
 
 - Vous êtes pilote : vous clôturez vous-même.
-- Vous êtes gestionnaire ou qualifié sans être pilote : vous clôturez au nom d'un pilote du club, que vous désignez.
-- Vous êtes membre sans être pilote : Tarmac affiche un message à la place du bloc. Demandez à un pilote de clôturer une fois l'opération faite.
+- Vous êtes gestionnaire sans être pilote : vous clôturez au nom d'un pilote du club, que vous désignez.
+- Vous êtes membre sans être pilote : un message en haut de la sous-tâche vous le dit et le bouton **Clôturer la sous-tâche** manque. Notez votre temps, puis demandez à un pilote de clôturer.
 
 > [!WARNING]
 > Si le club ne compte aucun pilote, personne ne peut clôturer une sous-tâche sur un planeur ou un avion. Un gestionnaire doit donner le rôle **Pilote** à au moins un membre, depuis sa fiche.
