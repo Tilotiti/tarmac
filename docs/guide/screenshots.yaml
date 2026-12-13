@@ -1,0 +1,70 @@
+# Les captures du guide. app:guide:screenshot les prend toutes ; personne n'en prend à la main (docs/guide/README.md).
+# url : {www} devient le site public du serveur de capture, {club} le Club de Démonstration, {invitation} le jeton de
+# l'invitation en attente. user : un compte de la liste users, ou rien pour un visiteur.
+# La base des captures est neuve à chaque passage : les identifiants des adresses suivent l'ordre du seed
+# (matériel 1 = ASK-21, tâche 3 = Inspection structure primaire, sous-tâche 8 = à inspecter, membre 3 = pilote).
+viewport:
+  width: 1440
+  height: 900
+
+users:
+  manager:
+    email: contact+manager@tarmac.club
+    password: demo123
+  inspector:
+    email: contact+inspector@tarmac.club
+    password: demo123
+  pilot:
+    email: contact+user@tarmac.club
+    password: demo123
+
+shots:
+  - file: prise-en-main/images/premiers-pas-2.webp
+    url: '{club}/'
+    user: pilot
+  - file: prise-en-main/images/premiers-pas-1.webp
+    url: '{www}/invitation/{invitation}'
+  - file: prise-en-main/images/creer-votre-club-1.webp
+    url: '{www}/creer-mon-club'
+  - file: materiel/images/vos-materiels-1.webp
+    url: '{club}/equipments'
+    user: manager
+  - file: materiel/images/vos-materiels-2.webp
+    url: '{club}/equipments/1'
+    user: manager
+  - file: entretien/images/plans-1.webp
+    url: '{club}/plans/1'
+    user: manager
+  - file: entretien/images/appliquer-un-plan-1.webp
+    url: '{club}/plans/applications/1'
+    user: manager
+  - file: entretien/images/taches-1.webp
+    url: '{club}/tasks'
+    user: pilot
+  - file: entretien/images/taches-2.webp
+    url: '{club}/tasks/3'
+    user: pilot
+  - file: entretien/images/sous-taches-1.webp
+    url: '{club}/tasks/3/subtasks/9'
+    user: pilot
+  - file: entretien/images/anomalies-1.webp
+    url: '{club}/anomalies'
+    user: pilot
+  - file: entretien/images/inspection-1.webp
+    url: '{club}/tasks/3/subtasks/8'
+    user: inspector
+  - file: images/carnet-1.webp
+    url: '{club}/logbook'
+    user: pilot
+  - file: images/achats-1.webp
+    url: '{club}/purchases'
+    user: manager
+  - file: club/images/membres-1.webp
+    url: '{club}/members'
+    user: manager
+  - file: club/images/invitations-1.webp
+    url: '{club}/invitations'
+    user: manager
+  - file: club/images/specialisations-1.webp
+    url: '{club}/specialisations'
+    user: manager

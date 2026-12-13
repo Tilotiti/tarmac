@@ -187,7 +187,7 @@ class GuideSeed
             ->setName('Pneu de roulette de queue')
             ->setQuantity(2)
             ->setDescription('Modèle 200x50, pour l\'ASK 21.')
-            ->setStatus(PurchaseStatus::REQUESTED)
+            ->setStatus(PurchaseStatus::PENDING_APPROVAL)
             ->setCreatedBy($users['user'])
             ->setCreatedAt(new \DateTimeImmutable('-3 days'));
 

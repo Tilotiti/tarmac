@@ -283,6 +283,9 @@ final class ScreenshotCommand extends Command
     /** @param array{email: string, password: string}|null $credentials null signs out only */
     private function login(Client $client, ?array $credentials, string $host): void
     {
+        // WebDriver efface seulement les cookies du domaine affiché : la session vit sur .tarmac.localhost, on l'efface
+        // depuis www.
+        $client->request('GET', \sprintf('http://www.%s/guide', $host));
         $client->manage()->deleteAllCookies();
         if (null === $credentials) {
             return;
