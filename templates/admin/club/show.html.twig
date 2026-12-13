@@ -81,6 +81,10 @@
 		</div>
 	</div>
 
+	<div class="mt-3">
+		{{ include('admin/usageHistory.html.twig', {route: 'admin_club_show', routeParameters: {id: club.id}}) }}
+	</div>
+
 	{% if neighbours is not empty %}
 		<div class="card mt-3">
 			<div class="card-header"><h3 class="card-title">Sur le même terrain</h3></div>

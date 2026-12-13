@@ -1,0 +1,72 @@
+{# Actions par fonction et par période, en barres empilées, avec le tableau des chiffres.
+   Paramètres : history (Report::history), period, periods, route, routeParameters. #}
+<div class="card">
+	<div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+		<h3 class="card-title">{{ 'usageHistoryTitle'|trans }}</h3>
+		<div class="btn-group" role="group">
+			{% for option in periods %}
+				<a href="{{ path(route, routeParameters|merge({period: option.value})) }}" class="btn tarmac-usage-period {{ option == period ? 'btn-primary' : 'btn-outline-secondary' }}"{% if option == period %} aria-current="true"{% endif %}>{{ option.label|trans }}</a>
+			{% endfor %}
+		</div>
+	</div>
+	{% if history.rows is empty %}
+		<div class="card-body text-secondary"><em>{{ 'usageHistoryEmpty'|trans }}</em></div>
+	{% else %}
+		<div class="card-body">
+			<ul class="tarmac-usage-legend">
+				{% for row in history.rows %}
+					<li><span class="tarmac-usage-legend__swatch" style="background: {{ row.feature.color }}"></span>{{ row.feature.label|trans }}</li>
+				{% endfor %}
+			</ul>
+			<div class="tarmac-usage-chart" role="img" aria-label="{{ 'usageHistoryTitle'|trans }}">
+				{% for index, start in history.periods %}
+					{% set total = history.totals[index] %}
+					<div class="tarmac-usage-chart__period">
+						<span class="tarmac-usage-chart__track">
+							<span class="tarmac-usage-chart__value">{{ total > 0 ? total : '' }}</span>
+							<span class="tarmac-usage-chart__bar" style="height: calc((100% - 1rem) * {{ (total / history.max)|round(3) }})">
+								{% for row in history.rows|reverse %}
+									{% set count = row.counts[index] %}
+									{% if count > 0 %}
+										<span class="tarmac-usage-chart__segment" style="flex-grow: {{ count }}; background: {{ row.feature.color }}" title="{{ row.feature.label|trans }} · {{ start|date(period.format) }} : {{ 'usageActionCount'|trans({count: count}) }}"></span>
+									{% endif %}
+								{% endfor %}
+							</span>
+						</span>
+						<span class="tarmac-usage-chart__label">{{ start|date(period.format) }}</span>
+					</div>
+				{% endfor %}
+			</div>
+			<details class="mt-3">
+				<summary class="text-secondary small">{{ 'usageHistoryTable'|trans }}</summary>
+				<div class="table-responsive mt-2">
+					<table class="table table-vcenter table-sm tarmac-usage-history">
+						<thead>
+							<tr>
+								<th>{{ 'usageHistoryFeature'|trans }}</th>
+								{% for start in history.periods %}<th class="text-end">{{ start|date(period.format) }}</th>{% endfor %}
+								<th class="text-end">{{ 'usageHistoryTotal'|trans }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for row in history.rows %}
+								<tr>
+									<th scope="row"><span class="tarmac-usage-legend__swatch me-1" style="background: {{ row.feature.color }}"></span>{{ row.feature.label|trans }}</th>
+									{% for count in row.counts %}<td class="text-end{{ count == 0 ? ' text-secondary' }}">{{ count == 0 ? '·' : count }}</td>{% endfor %}
+									<td class="text-end fw-bold">{{ row.total }}</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+						<tfoot>
+							<tr>
+								<th scope="row">{{ 'usageHistoryTotal'|trans }}</th>
+								{% for count in history.totals %}<td class="text-end{{ count == 0 ? ' text-secondary' : ' fw-bold' }}">{{ count == 0 ? '·' : count }}</td>{% endfor %}
+								<td class="text-end fw-bold">{{ history.totals|reduce((sum, count) => sum + count, 0) }}</td>
+							</tr>
+						</tfoot>
+					</table>
+				</div>
+			</details>
+		</div>
+	{% endif %}
+</div>

@@ -72,19 +72,6 @@ class ClubRepository extends ServiceEntityRepository
     /**
      * @return Club[]
      */
-    public function findCreatedSince(\DateTimeImmutable $since): array
-    {
-        return $this->createQueryBuilder('club')
-            ->andWhere('club.createdAt >= :since')
-            ->setParameter('since', $since)
-            ->orderBy('club.createdAt', 'DESC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * @return Club[]
-     */
     public function findByAerodrome(Aerodrome $aerodrome, ?Club $except = null): array
     {
         $queryBuilder = $this->createQueryBuilder('club')

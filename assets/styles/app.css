@@ -3497,3 +3497,126 @@ h3, .h3 { font-size: 1.2rem; }
     font-weight: 700;
     margin: 1.5rem 0 0.5rem;
 }
+
+/* Administration : actions par fonction et par période, en barres empilées */
+.tarmac-usage-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+}
+
+.tarmac-usage-legend__swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.35rem;
+    border-radius: 2px;
+    vertical-align: -1px;
+}
+
+.tarmac-usage-chart {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    height: 12rem;
+    padding: 0 0.5rem;
+    overflow-x: clip;
+}
+
+.tarmac-usage-chart__period {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+}
+
+.tarmac-usage-chart__value,
+.tarmac-usage-chart__label {
+    font-size: 0.65rem;
+    color: var(--td-ink-mid);
+    white-space: nowrap;
+}
+
+/* Sur mobile, une barre fait moins de 20 px : les totaux passent dans le tableau « Voir les chiffres ». */
+.tarmac-usage-chart__value {
+    display: none;
+    margin-bottom: 0.15rem;
+}
+
+/* Les boutons du choix de période : cibles tactiles de 44 px. */
+.tarmac-usage-period {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.tarmac-usage-chart__track {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+}
+
+/* Les segments empilés, séparés par 2 px de fond ; le haut de la barre est arrondi. */
+.tarmac-usage-chart__bar {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 4px 4px 0 0;
+}
+
+.tarmac-usage-chart__segment {
+    flex-basis: 0;
+    min-height: 2px;
+}
+
+.tarmac-usage-chart__segment:hover {
+    opacity: 0.75;
+}
+
+.tarmac-usage-chart__label {
+    margin-top: 0.25rem;
+}
+
+/* Sur mobile, une date sur deux : douze dates ne tiennent pas sur 320 px. */
+.tarmac-usage-chart__period:nth-child(odd) .tarmac-usage-chart__label {
+    visibility: hidden;
+}
+
+.tarmac-usage-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+}
+
+@media (min-width: 768px) {
+    .tarmac-usage-chart__period:nth-child(odd) .tarmac-usage-chart__label {
+        visibility: visible;
+    }
+
+    .tarmac-usage-chart__value {
+        display: inline;
+    }
+
+    .tarmac-usage-chart__value,
+    .tarmac-usage-chart__label {
+        font-size: 0.75rem;
+    }
+}
+
+/* Fiche d'un club dans l'administration : la colonne des fonctions reste visible quand le tableau défile. */
+.tarmac-usage-history th[scope="row"] {
+    position: sticky;
+    left: 0;
+    background: var(--tblr-bg-surface, #fff);
+    white-space: nowrap;
+}

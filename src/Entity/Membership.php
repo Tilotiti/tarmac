@@ -39,6 +39,10 @@ class Membership
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private ?\DateTimeImmutable $createdAt = null;
 
+    /** Le jour (à minuit) de la dernière visite du membre dans l'espace du club. Null : aucune visite connue. */
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $lastVisitAt = null;
+
     public function __construct()
     {
         $this->joinedAt = new \DateTimeImmutable();
@@ -133,5 +137,16 @@ class Membership
 
         return $this;
     }
-}
 
+    public function getLastVisitAt(): ?\DateTimeImmutable
+    {
+        return $this->lastVisitAt;
+    }
+
+    public function setLastVisitAt(?\DateTimeImmutable $lastVisitAt): static
+    {
+        $this->lastVisitAt = $lastVisitAt;
+
+        return $this;
+    }
+}
