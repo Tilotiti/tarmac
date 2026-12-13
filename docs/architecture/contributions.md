@@ -17,7 +17,7 @@
 - Tout membre qui peut contribuer note le temps de n'importe quel membre du club (`SubTaskVoter::CONTRIBUTE` : sous-tâche ouverte, visible par le membre). Décision de Thibault du 13/12/2026 (#54).
 - Une contribution par membre et par sous-tâche (contrainte `UNIQ_CONTRIBUTION`). Une saisie corrige le temps : elle ne s'ajoute pas.
 - L'ajout en masse (`club_subtasks_bulk_add_contribution`) note le temps de la personne connectée sur plusieurs sous-tâches. Il remplace aussi le temps existant.
-- La clôture garde ses propres règles (`SubTaskVoter::DO`, pilote pour un aéronef). Elle fusionne deux lignes d'un même membre en additionnant leur temps.
+- La clôture garde ses propres règles (`SubTaskVoter::DO`, pilote pour un aéronef). Comme « Enregistrer le temps », elle refuse deux lignes d'un même membre (décision de Thibault du 13/12/2026).
 
 ## La mécanique
 
@@ -34,5 +34,5 @@
 
 ## Tests
 
-- `tests/Functional/ContributionSaveTest` : saisie de deux membres sans changer le statut, correction et retrait, ligne retirée puis rajoutée, doublon refusé, ligne sans membre écartée, refus sur sous-tâche close, sur matériel privé et hors du club, ligne de la personne connectée en tête, clôture qui garde le temps affiché, enregistrement qui ne clôture pas, boutons selon le profil (membre non pilote, Gestionnaire), ligne retirée puis rajoutée à la clôture, membre d'un autre club forgé, envoi sans jeton CSRF, sous-tâche d'un autre club depuis ce sous-domaine.
+- `tests/Functional/ContributionSaveTest` : saisie de deux membres sans changer le statut, correction et retrait, ligne retirée puis rajoutée, doublon refusé, ligne sans membre écartée, refus sur sous-tâche close, sur matériel privé et hors du club, ligne de la personne connectée en tête, clôture qui garde le temps affiché, enregistrement qui ne clôture pas, boutons selon le profil (membre non pilote, Gestionnaire), ligne retirée puis rajoutée à la clôture, doublon refusé à la clôture, membre d'un autre club forgé, envoi sans jeton CSRF, sous-tâche d'un autre club depuis ce sous-domaine.
 - `tests/Functional/SubTaskCompletionTest` : une ligne sans membre à la clôture.

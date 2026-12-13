@@ -240,6 +240,30 @@ class ContributionSaveTest extends FunctionalTestCase
         self::assertSame(['marie@example.test' => '4.00'], $this->times($subTask));
     }
 
+    public function testClosingWithTwoRowsForSameMemberIsRefused(): void
+    {
+        $this->memberMembership->setIsPilote(true);
+        $this->entityManager()->flush();
+        $this->client->loginUser($this->member);
+
+        $crawler = $this->client->request('GET', $this->showUrl());
+        $form = $crawler->selectButton('Clôturer la sous-tâche')->form();
+        $values = $form->getPhpValues();
+        $values[$form->getName()]['contributions'] = [
+            ['membership' => (string) $this->teammateMembership->getId(), 'timeSpent' => ['hours' => '1', 'minutes' => '0']],
+            ['membership' => (string) $this->teammateMembership->getId(), 'timeSpent' => ['hours' => '2', 'minutes' => '0']],
+        ];
+        $this->client->request('POST', $form->getUri(), $values);
+
+        self::assertResponseRedirects($this->showUrl());
+        $subTask = $this->reload();
+        self::assertSame('open', $subTask->getStatus());
+        self::assertFalse($subTask->isDone());
+        self::assertSame([], $this->times($subTask));
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', 'Un membre apparaît deux fois dans la liste.');
+    }
+
     public function testMemberOfAnotherClubCannotBeForged(): void
     {
         $otherClub = $this->createClub('Vol à voile de Chartres', 'chartres');

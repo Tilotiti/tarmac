@@ -393,28 +393,15 @@ class SubTaskController extends ExtendedController
                 );
             }
 
-            // Deduplicate contributions by membership (merge time spent, prefer existing)
-            $byMembership = [];
-            foreach ($subTask->getContributions()->toArray() as $contribution) {
-                $membership = $contribution->getMembership();
-                if (!$membership) {
-                    continue;
+            // Une ligne par membre : deux lignes pour un même membre bloquent la clôture, comme « Enregistrer le temps »
+            $membershipIds = [];
+            foreach ($subTask->getContributions() as $contribution) {
+                $membershipId = $contribution->getMembership()->getId();
+                if (isset($membershipIds[$membershipId])) {
+                    $this->addFlash('error', 'duplicateContribution');
+                    return $this->redirectToRoute('club_subtask_show', ['taskId' => $task->getId(), 'id' => $subTask->getId()]);
                 }
-                $mid = $membership->getId();
-                if (!isset($byMembership[$mid])) {
-                    $byMembership[$mid] = $contribution;
-                } else {
-                    $existing = $byMembership[$mid];
-                    $toRemove = $contribution;
-                    if ($contribution->getId() !== null && $existing->getId() === null) {
-                        $existing = $contribution;
-                        $toRemove = $byMembership[$mid];
-                        $byMembership[$mid] = $contribution;
-                    }
-                    $mergedTime = (float) ($existing->getTimeSpent() ?? 0) + (float) ($toRemove->getTimeSpent() ?? 0);
-                    $existing->setTimeSpent((string) round($mergedTime, 2));
-                    $subTask->removeContribution($toRemove);
-                }
+                $membershipIds[$membershipId] = true;
             }
 
             // Une ligne retirée puis rajoutée pour le même membre reprend la contribution en base (contrainte d'unicité)
