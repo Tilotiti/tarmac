@@ -4432,6 +4432,47 @@
         <source>closeSubTaskWithTimeHint</source>
         <target>« Clôturer la sous-tâche » enregistre ce temps et marque la sous-tâche comme terminée dans la tâche parente.</target>
       </trans-unit>
+      <!-- Carte de travail imprimable -->
+      <trans-unit id="2001" resname="workCard">
+        <source>workCard</source>
+        <target>Carte de travail</target>
+      </trans-unit>
+      <trans-unit id="2002" resname="workCardAppliedAt">
+        <source>workCardAppliedAt</source>
+        <target>plan appliqué le {date}</target>
+      </trans-unit>
+      <trans-unit id="2003" resname="workCardProgress">
+        <source>workCardProgress</source>
+        <target>État au {date} : {done, plural, =0 {aucune sous-tâche réalisée} one {# sous-tâche réalisée} other {# sous-tâches réalisées}} sur {total}</target>
+      </trans-unit>
+      <trans-unit id="2004" resname="workCardCritical">
+        <source>workCardCritical</source>
+        <target>TC</target>
+      </trans-unit>
+      <trans-unit id="2005" resname="workCardDone">
+        <source>workCardDone</source>
+        <target>VA</target>
+      </trans-unit>
+      <trans-unit id="2006" resname="workCardVisa">
+        <source>workCardVisa</source>
+        <target>Visa</target>
+      </trans-unit>
+      <trans-unit id="2007" resname="workCardLegendCritical">
+        <source>workCardLegendCritical</source>
+        <target>Tâche critique. Requiert la validation d'un membre qualifié PART66L.</target>
+      </trans-unit>
+      <trans-unit id="2008" resname="workCardLegendDone">
+        <source>workCardLegendDone</source>
+        <target>Tâche réalisée.</target>
+      </trans-unit>
+      <trans-unit id="2009" resname="workCardLegendVisa">
+        <source>workCardLegendVisa</source>
+        <target>Nom et signature du membre ayant effectué la tâche.</target>
+      </trans-unit>
+      <trans-unit id="2010" resname="workCardSignedInTarmac">
+        <source>workCardSignedInTarmac</source>
+        <target>Émargez avec un T pour indiquer que vous avez signé sur Tarmac.</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>

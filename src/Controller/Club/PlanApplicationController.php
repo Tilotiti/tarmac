@@ -171,6 +171,7 @@ class PlanApplicationController extends ExtendedController
             $application->getEquipment()->getName()
         );
 
-        return $this->pdfRenderer->inlineResponse($html, $filename, 55, 8);
+        // 47,5 points : la première ligne du pied de page ; 34 points : la marge droite de 12 mm.
+        return $this->pdfRenderer->inlineResponse($html, $filename, 47.5, 7, 34);
     }
 }
