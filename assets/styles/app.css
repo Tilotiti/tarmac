@@ -2277,6 +2277,84 @@ a.tarmac-kpi:hover {
     color: var(--td-ink-3);
 }
 
+/* ---------- Champ de temps : « − » heures minutes « + » ---------- */
+.tarmac-time { flex-wrap: nowrap; }
+.tarmac-time__step {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--tblr-border-color, var(--td-border));
+    background: var(--td-paper);
+    color: var(--td-ink-2);
+}
+.tarmac-time__step:hover,
+.tarmac-time__step:focus { background: var(--td-cream, var(--td-paper)); color: var(--td-ink); }
+.tarmac-time__field {
+    min-width: 0;
+    min-height: 44px;
+    text-align: center;
+    -moz-appearance: textfield;
+}
+.tarmac-time__field::-webkit-outer-spin-button,
+.tarmac-time__field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tarmac-time .input-group-text { padding-inline: 0.4rem; }
+.tarmac-time .tarmac-time__field { padding-inline: 0.25rem; }
+
+/* ---------- Bloc « Temps passé » d'une sous-tâche ouverte ---------- */
+/* Mobile : le membre et la corbeille sur une ligne, le temps sur toute la largeur dessous */
+.tarmac-time-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "member remove" "time time";
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px dashed var(--td-border);
+}
+.tarmac-time-row__member {
+    grid-area: member;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+}
+.tarmac-time-row__member .contributor-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+}
+.tarmac-time-row__time { grid-area: time; }
+.tarmac-time-row__remove {
+    grid-area: remove;
+    min-width: 44px;
+    min-height: 44px;
+}
+.tarmac-time-total { margin: 0.9rem 0; }
+.tarmac-time-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+}
+/* Mobile : l'action principale (« Clôturer » ou « Enregistrer le temps ») en premier, pleine largeur */
+.tarmac-time-actions__main {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+}
+.tarmac-time-actions .btn { min-height: 44px; }
+@media (min-width: 768px) {
+    .tarmac-time-row {
+        grid-template-columns: minmax(0, 1fr) 300px auto;
+        grid-template-areas: "member time remove";
+        gap: 1rem;
+    }
+    .tarmac-time-actions,
+    .tarmac-time-actions__main {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+}
+
 /* ---------- Panel avec accent (action principale) ---------- */
 .tarmac-panel--accent {
     border-color: rgba(47, 140, 58, 0.25);

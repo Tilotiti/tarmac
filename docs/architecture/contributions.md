@@ -1,0 +1,38 @@
+# Sous-tâches et contributions
+
+## Ce que voit la personne
+
+- Une tâche d'entretien se découpe en sous-tâches. Une contribution note le temps qu'un membre a passé sur une sous-tâche.
+- Sur une sous-tâche ouverte, le bloc **Suivi du temps** liste une ligne par membre : son nom, ses heures et ses minutes, une corbeille. La ligne de la personne connectée vient en tête. Si elle n'en a pas, une ligne à son nom s'ajoute, avec 1 h.
+- **Ajouter un membre** ajoute une ligne avec un sélecteur. Un membre déjà listé ne s'y choisit pas une deuxième fois.
+- **Enregistrer le temps** garde toute la liste. Le statut de la sous-tâche ne change pas.
+- Pour qui peut réaliser la sous-tâche (`SubTaskVoter::DO`), le même bloc porte **Clôturer la sous-tâche** : ce bouton enregistre la liste affichée et clôture en un geste. Le Gestionnaire y choisit aussi qui valide la réalisation. Les autres voient le message qui explique pourquoi ils ne clôturent pas.
+- Les boutons « − » et « + » de chaque champ de temps font varier le temps de 15 minutes, sans passer sous 0. Ils servent aussi à la clôture et à la clôture en masse.
+- Sur une sous-tâche ouverte, le panneau en lecture seule de la colonne de droite disparaît : le bloc **Suivi du temps** le remplace. Sur une sous-tâche close, le panneau revient.
+- Une seule liste de temps sur la page : il n'y a plus de bloc de clôture séparé. Le membre d'une ligne enregistrée reste verrouillé.
+- La clôture en masse, depuis la page de la tâche, garde son propre formulaire.
+
+## Les règles
+
+- Tout membre qui peut contribuer note le temps de n'importe quel membre du club (`SubTaskVoter::CONTRIBUTE` : sous-tâche ouverte, visible par le membre). Décision de Thibault du 13/12/2026 (#54).
+- Une contribution par membre et par sous-tâche (contrainte `UNIQ_CONTRIBUTION`). Une saisie corrige le temps : elle ne s'ajoute pas.
+- L'ajout en masse (`club_subtasks_bulk_add_contribution`) note le temps de la personne connectée sur plusieurs sous-tâches. Il remplace aussi le temps existant.
+- La clôture garde ses propres règles (`SubTaskVoter::DO`, pilote pour un aéronef). Comme « Enregistrer le temps », elle refuse deux lignes d'un même membre (décision de Thibault du 13/12/2026).
+
+## La mécanique
+
+- `Form/SubTaskCompleteFormType` porte la collection `contributions`, avec `Form/ContributionItemType` pour chaque ligne, et le valideur `doneBy` quand l'option `with_done_by` vaut `true`. `templates/club/task/subtask/timeSpentPanel.html.twig` l'affiche.
+- Le formulaire part vers `club_subtask_contribution_save`. Le bouton **Clôturer la sous-tâche** le détourne vers `club_subtask_complete` par `formaction`.
+- `ContributionController::save` répond 404 pour une sous-tâche d'un autre club que celui du sous-domaine, même à un membre des deux clubs.
+- `ContributionController::save` (`club_subtask_contribution_save`, POST) relit le formulaire sans valideur (`with_done_by: false`, `allow_extra_fields`), puis appelle `Service/Maintenance/ContributionManager::save()`.
+- `SubTaskController::complete` (`club_subtask_complete`) enregistre la liste et clôture. Sans contribution, il note 1 h pour le valideur. Il appelle aussi `ContributionManager::reattachStored()`.
+- Limite connue : le formulaire relie une ligne enregistrée à sa contribution par sa position dans la liste (`createdAt DESC`). Si un autre membre enregistre entre l'affichage et l'envoi, les positions glissent, et un temps peut passer sur la ligne d'un autre membre. Le risque reste faible.
+- `ContributionManager::save()` écarte une ligne sans membre, refuse deux lignes d'un même membre (`DuplicateContributionException`, rien n'est écrit), écrit un événement « contribution » au journal. Une ligne retirée puis rajoutée pour le même membre réutilise la contribution en base (`reattachStored()`) : Doctrine insère avant de supprimer, et la contrainte d'unicité casserait l'enregistrement.
+- `Form/TimeSpentType` convertit les heures et minutes en heures décimales. Son gabarit `templates/form/time_spent_type.html.twig` porte les boutons, que `assets/controllers/time_stepper_controller.js` anime.
+- `contribution-members-filter` masque les membres déjà pris dans les sélecteurs. Il traite les lignes de la dernière à la première : une ligne ajoutée cède son membre à une ligne plus ancienne.
+- `contribution-total` recalcule le total à chaque changement.
+
+## Tests
+
+- `tests/Functional/ContributionSaveTest` : saisie de deux membres sans changer le statut, correction et retrait, ligne retirée puis rajoutée, doublon refusé, ligne sans membre écartée, refus sur sous-tâche close, sur matériel privé et hors du club, ligne de la personne connectée en tête, clôture qui garde le temps affiché, enregistrement qui ne clôture pas, boutons selon le profil (membre non pilote, Gestionnaire), ligne retirée puis rajoutée à la clôture, doublon refusé à la clôture, membre d'un autre club forgé, envoi sans jeton CSRF, sous-tâche d'un autre club depuis ce sous-domaine.
+- `tests/Functional/SubTaskCompletionTest` : une ligne sans membre à la clôture.

@@ -1,0 +1,4 @@
+scope: public
+guide: entretien/contribuer
+title: Notez le temps de toute l'équipe sans clôturer la sous-tâche
+summary: Le bloc « Suivi du temps » d'une sous-tâche ouverte liste le temps de chaque membre. Vous ajoutez un membre, corrigez son temps, puis enregistrez ou clôturez.

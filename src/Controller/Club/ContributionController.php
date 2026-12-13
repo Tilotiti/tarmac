@@ -3,22 +3,24 @@
 namespace App\Controller\Club;
 
 use App\Controller\ExtendedController;
-use App\Entity\Activity;
-use App\Entity\Contribution;
-use App\Entity\Enum\ActivityType;
-use App\Form\ContributionAddFormType;
-use App\Repository\ContributionRepository;
-use App\Repository\MembershipRepository;
+use App\Entity\SubTask;
+use App\Entity\Task;
+use App\Entity\User;
+use App\Form\SubTaskCompleteFormType;
 use App\Security\Voter\SubTaskVoter;
+use App\Service\Maintenance\ContributionManager;
 use App\Service\ClubResolver;
+use App\Service\Maintenance\DuplicateContributionException;
 use App\Service\SubdomainService;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * Le temps passé par les membres sur une sous-tâche ouverte.
+ */
 #[Route('/tasks/{taskId}/subtasks/{subTaskId}/contributions', host: '{subdomain}.%domain%', requirements: ['subdomain' => '(?!www|app).*', 'taskId' => '\d+', 'subTaskId' => '\d+'])]
 #[IsGranted('VIEW')]
 class ContributionController extends ExtendedController
@@ -26,133 +28,58 @@ class ContributionController extends ExtendedController
     public function __construct(
         SubdomainService $subdomainService,
         private readonly ClubResolver $clubResolver,
-        private readonly EntityManagerInterface $entityManager,
-        private readonly MembershipRepository $membershipRepository,
-        private readonly ContributionRepository $contributionRepository,
+        private readonly ContributionManager $contributionManager,
     ) {
         parent::__construct($subdomainService);
     }
 
-    #[Route('/add', name: 'club_subtask_contribution_add', methods: ['POST'])]
+    #[Route('/save', name: 'club_subtask_contribution_save', methods: ['POST'])]
     #[IsGranted(SubTaskVoter::CONTRIBUTE, 'subTask')]
-    public function add(
-        #[MapEntity(id: 'taskId')] \App\Entity\Task $task,
-        #[MapEntity(id: 'subTaskId')] \App\Entity\SubTask $subTask,
+    public function save(
+        #[MapEntity(id: 'taskId')] Task $task,
+        #[MapEntity(id: 'subTaskId')] SubTask $subTask,
         Request $request,
     ): Response {
-        $club = $this->clubResolver->resolve();
-        $user = $this->getUser();
-
-        $currentMembership = $this->membershipRepository->findOneBy([
-            'user' => $user,
-            'club' => $club,
+        $redirect = $this->redirectToRoute('club_subtask_show', [
+            'taskId' => $task->getId(),
+            'id' => $subTask->getId(),
         ]);
 
-        if (!$currentMembership) {
-            $this->addFlash('error', 'membershipRequired');
-            return $this->redirectToRoute('club_subtask_show', [
-                'taskId' => $task->getId(),
-                'id' => $subTask->getId(),
-            ]);
+        // Le sous-domaine fixe le club : une sous-tâche d'un autre club n'existe pas ici, même pour un membre des deux
+        if ($subTask->getTask() !== $task || $task->getClub() !== $this->clubResolver->resolve()) {
+            throw $this->createNotFoundException();
         }
 
-        $existingContribution = $this->contributionRepository->findOneBySubTaskAndMembership($subTask, $currentMembership);
-
-        $form = $this->createForm(ContributionAddFormType::class, $existingContribution ? [
-            'timeSpent' => $existingContribution->getTimeSpent(),
-        ] : ['timeSpent' => 1]);
+        // Le formulaire du bloc « Suivi du temps » : le bouton « Clôturer » l'envoie à club_subtask_complete avec le
+        // valideur, « Enregistrer le temps » l'envoie ici, où le valideur ne compte pas.
+        $form = $this->createForm(SubTaskCompleteFormType::class, $subTask, [
+            'subtask' => $subTask,
+            'with_done_by' => false,
+            'allow_extra_fields' => true,
+        ]);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $timeSpent = (string) $form->get('timeSpent')->getData();
-
-            if ($existingContribution) {
-                $existingContribution->setTimeSpent($timeSpent);
-                $contribution = $existingContribution;
-            } else {
-                $contribution = new Contribution();
-                $contribution->setSubTask($subTask);
-                $contribution->setMembership($currentMembership);
-                $contribution->setTimeSpent($timeSpent);
-                $this->entityManager->persist($contribution);
-            }
-
-            $activity = new Activity();
-            $activity->setTask($task);
-            $activity->setSubTask($subTask);
-            $activity->setType(ActivityType::CONTRIBUTED);
-            $activity->setUser($user);
-            $this->entityManager->persist($activity);
-
-            $this->entityManager->flush();
-
-            $this->addFlash('success', 'contributionAdded');
-
-            return $this->redirectToRoute('club_subtask_show', [
-                'taskId' => $task->getId(),
-                'id' => $subTask->getId(),
-            ]);
-        }
-
-        if ($form->isSubmitted() && !$form->isValid()) {
+        if (!$form->isSubmitted() || !$form->isValid()) {
             $this->addFlash('error', 'invalidContribution');
+
+            return $redirect;
         }
 
-        return $this->redirectToRoute('club_subtask_show', [
-            'taskId' => $task->getId(),
-            'id' => $subTask->getId(),
-        ]);
-    }
-
-    #[Route('/remove', name: 'club_subtask_contribution_remove', methods: ['GET'])]
-    #[IsGranted(SubTaskVoter::CONTRIBUTE, 'subTask')]
-    public function remove(
-        #[MapEntity(id: 'taskId')] \App\Entity\Task $task,
-        #[MapEntity(id: 'subTaskId')] \App\Entity\SubTask $subTask,
-        Request $request,
-    ): Response {
-        $club = $this->clubResolver->resolve();
         $user = $this->getUser();
-
-        $token = $request->query->get('_token');
-        if (!$token || !$this->isCsrfTokenValid('remove_contribution_' . $subTask->getId(), $token)) {
-            $this->addFlash('error', 'invalidToken');
-            return $this->redirectToRoute('club_subtask_show', [
-                'taskId' => $task->getId(),
-                'id' => $subTask->getId(),
-            ]);
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
         }
 
-        $currentMembership = $this->membershipRepository->findOneBy([
-            'user' => $user,
-            'club' => $club,
-        ]);
+        try {
+            $this->contributionManager->save($subTask, $user);
+        } catch (DuplicateContributionException) {
+            $this->addFlash('error', 'duplicateContribution');
 
-        if (!$currentMembership) {
-            $this->addFlash('error', 'membershipRequired');
-            return $this->redirectToRoute('club_subtask_show', [
-                'taskId' => $task->getId(),
-                'id' => $subTask->getId(),
-            ]);
+            return $redirect;
         }
 
-        $existingContribution = $this->contributionRepository->findOneBySubTaskAndMembership($subTask, $currentMembership);
-        if (!$existingContribution) {
-            $this->addFlash('warning', 'noContributionToRemove');
-            return $this->redirectToRoute('club_subtask_show', [
-                'taskId' => $task->getId(),
-                'id' => $subTask->getId(),
-            ]);
-        }
+        $this->addFlash('success', 'timeSpentSaved');
 
-        $this->entityManager->remove($existingContribution);
-        $this->entityManager->flush();
-
-        $this->addFlash('success', 'contributionRemoved');
-
-        return $this->redirectToRoute('club_subtask_show', [
-            'taskId' => $task->getId(),
-            'id' => $subTask->getId(),
-        ]);
+        return $redirect;
     }
 }
