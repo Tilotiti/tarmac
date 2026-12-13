@@ -37,7 +37,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/tasks/{taskId}/subtasks', host: '{subdomain}.%domain%', requirements: ['subdomain' => '(?!www|app).*', 'taskId' => '\d+'])]
-#[IsGranted('ROLE_USER')]
+#[IsGranted('VIEW')]
 class SubTaskController extends ExtendedController
 {
     public function __construct(

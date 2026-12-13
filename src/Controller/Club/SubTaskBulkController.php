@@ -28,7 +28,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/tasks/{taskId}/subtasks/bulk', host: '{subdomain}.%domain%', requirements: ['subdomain' => '(?!www|app).*', 'taskId' => '\d+'])]
-#[IsGranted('ROLE_USER')]
+#[IsGranted('VIEW')]
 class SubTaskBulkController extends ExtendedController
 {
     public function __construct(

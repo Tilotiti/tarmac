@@ -1,0 +1,16 @@
+{# Bouton « Imprimer la carte de travail » : chaque impression demande l'orientation. Paramètre : application (PlanApplication). #}
+<div class="dropdown d-inline-block" data-controller="dropdown">
+	<button type="button" class="btn btn-outline-secondary" data-dropdown-target="toggle" aria-haspopup="true" aria-expanded="false">
+		<i class="ti ti-printer me-2"></i>
+		<span class="d-none d-sm-inline">{{ 'printWorkCard'|trans }}</span>
+		<span class="d-inline d-sm-none">{{ 'pdf'|trans }}</span>
+		<i class="ti ti-chevron-down ms-1"></i>
+	</button>
+	<div class="dropdown-menu dropdown-menu-end" data-dropdown-target="menu">
+		{% for orientation, label in {landscape: 'orientationLandscape', portrait: 'orientationPortrait'} %}
+			<a href="{{ path('club_plan_application_print', {id: application.id, orientation: orientation}) }}" class="dropdown-item" target="_blank" style="min-height:44px;">
+				<i class="ti {{ orientation == 'portrait' ? 'ti-rectangle-vertical' : 'ti-rectangle' }} me-2"></i>{{ label|trans }}
+			</a>
+		{% endfor %}
+	</div>
+</div>

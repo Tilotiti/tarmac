@@ -21,7 +21,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * Le temps passé par les membres sur une sous-tâche ouverte.
  */
 #[Route('/tasks/{taskId}/subtasks/{subTaskId}/contributions', host: '{subdomain}.%domain%', requirements: ['subdomain' => '(?!www|app).*', 'taskId' => '\d+', 'subTaskId' => '\d+'])]
-#[IsGranted('ROLE_USER')]
+#[IsGranted('VIEW')]
 class ContributionController extends ExtendedController
 {
     public function __construct(
