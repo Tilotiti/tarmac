@@ -83,12 +83,12 @@
 										{% if linked %}
 											<form method="post" action="{{ path('public_connect_unlink', {provider: provider}) }}" data-turbo="false">
 												<input type="hidden" name="_token" value="{{ csrf_token('profile_unlink') }}">
-												<button type="submit" class="btn btn-outline-secondary">{{ 'unlinkAccount'|trans }}</button>
+												<button type="submit" class="btn btn-outline-secondary"><i class="ti ti-unlink me-2"></i>{{ 'unlinkAccount'|trans }}</button>
 											</form>
 										{% else %}
 											<form method="post" action="{{ path('public_connect_link', {provider: provider}) }}" data-turbo="false">
 												<input type="hidden" name="_token" value="{{ csrf_token('profile_link') }}">
-												<button type="submit" class="btn btn-outline-primary">{{ 'linkAccount'|trans }}</button>
+												<button type="submit" class="btn btn-outline-primary"><i class="ti ti-link me-2"></i>{{ 'linkAccount'|trans }}</button>
 											</form>
 										{% endif %}
 									{% endif %}
