@@ -291,11 +291,11 @@ class SubTaskController extends ExtendedController
 
                 $currentMembership = $this->membershipRepository->findOneBy(['user' => $user, 'club' => $club]);
                 if ($currentMembership instanceof Membership && !in_array($currentMembership->getId(), $contributionUsedMembershipIds, true)) {
-                    // La personne connectée trouve sa ligne prête, avec 1 h, comme l'ancien bloc « Ma contribution »
+                    // La personne connectée trouve sa ligne prête, à 0 h : elle n'enregistre rien tant qu'elle reste à 0
                     $contributionForm->get('contributions')->add((string) count($contributionUsedMembershipIds), ContributionItemType::class, [
                         'club' => $club,
                         'current_membership' => $currentMembership,
-                        'data' => (new Contribution())->setMembership($currentMembership)->setTimeSpent('1'),
+                        'data' => (new Contribution())->setMembership($currentMembership)->setTimeSpent('0'),
                     ]);
                 }
             }
@@ -380,21 +380,8 @@ class SubTaskController extends ExtendedController
                 return $this->redirectToRoute('club_subtask_show', ['taskId' => $task->getId(), 'id' => $subTask->getId()]);
             }
 
-            // Une ligne envoyée sans membre n'est pas enregistrable : on l'écarte, comme la clôture en masse
-            foreach ($subTask->getContributions()->toArray() as $contribution) {
-                if ($contribution->getMembership() === null) {
-                    $subTask->removeContribution($contribution);
-                }
-            }
-
-            // If no contributions, auto-create one for doneBy
-            if ($subTask->getContributions()->isEmpty() && $doneByMembership instanceof Membership) {
-                $subTask->addContribution(
-                    (new Contribution())
-                        ->setMembership($doneByMembership)
-                        ->setTimeSpent('1.0')
-                );
-            }
+            // Aucune heure ne naît toute seule : sans temps noté, la clôture n'en enregistre aucun
+            $this->contributionManager->discardEmpty($subTask);
 
             // Une ligne par membre : deux lignes pour un même membre bloquent la clôture, comme « Enregistrer le temps »
             $membershipIds = [];
