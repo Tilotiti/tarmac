@@ -17,7 +17,7 @@ final class Version20261213120000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql('ALTER TABLE "user" ADD news_read_at TIMESTAMP(0) WITH TIME ZONE DEFAULT NULL');
-        // Les articles repris de Headway ne doivent pas allumer la pastille le jour du déploiement
+        // Les anciens articles, repris dans docs/news, ne doivent pas allumer la pastille le jour du déploiement
         $this->addSql('UPDATE "user" SET news_read_at = NOW()');
     }
 
