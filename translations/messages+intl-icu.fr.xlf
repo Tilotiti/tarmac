@@ -4306,7 +4306,7 @@
       </trans-unit>
       <trans-unit id="1958" resname="linkedAccountsHelp">
         <source>linkedAccountsHelp</source>
-        <target>Reliez Google ou Microsoft pour vous connecter en un clic, sans mot de passe.</target>
+        <target>Reliez Google ou Microsoft pour vous connecter en un clic, sans mot de passe. « Retirer » défait le lien ; un compte Google ou Microsoft à la même adresse que Tarmac le refait à sa prochaine connexion.</target>
       </trans-unit>
       <trans-unit id="1959" resname="accountLinkedState">
         <source>accountLinkedState</source>

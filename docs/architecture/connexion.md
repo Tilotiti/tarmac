@@ -44,6 +44,8 @@ Sinon, il refuse. Le `?invitation=` de la page de connexion ramène à l'accepta
 
 Un compte déjà relié à une identité garde ce lien quand une autre identité du même fournisseur se présente avec son adresse garantie.
 
+« Retirer » vide la colonne, sans autre marque. Une identité dont le fournisseur garantit l'adresse du compte refait le lien à sa connexion suivante : son titulaire lit aussi la boîte de cette adresse, et « Mot de passe oublié » lui ouvrirait le compte de toute façon. L'aide du bloc **Comptes reliés** le dit (décision du 13/12/2026).
+
 Le profil relie par le même aller-retour, en mode `link` : `ConnectController` vérifie le pass sans changer de session, et refuse une identité déjà reliée à un autre compte. Toutes les écritures passent par `Service/User/UserManager` : `link`, `unlink`, `choosePassword`, `createFromInvitation`.
 
 Pendant **Se connecter comme**, un pass ne connecte personne, et le profil ne relie ni ne retire rien.
