@@ -11,6 +11,7 @@ use App\Entity\Membership;
 use App\Entity\SubTask;
 use App\Entity\Task;
 use App\Entity\User;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Le temps passé sur une sous-tâche ouverte (#54) : tout membre qui peut contribuer note le temps des autres,
@@ -205,6 +206,69 @@ class ContributionSaveTest extends FunctionalTestCase
         self::assertSame([], $this->times($subTask));
         $this->client->followRedirect();
         self::assertSelectorTextContains('body', 'Notez le temps passé avant de clôturer.');
+    }
+
+    public function testZeroingOneMemberKeepsTheTimeOfTheOthers(): void
+    {
+        $this->contribute($this->memberMembership, '3');
+        $this->contribute($this->teammateMembership, '2');
+        $this->client->loginUser($this->member);
+
+        $crawler = $this->client->request('GET', $this->showUrl());
+        $form = $crawler->filter('form[action$="/contributions/save"]')->form();
+        $this->client->request('POST', $form->getUri(), $this->zeroRowOfTwoHours($form->getPhpValues(), $form->getName()));
+
+        self::assertResponseRedirects($this->showUrl());
+        self::assertSame(['julien@example.test' => '3.00'], $this->times($this->reload()));
+    }
+
+    public function testClosingRemovesASavedTimeSetToZero(): void
+    {
+        $this->memberMembership->setIsPilote(true);
+        $this->contribute($this->memberMembership, '3');
+        $this->contribute($this->teammateMembership, '2');
+        $this->client->loginUser($this->member);
+
+        $crawler = $this->client->request('GET', $this->showUrl());
+        $form = $crawler->selectButton('Clôturer la sous-tâche')->form();
+        $this->client->request('POST', $form->getUri(), $this->zeroRowOfTwoHours($form->getPhpValues(), $form->getName()));
+
+        self::assertResponseRedirects();
+        $subTask = $this->reload();
+        self::assertTrue($subTask->isDone());
+        self::assertSame(['julien@example.test' => '3.00'], $this->times($subTask));
+    }
+
+    public function testManagerClosesWithoutTimeInTheNameOfAnInspector(): void
+    {
+        $this->memberMembership->setIsManager(true)->setIsPilote(true);
+        $this->teammateMembership->setIsPilote(true)->setIsInspector(true);
+        $this->subTask->setRequiresInspection(true);
+        $this->entityManager()->flush();
+        $this->client->loginUser($this->member);
+
+        $crawler = $this->client->request('GET', $this->showUrl());
+        $form = $crawler->selectButton('Clôturer la sous-tâche')->form();
+        $values = $form->getPhpValues();
+        $values[$form->getName()]['doneBy'] = (string) $this->teammate->getId();
+        $this->client->request('POST', $form->getUri(), $values);
+
+        self::assertResponseRedirects();
+        $subTask = $this->reload();
+        self::assertTrue($subTask->isDone());
+        self::assertSame($this->teammate->getId(), $subTask->getDoneBy()->getId());
+        self::assertSame([], $this->times($subTask));
+    }
+
+    public function testAddedMemberRowStartsAtOneHour(): void
+    {
+        $this->client->loginUser($this->member);
+
+        $crawler = $this->client->request('GET', $this->showUrl());
+
+        $prototype = $crawler->filter('#time-spent [data-prototype]')->attr('data-prototype');
+        $hours = (new Crawler($prototype))->filter('input[name$="[timeSpent][hours]"]');
+        self::assertSame('1', $hours->attr('value'));
     }
 
     public function testClosedSubTaskRefusesTime(): void
@@ -424,6 +488,24 @@ class ContributionSaveTest extends FunctionalTestCase
 
         self::assertCount(1, $crawler->filter('#time-spent .tarmac-time-close:not(.d-none) select[name$="[doneBy]"]'));
         self::assertCount(1, $crawler->filter('#time-spent button[formaction$="/complete"]'));
+    }
+
+    /**
+     * Remet à 0 h la ligne qui porte 2 h, et laisse les autres telles quelles.
+     *
+     * @param array<string, mixed> $values
+     *
+     * @return array<string, mixed>
+     */
+    private function zeroRowOfTwoHours(array $values, string $formName): array
+    {
+        foreach ($values[$formName]['contributions'] as $index => $row) {
+            if ('2' === (string) $row['timeSpent']['hours']) {
+                $values[$formName]['contributions'][$index]['timeSpent']['hours'] = '0';
+            }
+        }
+
+        return $values;
     }
 
     /**
