@@ -57,6 +57,21 @@ class ClubResolver
     }
 
     /**
+     * Un objet d'un club n'existe que sur le sous-domaine de ce club : ailleurs, la route répond 404.
+     * Sans club résolu (www, console, message), rien n'est vérifié.
+     *
+     * @throws NotFoundHttpException si le sous-domaine porte un autre club
+     */
+    public function assertCurrent(Club $club): void
+    {
+        $current = $this->resolve();
+
+        if ($current !== null && $current->getId() !== $club->getId()) {
+            throw new NotFoundHttpException(sprintf('This object belongs to club "%s", not to "%s"', $club->getSubdomain(), $current->getSubdomain()));
+        }
+    }
+
+    /**
      * Get the resolved club from request attributes
      */
     public function getClub(): ?Club

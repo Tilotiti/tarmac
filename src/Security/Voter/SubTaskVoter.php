@@ -6,6 +6,7 @@ use App\Entity\Enum\EquipmentType;
 use App\Entity\SubTask;
 use App\Entity\User;
 use App\Repository\MembershipRepository;
+use App\Service\ClubResolver;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -24,6 +25,7 @@ class SubTaskVoter extends Voter
     public function __construct(
         private readonly Security $security,
         private readonly MembershipRepository $membershipRepository,
+        private readonly ClubResolver $clubResolver,
     ) {
     }
 
@@ -48,6 +50,9 @@ class SubTaskVoter extends Voter
         if (!$user instanceof User) {
             return false;
         }
+
+        // Hors de son sous-domaine, l'objet n'existe pas : 404, avant tout rôle, même pour un admin
+        $this->clubResolver->assertCurrent($subject->getTask()->getClub());
 
         // Admins have access to most actions, but some actions keep business rules.
         if ($user->isAdmin() && $attribute !== self::INSPECT && $attribute !== self::EDIT && $attribute !== self::DO) {

@@ -5,6 +5,7 @@ namespace App\Security\Voter;
 use App\Entity\Enum\EquipmentType;
 use App\Entity\Task;
 use App\Entity\User;
+use App\Service\ClubResolver;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -19,7 +20,8 @@ class TaskVoter extends Voter
     public const CANCEL = 'TASK_CANCEL';
 
     public function __construct(
-        private readonly Security $security
+        private readonly Security $security,
+        private readonly ClubResolver $clubResolver,
     ) {
     }
 
@@ -45,6 +47,9 @@ class TaskVoter extends Voter
         if (!$user instanceof User) {
             return false;
         }
+
+        // Hors de son sous-domaine, l'objet n'existe pas : 404, avant tout rôle, même pour un admin
+        $this->clubResolver->assertCurrent($subject->getClub());
 
         // Admins have access to everything except task closing, canceling, editing, and creating subtasks (which have business logic)
         if ($user->isAdmin() && $attribute !== self::CLOSE && $attribute !== self::CANCEL && $attribute !== self::EDIT && $attribute !== self::CREATE_SUBTASK) {

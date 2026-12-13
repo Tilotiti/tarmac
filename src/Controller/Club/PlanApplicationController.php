@@ -87,6 +87,7 @@ class PlanApplicationController extends ExtendedController
     }
 
     #[Route('/{id}', name: 'club_plan_application_show', requirements: ['id' => '\d+'])]
+    #[IsGranted('VIEW', 'application')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'plans', 'route' => 'club_plans'],
@@ -96,11 +97,6 @@ class PlanApplicationController extends ExtendedController
     public function show(PlanApplication $application): Response
     {
         $club = $this->clubResolver->resolve();
-
-        // Ensure application belongs to this club
-        if ($application->getEquipment()->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         // Get tasks for this application
         $qb = $this->taskRepository->queryAll();
@@ -118,7 +114,7 @@ class PlanApplicationController extends ExtendedController
     }
 
     #[Route('/{id}/cancel', name: 'club_plan_application_cancel', methods: ['POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'application')]
     public function cancel(PlanApplication $application, Request $request): Response
     {
         $form = $this->createForm(ActivityFormType::class, null, [
@@ -141,14 +137,10 @@ class PlanApplicationController extends ExtendedController
     }
 
     #[Route('/{id}/print', name: 'club_plan_application_print', requirements: ['id' => '\d+'])]
+    #[IsGranted('VIEW', 'application')]
     public function print(PlanApplication $application, Request $request): Response
     {
         $club = $this->clubResolver->resolve();
-
-        // Ensure application belongs to this club
-        if ($application->getEquipment()->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         // Get tasks for this application ordered by plan position
         $qb = $this->taskRepository->queryAll();

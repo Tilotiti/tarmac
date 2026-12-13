@@ -9,7 +9,6 @@ use App\Entity\User;
 use App\Form\SubTaskCompleteFormType;
 use App\Security\Voter\SubTaskVoter;
 use App\Service\Maintenance\ContributionManager;
-use App\Service\ClubResolver;
 use App\Service\Maintenance\DuplicateContributionException;
 use App\Service\SubdomainService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -27,7 +26,6 @@ class ContributionController extends ExtendedController
 {
     public function __construct(
         SubdomainService $subdomainService,
-        private readonly ClubResolver $clubResolver,
         private readonly ContributionManager $contributionManager,
     ) {
         parent::__construct($subdomainService);
@@ -37,18 +35,13 @@ class ContributionController extends ExtendedController
     #[IsGranted(SubTaskVoter::CONTRIBUTE, 'subTask')]
     public function save(
         #[MapEntity(id: 'taskId')] Task $task,
-        #[MapEntity(id: 'subTaskId')] SubTask $subTask,
+        #[MapEntity(expr: 'repository.findOneBy({"id": subTaskId, "task": taskId})')] SubTask $subTask,
         Request $request,
     ): Response {
         $redirect = $this->redirectToRoute('club_subtask_show', [
             'taskId' => $task->getId(),
             'id' => $subTask->getId(),
         ]);
-
-        // Le sous-domaine fixe le club : une sous-tâche d'un autre club n'existe pas ici, même pour un membre des deux
-        if ($subTask->getTask() !== $task || $task->getClub() !== $this->clubResolver->resolve()) {
-            throw $this->createNotFoundException();
-        }
 
         // Le formulaire du bloc « Suivi du temps » : le bouton « Clôturer » l'envoie à club_subtask_complete avec le
         // valideur, « Enregistrer le temps » l'envoie ici, où le valideur ne compte pas.

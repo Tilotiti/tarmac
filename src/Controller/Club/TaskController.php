@@ -464,17 +464,9 @@ class TaskController extends ExtendedController
     }
 
     #[Route('/{id}/toggle-priority', name: 'club_task_toggle_priority', requirements: ['id' => '\d+'], methods: ['POST'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'task')]
     public function togglePriority(Task $task): Response
     {
-        $club = $this->clubResolver->resolve();
-        
-        // Check user has access to this task's club
-        if (!$this->getUser()->hasAccessToClub($club) || $task->getClub() !== $club) {
-            $this->addFlash('error', 'accessDenied');
-            return $this->redirectToRoute('club_tasks');
-        }
-
         // Toggle priority
         $newPriority = !$task->isPriority();
         $task->setPriority($newPriority);

@@ -4,6 +4,7 @@ namespace App\Security\Voter;
 
 use App\Entity\Anomaly;
 use App\Entity\User;
+use App\Service\ClubResolver;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
@@ -17,6 +18,11 @@ class AnomalyVoter extends Voter
     public const TREAT = 'ANOMALY_TREAT';
     public const IGNORE = 'ANOMALY_IGNORE';
     public const REOPEN = 'ANOMALY_REOPEN';
+
+    public function __construct(
+        private readonly ClubResolver $clubResolver,
+    ) {
+    }
 
     protected function supports(string $attribute, mixed $subject): bool
     {
@@ -39,6 +45,9 @@ class AnomalyVoter extends Voter
         if (!$user instanceof User) {
             return false;
         }
+
+        // Hors de son sous-domaine, l'objet n'existe pas : 404, avant tout rôle, même pour un admin
+        $this->clubResolver->assertCurrent($subject->getClub());
 
         /** @var Anomaly $anomaly */
         $anomaly = $subject;
