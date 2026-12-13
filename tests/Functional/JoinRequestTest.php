@@ -30,6 +30,8 @@ class JoinRequestTest extends FunctionalTestCase
         $this->assertEmailAddressContains($email, 'to', 'manager@example.test');
         $this->assertEmailHtmlBodyContains($email, 'candidat@example.test');
         $this->assertEmailHtmlBodyContains($email, 'Je suis membre depuis 2019.');
+        $this->assertEmailHtmlBodyContains($email, 'mailto:contact@tarmac.center');
+        $this->assertEmailHtmlBodyNotContains($email, 'tarmac.aero');
 
         $request = $this->entityManager()->getRepository(JoinRequest::class)->findOneBy(['user' => $requester, 'club' => $club]);
         $this->assertNotNull($request);
