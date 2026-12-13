@@ -3203,3 +3203,95 @@ h3, .h3 { font-size: 1.2rem; }
     background: var(--tblr-danger);
     box-shadow: 0 0 0 2px var(--tblr-bg-surface);
 }
+
+/* ---------- Guide (docs/architecture/guide.md) ---------- */
+@media (min-width: 992px) {
+    .guide-aside {
+        position: sticky;
+        top: 1rem;
+    }
+}
+.guide-nav .nav-link {
+    min-height: 44px;
+    padding: .5rem .75rem;
+    border-radius: var(--tblr-border-radius);
+    color: var(--td-ink-2);
+}
+.guide-nav .nav .nav {
+    padding-left: .75rem;
+}
+.guide-nav .nav-link:hover,
+.guide-nav .nav-link:focus {
+    text-decoration: none;
+    background: var(--tblr-bg-surface-secondary);
+    color: var(--tblr-body-color);
+}
+.guide-nav .nav-link.active {
+    background: var(--tblr-bg-surface);
+    color: var(--tblr-body-color);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--tblr-primary);
+}
+.guide-nav__category {
+    font-weight: 600;
+    color: var(--tblr-body-color) !important;
+}
+.guide-nav-toggle > summary {
+    list-style: none;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+}
+.guide-nav-toggle > summary::-webkit-details-marker {
+    display: none;
+}
+.guide-content {
+    font-size: 1rem;
+    line-height: 1.65;
+}
+.guide-content h2 {
+    margin-top: 2rem;
+    font-size: 1.25rem;
+}
+.guide-content h3 {
+    margin-top: 1.5rem;
+    font-size: 1.05rem;
+}
+.guide-content img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1rem 0;
+    border: 1px solid var(--td-border-strong);
+    border-radius: var(--tblr-border-radius);
+}
+.guide-content img.guide-img-portrait {
+    max-width: 22rem;
+    margin-inline: auto;
+}
+.guide-content table {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+.guide-content th,
+.guide-content td {
+    padding: .5rem;
+    border-bottom: 1px solid var(--td-border-strong);
+    vertical-align: top;
+}
+.guide-callout-title {
+    margin-bottom: .25rem;
+    font-weight: 600;
+}
+.guide-callout-body > :last-child {
+    margin-bottom: 0;
+}
+.guide-quote {
+    padding-left: 1rem;
+    border-left: 3px solid var(--td-border-strong);
+    color: var(--td-ink-2);
+}
+.guide-toc a {
+    display: block;
+    padding: .25rem 0;
+}

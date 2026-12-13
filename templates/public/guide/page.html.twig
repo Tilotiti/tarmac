@@ -1,0 +1,85 @@
+{#- Une page ou une catégorie du guide : fil d'Ariane, titre, texte, pages d'une catégorie, puis page précédente et suivante.
+    Le sommaire se tient à droite à partir de 1200 px. rendered.html passe en |raw : voir index.html.twig. -#}
+{% extends 'layout/base.html.twig' %}
+
+{% block title %}{{ page.title }} · {{ 'userGuide'|trans }}{% endblock %}
+
+{% block body %}
+	{% set crumbs = [{translatedLabel: 'home', url: path('public_landing')}, {translatedLabel: 'userGuide'|trans, url: path('public_guide')}] %}
+	{% for crumb in breadcrumb %}
+		{% set crumbs = crumbs|merge([{translatedLabel: crumb.title, url: path('public_guide_page', {path: crumb.urlPath})}]) %}
+	{% endfor %}
+
+	<div class="page-header d-print-none">
+		<div class="container-xl">
+			{{ include('component/breadcrumb.html.twig', {items: crumbs}) }}
+			<h2 class="page-title">{{ page.title }}</h2>
+			{% if page.description %}
+				<p class="text-secondary mb-0 mt-1">{{ page.description }}</p>
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="page-body">
+		<div class="container-xl">
+			<div class="row g-4" data-test="guide-page">
+				<div class="col-lg-3">
+					{{ include('public/guide/_tree.html.twig') }}
+				</div>
+				<div class="col-lg-9 col-xl-6">
+					<article>
+						{% if rendered.html|trim is not empty %}
+							<div class="guide-content">{{ rendered.html|raw }}</div>
+						{% endif %}
+						{% if page.verified %}
+							<p class="text-secondary small mt-4">{{ 'guideVerified'|trans({date: page.verified|date('d/m/Y')}) }}</p>
+						{% endif %}
+						{% if page.category and page.children is not empty %}
+							<div class="card mt-4">
+								{{ include('public/guide/_children.html.twig', {pages: page.children}, with_context: false) }}
+							</div>
+						{% endif %}
+					</article>
+					{% if previous or next %}
+						<div class="row g-3 mt-5">
+							<div class="col-sm-6">
+								{% if previous %}
+									<a class="card card-link text-decoration-none h-100" rel="prev" href="{{ path('public_guide_page', {path: previous.urlPath}) }}">
+										<span class="card-body">
+											<span class="subheader d-block">{{ 'guidePrevious'|trans }}</span>
+											<span class="d-block fw-semibold">{{ previous.title }}</span>
+										</span>
+									</a>
+								{% endif %}
+							</div>
+							<div class="col-sm-6">
+								{% if next %}
+									<a class="card card-link text-decoration-none h-100 text-sm-end" rel="next" href="{{ path('public_guide_page', {path: next.urlPath}) }}">
+										<span class="card-body">
+											<span class="subheader d-block">{{ 'guideNext'|trans }}</span>
+											<span class="d-block fw-semibold">{{ next.title }}</span>
+										</span>
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					{% endif %}
+				</div>
+				{% if rendered.toc is not empty %}
+					<aside class="col-xl-3 d-none d-xl-block">
+						<div class="guide-aside">
+							<nav aria-labelledby="guide-toc-title">
+								<p class="subheader mb-2" id="guide-toc-title">{{ 'guideToc'|trans }}</p>
+								<ul class="list-unstyled guide-toc">
+									{% for entry in rendered.toc %}
+										<li{{ entry.level == 3 ? ' class="ps-3"' }}><a class="link-secondary" href="#{{ entry.id }}">{{ entry.text }}</a></li>
+									{% endfor %}
+								</ul>
+							</nav>
+						</div>
+					</aside>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+{% endblock %}

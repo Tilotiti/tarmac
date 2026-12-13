@@ -85,10 +85,28 @@ services:
             $cache: '@cache.system'
             $debug: '%kernel.debug%'
 
+    # Le guide vit dans docs/guide (docs/architecture/guide.md).
+    App\Service\Guide\Folder:
+        arguments:
+            $directory: '%kernel.project_dir%/docs/guide'
+            $cache: '@cache.system'
+            $debug: '%kernel.debug%'
+
+    App\Service\Guide\Renderer:
+        arguments:
+            $cache: '@cache.system'
+            $debug: '%kernel.debug%'
+
 when@test:
     services:
         App\Service\News\Folder:
             arguments:
                 $directory: '%kernel.project_dir%/tests/fixtures/news'
+                $cache: '@cache.system'
+                $debug: true
+
+        App\Service\Guide\Folder:
+            arguments:
+                $directory: '%kernel.project_dir%/tests/fixtures/guide'
                 $cache: '@cache.system'
                 $debug: true

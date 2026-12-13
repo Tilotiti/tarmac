@@ -1,0 +1,26 @@
+{#- L'arbre du guide, chaque niveau ouvert. À partir de 992 px il se tient à côté de la page ; en dessous, derrière un bouton. -#}
+{% macro branch(pages, current) %}
+	<ul class="nav flex-column">
+		{% for child in pages %}
+			{% set active = child.id == current.id %}
+			<li class="nav-item">
+				<a class="nav-link{{ child.category ? ' guide-nav__category' }}{{ active ? ' active' }}" href="{{ path('public_guide_page', {path: child.urlPath}) }}"{{ active ? ' aria-current="page"' }}>{{ child.title }}</a>
+				{% if child.children is not empty %}
+					{{ _self.branch(child.children, current) }}
+				{% endif %}
+			</li>
+		{% endfor %}
+	</ul>
+{% endmacro %}
+
+<div class="guide-aside">
+	<details class="guide-nav-toggle d-lg-none">
+		<summary class="btn w-100 justify-content-between">{{ 'guideNavigation'|trans }}<i class="ti ti-chevron-down"></i></summary>
+		<nav class="guide-nav mt-2" aria-label="{{ 'guideNavigation'|trans }}">
+			{{ _self.branch(tree.children, page) }}
+		</nav>
+	</details>
+	<nav class="guide-nav d-none d-lg-block" aria-label="{{ 'guideNavigation'|trans }}">
+		{{ _self.branch(tree.children, page) }}
+	</nav>
+</div>
