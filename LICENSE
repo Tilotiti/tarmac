@@ -3,8 +3,8 @@ Licence Tarmac 1.0
 Titulaire : Thibault Henry
 Logiciel : Tarmac, code source publié sur https://github.com/Tilotiti/tarmac
 
-Le texte de cette licence s'inspire de la licence PolyForm Strict 1.0.0.
-Il en diffère et n'est pas une licence PolyForm.
+Le texte de cette licence s'inspire de la licence PolyForm Strict 1.0.0. Il
+en diffère et n'est pas une licence PolyForm.
 
 
 1. Acceptation
@@ -41,8 +41,8 @@ e) dupliquer le dépôt sur GitHub (« fork »), y publier des branches
 Tout usage absent de l'article 2 demande l'accord écrit du titulaire. En
 particulier, sans cet accord, vous ne pouvez pas :
 
-a) héberger le logiciel, modifié ou non, pour vous-même ou pour d'autres,
-   à titre gratuit ou payant ;
+a) héberger le logiciel, modifié ou non, pour vous-même ou pour d'autres, à
+   titre gratuit ou payant ;
 
 b) donner à une autre personne l'accès à une instance du logiciel, modifié
    ou non, par un réseau ou de toute autre façon ;
@@ -52,12 +52,15 @@ c) distribuer le code du logiciel, modifié ou non, hors du dépôt dupliqué
 
 d) vendre, louer ou revendre le logiciel, ou un service qui l'utilise ;
 
-e) mettre à la disposition d'autres personnes un logiciel ou un service
-   tiré du logiciel, ou destiné à le remplacer. Une contribution proposée au
-   dépôt du titulaire n'entre pas dans cette interdiction.
+e) mettre à la disposition d'autres personnes un logiciel ou un service tiré
+   du logiciel, ou destiné à le remplacer. Le dépôt dupliqué et les
+   contributions de l'article 2 e) n'entrent pas dans cette interdiction.
 
 Un club, une association ou une fédération reste soumis à ces interdictions,
 quel que soit son statut ou son financement.
+
+Les usages de l'article 2 restent permis, même quand ils semblent entrer
+dans la liste ci-dessus.
 
 
 4. Contributions
@@ -66,38 +69,39 @@ Vous proposez une contribution quand vous soumettez au dépôt du titulaire du
 code, du texte, une image ou tout autre contenu, par une « pull request » ou
 de toute autre façon.
 
-Dès que vous proposez une contribution, vous accordez au titulaire une licence non
-exclusive, gratuite, mondiale et pour toute la durée des droits d'auteur. Elle
-lui permet d'utiliser, reproduire, modifier, adapter, héberger, distribuer et
-mettre à disposition du public votre contribution, sous toute forme, et de la
-placer sous les conditions de son choix, celles de cette licence comprises.
-Le titulaire peut transmettre cette licence à une personne qu'il désigne.
+Dès que vous proposez une contribution, vous accordez au titulaire une
+licence non exclusive, gratuite, mondiale et pour toute la durée des droits
+d'auteur. Elle lui permet d'utiliser, reproduire, modifier, adapter,
+héberger, distribuer et mettre à disposition du public votre contribution,
+sous toute forme, et de la placer sous les conditions de son choix, celles
+de cette licence comprises. Le titulaire peut transmettre cette licence à
+une personne qu'il désigne.
 
 Vous déclarez être l'auteur de votre contribution, ou détenir les droits qui
-vous permettent d'accorder cette licence. Vous gardez vos droits d'auteur sur
-votre contribution.
+vous permettent d'accorder cette licence. Vous gardez vos droits d'auteur
+sur votre contribution.
 
 Le modèle de « pull request » vous demande de cocher une case. Cette case
-confirme la licence ci-dessus, qui existe dès la proposition. Le titulaire ne
-fusionne pas une contribution dont la case reste vide.
+confirme la licence ci-dessus, qui existe dès la proposition. Le titulaire
+ne fusionne pas une contribution dont la case reste vide.
 
 
 5. Aucun autre droit
 
 Cette licence ne vous permet pas de transmettre vos droits à une autre
 personne, ni de lui accorder une sous-licence. Elle ne vous accorde aucun
-droit sur le nom « Tarmac » ni sur ses logos. Elle n'empêche pas le titulaire
-d'accorder d'autres licences.
+droit sur le nom « Tarmac » ni sur ses logos. Elle n'empêche pas le
+titulaire d'accorder d'autres licences.
 
 
 6. Violation
 
 Si le titulaire vous signale par écrit une violation de cette licence, vous
 disposez de 30 jours à compter de ce signalement pour cesser la violation et
-réparer ses effets. Passé ce délai, vos droits prennent fin. Si vous commettez une
-nouvelle violation dans les 12 mois qui suivent la réparation, vos droits
-prennent fin dès que le titulaire vous la signale par écrit, sans nouveau
-délai.
+réparer ses effets. Passé ce délai, vos droits prennent fin. Si vous
+commettez une nouvelle violation dans les 12 mois qui suivent la réparation,
+vos droits prennent fin dès que le titulaire vous la signale par écrit, sans
+nouveau délai.
 
 
 7. Aucune garantie
