@@ -19,6 +19,12 @@ shots:
     user: pilot
   - file: prise-en-main/images/premiers-pas-1.webp
     url: '{www}/invitation/{invitation}'
+  - file: prise-en-main/images/premiers-pas-3.webp
+    url: '{www}/login'
+  - file: prise-en-main/images/premiers-pas-4.webp
+    url: '{www}/profile'
+    user: pilot
+    selector: '.tarmac-panel:has(.tarmac-linked-account)'
   - file: prise-en-main/images/creer-votre-club-1.webp
     url: '{www}/creer-mon-club'
   - file: materiel/images/vos-materiels-1.webp
