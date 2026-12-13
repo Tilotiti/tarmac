@@ -1998,7 +1998,7 @@
       </trans-unit>
       <trans-unit id="345a" resname="timeSpentZeroRequiresClosed">
         <source>timeSpentZeroRequiresClosed</source>
-        <target>Si le temps passé est 0, la sous-tâche doit être clôturée (car elle n'a pas eu besoin d'être réalisée). Cette sous-tâche nécessite une inspection, vous devez être qualifié pour utiliser 0.</target>
+        <target>Notez le temps passé avant de clôturer. Cette sous-tâche demande une inspection : seul un Qualifié la clôture à 0 h.</target>
       </trans-unit>
       <trans-unit id="346" resname="planApplication">
         <source>planApplication</source>

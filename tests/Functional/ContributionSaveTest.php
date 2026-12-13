@@ -203,6 +203,8 @@ class ContributionSaveTest extends FunctionalTestCase
         $subTask = $this->reload();
         self::assertFalse($subTask->isDone());
         self::assertSame([], $this->times($subTask));
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', 'Notez le temps passé avant de clôturer.');
     }
 
     public function testClosedSubTaskRefusesTime(): void
