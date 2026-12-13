@@ -288,14 +288,7 @@ class SubdomainClubTest extends FunctionalTestCase
 
     public function testEquipmentControllerRefusesAPlainMember(): void
     {
-        $private = (new Equipment())
-            ->setName('LS4 « F-PRIV »')
-            ->setType(EquipmentType::GLIDER)
-            ->setOwner(EquipmentOwner::PRIVATE)
-            ->setClub($this->other)
-            ->setCreatedBy($this->member);
-        $this->entityManager()->persist($private);
-        $this->entityManager()->flush();
+        $private = $this->createPrivateEquipment();
         $this->client->loginUser($this->createPlainMember());
         $id = $this->glider->getId();
 
@@ -307,6 +300,28 @@ class SubdomainClubTest extends FunctionalTestCase
             ['POST', "/equipments/$id/enable"],
             ['GET', "/equipments/$id/apply-plan"],
         ]);
+    }
+
+    public function testPrivateEquipmentOpensToAManagerAndToItsOwnersOnly(): void
+    {
+        $owner = $this->createPlainMember();
+        $inspector = $this->createMember('ines@example.test', inspector: true);
+        $admin = $this->createUser('admin@example.test', admin: true);
+        $private = $this->createPrivateEquipment($owner);
+        $path = '/equipments/' . $private->getId();
+
+        $this->assertOnlyFromItsClub([['GET', $path]]);
+
+        $this->client->loginUser($owner);
+        $this->assertStatus('chartres', 200, [['GET', $path]]);
+
+        // Un Qualifié qui n'est pas Gestionnaire ne l'ouvre pas : la règle de l'écran diffère ici de celle des tâches
+        $this->client->loginUser($inspector);
+        $this->assertStatus('chartres', 403, [['GET', $path]]);
+
+        $this->client->loginUser($admin);
+        $this->assertStatus('chartres', 200, [['GET', $path]]);
+        $this->assertNotFound('beauce', [['GET', $path]]);
     }
 
     public function testMemberController(): void
@@ -351,6 +366,25 @@ class SubdomainClubTest extends FunctionalTestCase
             ['GET', "/members/member/$julien/logbook"],
             ['GET', "/members/member/$julien/logbook/pdf"],
         ]);
+    }
+
+    public function testLogbookOpensToAnInspectorAndToAnAdmin(): void
+    {
+        $id = $this->membership->getId();
+        $routes = [
+            ['GET', "/members/member/$id/logbook"],
+            ['GET', "/members/member/$id/logbook/pdf"],
+        ];
+
+        $inspector = $this->createMember('ines@example.test', inspector: true);
+        $admin = $this->createUser('admin@example.test', admin: true);
+
+        $this->client->loginUser($inspector);
+        $this->assertStatus('chartres', 200, $routes);
+
+        $this->client->loginUser($admin);
+        $this->assertStatus('chartres', 200, $routes);
+        $this->assertNotFound('beauce', $routes);
     }
 
     public function testInvitationController(): void
@@ -492,14 +526,39 @@ class SubdomainClubTest extends FunctionalTestCase
      */
     private function createPlainMember(): User
     {
-        $plain = $this->createUser('paul@example.test');
-        $membership = new Membership();
+        return $this->createMember('paul@example.test');
+    }
+
+    /**
+     * Un membre de « chartres », Qualifié ou sans rôle.
+     */
+    private function createMember(string $email, bool $inspector = false): User
+    {
+        $user = $this->createUser($email);
+        $membership = (new Membership())->setIsInspector($inspector);
         $this->other->addMembership($membership);
-        $plain->addMembership($membership);
+        $user->addMembership($membership);
         $this->entityManager()->persist($membership);
         $this->entityManager()->flush();
 
-        return $plain;
+        return $user;
+    }
+
+    private function createPrivateEquipment(?User $owner = null): Equipment
+    {
+        $private = (new Equipment())
+            ->setName('LS4 « F-PRIV »')
+            ->setType(EquipmentType::GLIDER)
+            ->setOwner(EquipmentOwner::PRIVATE)
+            ->setClub($this->other)
+            ->setCreatedBy($this->member);
+        if ($owner) {
+            $private->addOwner($owner);
+        }
+        $this->entityManager()->persist($private);
+        $this->entityManager()->flush();
+
+        return $private;
     }
 
     private function createInvitation(): Invitation

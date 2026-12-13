@@ -8,6 +8,7 @@ use App\Form\Filter\LogbookFilterType;
 use App\Repository\ContributionRepository;
 use App\Repository\MembershipRepository;
 use App\Repository\Paginator;
+use App\Security\Voter\LogbookVoter;
 use App\Service\ClubResolver;
 use App\Service\PdfRenderer;
 use App\Service\SubdomainService;
@@ -66,7 +67,7 @@ class LogbookController extends ExtendedController
      * Show a specific member's logbook within the current club.
      */
     #[Route('/members/member/{id}/logbook', name: 'club_member_logbook')]
-    #[IsGranted('VIEW', 'membership')]
+    #[IsGranted(LogbookVoter::VIEW, 'membership')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'mechanicLogbook', 'route' => 'club_logbook'],
@@ -76,20 +77,7 @@ class LogbookController extends ExtendedController
     public function show(Request $request, #[MapEntity] Membership $membership): Response
     {
         $club = $this->clubResolver->resolve();
-        $user = $this->getUser();
-
-        // Current user's membership in this club (for permission checks)
-        $currentMembership = $this->membershipRepository->findOneBy([
-            'user' => $user,
-            'club' => $club,
-        ]);
-
-        $isOwnLogbook = $membership->getUser() === $user;
-        $isManagerOrInspector = $currentMembership && ($currentMembership->isManager() || $currentMembership->isInspector());
-
-        if (!$isOwnLogbook && !$isManagerOrInspector && !$user->isAdmin()) {
-            throw $this->createAccessDeniedException();
-        }
+        $isOwnLogbook = $membership->getUser() === $this->getUser();
 
         // Filters (default: last 365 days)
         $today = new \DateTimeImmutable('today');
@@ -127,23 +115,10 @@ class LogbookController extends ExtendedController
      * PDF export of logbook statistics for a member.
      */
     #[Route('/members/member/{id}/logbook/pdf', name: 'club_member_logbook_pdf')]
-    #[IsGranted('VIEW', 'membership')]
+    #[IsGranted(LogbookVoter::VIEW, 'membership')]
     public function pdf(Request $request, #[MapEntity] Membership $membership): Response
     {
         $club = $this->clubResolver->resolve();
-        $user = $this->getUser();
-
-        $currentMembership = $this->membershipRepository->findOneBy([
-            'user' => $user,
-            'club' => $club,
-        ]);
-
-        $isOwnLogbook = $membership->getUser() === $user;
-        $isManagerOrInspector = $currentMembership && ($currentMembership->isManager() || $currentMembership->isInspector());
-
-        if (!$isOwnLogbook && !$isManagerOrInspector && !$user->isAdmin()) {
-            throw $this->createAccessDeniedException();
-        }
 
         // Rebuild filters from query for consistent stats (same defaults as show)
         $today = new \DateTimeImmutable('today');

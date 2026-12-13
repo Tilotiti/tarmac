@@ -11,6 +11,7 @@ use App\Repository\PlanApplicationRepository;
 use App\Repository\PlanRepository;
 use App\Repository\Paginator;
 use App\Repository\TaskRepository;
+use App\Security\Voter\EquipmentVoter;
 use App\Service\ClubResolver;
 use App\Entity\Enum\EquipmentOwner;
 use App\Service\Maintenance\PlanApplier;
@@ -143,7 +144,7 @@ class EquipmentController extends ExtendedController
     }
 
     #[Route('/{id}', name: 'club_equipment_show')]
-    #[IsGranted('VIEW', 'equipment')]
+    #[IsGranted(EquipmentVoter::VIEW, 'equipment')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'equipments', 'route' => 'club_equipments'],
@@ -152,12 +153,6 @@ class EquipmentController extends ExtendedController
     public function show(Equipment $equipment): Response
     {
         $club = $this->clubResolver->resolve();
-        $user = $this->getUser();
-
-        // Non-managers can only view club equipment or private equipment they own
-        if (!$this->isGranted('MANAGE', $club) && $equipment->isPrivate() && !$equipment->getOwners()->contains($user)) {
-            throw $this->createAccessDeniedException();
-        }
 
         // Get maintenance plan applications for this equipment
         $applications = $this->planApplier->getEquipmentApplications($equipment);
