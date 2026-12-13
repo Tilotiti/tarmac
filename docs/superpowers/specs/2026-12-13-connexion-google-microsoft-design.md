@@ -73,11 +73,16 @@ Calls de la session, que Thibault n'a pas contredits :
 
 ### Connexion
 
-1. Le bouton ouvre `GET /connect/{fournisseur}` sur l'hôte courant (`www`). Le démarreur garde en session un nonce aléatoire de 128 bits, puis envoie le navigateur au broker : `OAUTH_BROKER_URL/connect/{fournisseur}/broker?target=<hôte>&nonce=<nonce>`.
-2. Le broker accepte seulement un hôte de la liste `app.broker_targets`. La production, seul broker, y porte `www.tarmac.center` et `www.tarmac.wip`. Sinon : 404. Un pass pour `www.tarmac.wip` ne vaut que sur un poste local, qui porte la clé publique : il ne donne à son porteur que sa propre identité. Il mène un parcours OAuth ordinaire, avec `state` et PKCE dans sa propre session.
-3. Au retour du fournisseur (`/connect/{fournisseur}/check`), le broker signe un pass : identité, hôte, nonce, expiration à 60 secondes. Il renvoie le navigateur vers `https://<hôte>/connect/consume#pass=…`. Le fragment ne part jamais au serveur : aucun journal ne lit le pass.
+1. Le bouton ouvre `GET /connect/{fournisseur}` sur l'hôte courant (`www`). Le démarreur garde en session un nonce aléatoire de 128 bits, puis envoie le navigateur au broker : `OAUTH_BROKER_URL/connect/{fournisseur}/broker?target=<origine>&nonce=<nonce>`. L'origine porte le schéma, l'hôte et le port de la requête.
+2. Le broker accepte seulement une origine (schéma, hôte, port) de cette liste. Sinon : 404.
+   - `https://www.tarmac.center`, la production elle-même ;
+   - `https://www.tarmac.wip`, le poste local derrière le proxy Symfony ;
+   - `http` ou `https`, un hôte `localhost` ou en `.localhost`, sur n'importe quel port : un serveur local lancé par une session de Claude, par exemple.
+
+   Un pass pour une origine locale ne vaut que sur un poste qui porte la clé publique. Il ne donne à son porteur que sa propre identité. Il mène un parcours OAuth ordinaire, avec `state` et PKCE dans sa propre session.
+3. Au retour du fournisseur (`/connect/{fournisseur}/check`), le broker signe un pass : identité, origine, nonce, expiration à 60 secondes. Il renvoie le navigateur vers `<origine>/connect/consume#pass=…`. Le fragment ne part jamais au serveur : aucun journal ne lit le pass.
 4. La page `/connect/consume` lit le fragment avec un contrôleur Stimulus et poste le pass.
-5. L'authenticator vérifie la signature contre `OAUTH_BROKER_PUBLIC_KEYS`, l'hôte, l'expiration et le nonce. Il retire le nonce de la session avant tout contrôle : un pass sert une fois.
+5. L'authenticator vérifie la signature contre `OAUTH_BROKER_PUBLIC_KEYS`, l'origine, l'expiration et le nonce. Il retire le nonce de la session avant tout contrôle : un pass sert une fois.
 6. `SocialAccountResolver` (nom provisoire, dans `src/Security/`) trouve le compte :
    1. par le lien (`googleSubject` ou `microsoftSubject`) ;
    2. sinon par l'adresse, si le fournisseur la garantit (`email_verified` chez Google ; chez Microsoft, la claim `xms_edov` ou un compte personnel). Le resolver écrit alors le lien, par `UserManager` ;
