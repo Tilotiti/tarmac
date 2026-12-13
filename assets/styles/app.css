@@ -102,6 +102,9 @@
     }
 }
 @media (min-width: 768px) {
+    .tarmac-navbar-anonymous .navbar-nav {
+        padding-left: 0; /* la valeur de Tabler à partir de md */
+    }
     .tarmac-navbar-anonymous .tarmac-brand__tagline {
         display: block;
     }
