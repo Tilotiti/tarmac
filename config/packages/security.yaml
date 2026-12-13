@@ -23,6 +23,8 @@ security:
             user_checker: App\Security\UserChecker
             custom_authenticators:
                 - App\Security\FormLoginAuthenticator
+                - App\Security\BrokerAuthenticator
+            entry_point: App\Security\FormLoginAuthenticator
             logout:
                 path: public_logout
                 target: public_landing

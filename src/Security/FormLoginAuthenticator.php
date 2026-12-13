@@ -2,7 +2,6 @@
 
 namespace App\Security;
 
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -14,18 +13,14 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordCredentials;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\SecurityRequestAttributes;
-use Symfony\Component\Security\Http\Util\TargetPathTrait;
-use Psr\Log\LoggerInterface;
 
 class FormLoginAuthenticator extends AbstractLoginFormAuthenticator
 {
-    use TargetPathTrait;
-
     public const LOGIN_ROUTE = 'public_login';
 
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
-        private LoggerInterface $logger
+        private LoginRedirect $loginRedirect,
     ) {
     }
 
@@ -54,34 +49,7 @@ class FormLoginAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        $this->logger->info('onAuthenticationSuccess called');
-
-        // Connexion depuis une invitation : on revient sur la page d'acceptation, qui crée l'adhésion
-        if ($invitationToken = $this->getInvitationToken($request)) {
-            return new RedirectResponse($this->urlGenerator->generate('public_invitation_accept', ['token' => $invitationToken], UrlGeneratorInterface::ABSOLUTE_URL));
-        }
-
-        // First, check if there's a saved target path
-        if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
-            $this->logger->info('Using saved target path: ' . $targetPath);
-            return new RedirectResponse($targetPath);
-        }
-
-        // Check if we're on a club subdomain by examining the host
-        $host = $request->getHost();
-        $this->logger->info('Current host: ' . $host);
-        
-        // If we're on a club subdomain (not www), redirect to club dashboard
-        if (!str_starts_with($host, 'www.')) {
-            $this->logger->info('On club subdomain, redirecting to club dashboard');
-            // Get the current URL and redirect to the root of this subdomain (club_dashboard)
-            $clubUrl = $request->getScheme() . '://' . $host . '/';
-            return new RedirectResponse($clubUrl);
-        }
-
-        // Default: redirect to clubs selection page
-        $this->logger->info('On www subdomain, redirecting to public_clubs');
-        return new RedirectResponse($this->urlGenerator->generate('public_clubs', [], UrlGeneratorInterface::ABSOLUTE_URL));
+        return $this->loginRedirect->after($request, $firewallName, $this->getInvitationToken($request));
     }
 
     protected function getLoginUrl(Request $request): string
@@ -99,10 +67,3 @@ class FormLoginAuthenticator extends AbstractLoginFormAuthenticator
         return ctype_xdigit($token) ? $token : null;
     }
 }
-
-
-
-
-
-
-

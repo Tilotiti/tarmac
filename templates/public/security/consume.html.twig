@@ -1,0 +1,16 @@
+{% extends 'public/base.html.twig' %}
+
+{% block title %}{{ 'socialConnecting'|trans }}{% endblock %}
+
+{% block body %}
+	<div class="page page-center">
+		<div class="container container-tight py-4 text-center">
+			<form method="post" action="{{ path('public_connect_consume') }}" data-controller="broker-pass" data-broker-pass-login-value="{{ path('public_login') }}" data-turbo="false">
+				<input type="hidden" name="pass" data-broker-pass-target="pass">
+				<div class="spinner-border text-secondary mb-3" role="status"></div>
+				<p class="text-secondary">{{ 'socialConnecting'|trans }}</p>
+				<noscript><p>{{ 'socialNeedsJavascript'|trans }}</p></noscript>
+			</form>
+		</div>
+	</div>
+{% endblock %}

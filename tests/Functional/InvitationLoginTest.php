@@ -63,6 +63,23 @@ class InvitationLoginTest extends FunctionalTestCase
         $this->assertSelectorTextContains('button[type="submit"]', 'Créer mon compte et rejoindre');
     }
 
+    public function testRegistrationFromAnInvitationLogsTheMemberIn(): void
+    {
+        $club = $this->createClub('Planeurs de Beauce', 'beauce');
+        $invitation = static::getContainer()->get(InvitationService::class)
+            ->createInvitation($club, ['email' => 'nouveau@example.test', 'firstname' => 'Paul', 'lastname' => 'Pilote']);
+
+        $this->client->request('GET', $this->www('/invitation/' . $invitation->getToken()));
+        $this->client->submitForm('Créer mon compte et rejoindre', [
+            'registration_form[plainPassword][first]' => 'Planeur-Beauce-2026',
+            'registration_form[plainPassword][second]' => 'Planeur-Beauce-2026',
+        ]);
+
+        $this->assertResponseRedirects('https://beauce.tarmac.test/');
+        $this->client->request('GET', $this->www('/profile'));
+        $this->assertResponseIsSuccessful();
+    }
+
     public function testInvitationSurvivesAWrongPassword(): void
     {
         [$user, $token] = $this->inviteExistingUser();

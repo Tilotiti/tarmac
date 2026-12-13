@@ -4271,6 +4271,27 @@
         <source>guideCalloutImportant</source>
         <target>Important</target>
       </trans-unit>
+      <!-- Connexion avec Google ou Microsoft -->
+      <trans-unit id="1950" resname="socialAccountUnknown">
+        <source>socialAccountUnknown</source>
+        <target>Aucun compte Tarmac ne porte cette adresse. Connectez-vous avec votre e-mail, puis reliez Google ou Microsoft depuis votre profil.</target>
+      </trans-unit>
+      <trans-unit id="1951" resname="socialLoginFailed">
+        <source>socialLoginFailed</source>
+        <target>La connexion avec Google ou Microsoft n’a pas abouti. Réessayez, ou connectez-vous avec votre e-mail.</target>
+      </trans-unit>
+      <trans-unit id="1952" resname="socialPassExpired">
+        <source>socialPassExpired</source>
+        <target>La connexion a expiré. Recommencez depuis la page de connexion.</target>
+      </trans-unit>
+      <trans-unit id="1953" resname="socialConnecting">
+        <source>socialConnecting</source>
+        <target>Connexion en cours…</target>
+      </trans-unit>
+      <trans-unit id="1954" resname="socialNeedsJavascript">
+        <source>socialNeedsJavascript</source>
+        <target>Cette page a besoin de JavaScript pour terminer la connexion.</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>
