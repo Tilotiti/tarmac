@@ -23,15 +23,17 @@ a) lire et étudier le code source ;
 b) auditer le logiciel, sa sécurité comprise, et publier le résultat de
    l'audit, avec les courts extraits de code qu'il cite ;
 
-c) installer et lancer le logiciel sur un ordinateur que vous contrôlez,
-   pour l'évaluer, le tester ou préparer une contribution, à condition
-   qu'aucune autre personne n'y accède et que vous n'y mettiez aucune donnée
-   réelle d'un club ;
+c) faire fonctionner une instance du logiciel sur un ordinateur que vous
+   contrôlez, ou dans un service d'intégration continue tel que GitHub
+   Actions, pour l'évaluer, le tester, reproduire une anomalie ou préparer
+   une contribution, à deux conditions : aucune autre personne n'accède à
+   cette instance, et vous n'y mettez aucune donnée réelle d'un club ;
 
 d) copier et modifier le logiciel pour les seuls usages a), b) et c) ;
 
-e) dupliquer le dépôt sur GitHub (« fork ») et proposer des contributions au
-   dépôt du titulaire.
+e) dupliquer le dépôt sur GitHub (« fork »), y publier des branches
+   modifiées pour préparer une contribution, et proposer des contributions
+   au dépôt du titulaire.
 
 
 3. Ce que vous ne pouvez pas faire
@@ -42,15 +44,17 @@ particulier, sans cet accord, vous ne pouvez pas :
 a) héberger le logiciel, modifié ou non, pour vous-même ou pour d'autres,
    à titre gratuit ou payant ;
 
-b) ouvrir le logiciel, modifié ou non, à une personne extérieure, par un
-   réseau ou de toute autre façon ;
+b) donner à une autre personne l'accès à une instance du logiciel, modifié
+   ou non, par un réseau ou de toute autre façon ;
 
-c) distribuer le logiciel ou une copie modifiée, hors de la duplication
-   prévue à l'article 2 e) ;
+c) distribuer le code du logiciel, modifié ou non, hors du dépôt dupliqué
+   sur GitHub que prévoit l'article 2 e) ;
 
 d) vendre, louer ou revendre le logiciel, ou un service qui l'utilise ;
 
-e) créer un logiciel ou un service dérivé du logiciel, ou qui le remplace.
+e) mettre à la disposition d'autres personnes un logiciel ou un service
+   tiré du logiciel, ou destiné à le remplacer. Une contribution proposée au
+   dépôt du titulaire n'entre pas dans cette interdiction.
 
 Un club, une association ou une fédération reste soumis à ces interdictions,
 quel que soit son statut ou son financement.
@@ -62,7 +66,7 @@ Vous proposez une contribution quand vous soumettez au dépôt du titulaire du
 code, du texte, une image ou tout autre contenu, par une « pull request » ou
 de toute autre façon.
 
-En proposant une contribution, vous accordez au titulaire une licence non
+Dès que vous proposez une contribution, vous accordez au titulaire une licence non
 exclusive, gratuite, mondiale et pour toute la durée des droits d'auteur. Elle
 lui permet d'utiliser, reproduire, modifier, adapter, héberger, distribuer et
 mettre à disposition du public votre contribution, sous toute forme, et de la
@@ -72,6 +76,10 @@ Le titulaire peut transmettre cette licence à une personne qu'il désigne.
 Vous déclarez être l'auteur de votre contribution, ou détenir les droits qui
 vous permettent d'accorder cette licence. Vous gardez vos droits d'auteur sur
 votre contribution.
+
+Le modèle de « pull request » vous demande de cocher une case. Cette case
+confirme la licence ci-dessus, qui existe dès la proposition. Le titulaire ne
+fusionne pas une contribution dont la case reste vide.
 
 
 5. Aucun autre droit
@@ -86,8 +94,10 @@ d'accorder d'autres licences.
 
 Si le titulaire vous signale par écrit une violation de cette licence, vous
 disposez de 30 jours à compter de ce signalement pour cesser la violation et
-réparer ses effets. Passé ce délai, vos droits prennent fin. Un second
-signalement met fin à vos droits sans délai.
+réparer ses effets. Passé ce délai, vos droits prennent fin. Si vous commettez une
+nouvelle violation dans les 12 mois qui suivent la réparation, vos droits
+prennent fin dès que le titulaire vous la signale par écrit, sans nouveau
+délai.
 
 
 7. Aucune garantie
@@ -105,8 +115,8 @@ tranchent tout litige qui la concerne.
 
 9. Définitions
 
-Le « titulaire » est Thibault Henry, auteur du logiciel, ou toute personne à
-qui il transmet ses droits.
+Le « titulaire » est Thibault Henry, ou toute personne à qui il transmet ses
+droits.
 
 Le « logiciel » est l'ensemble du dépôt Tarmac : code source, modèles,
 feuilles de style, traductions, documentation et images, dans toutes leurs
@@ -115,6 +125,9 @@ versions.
 « Vous » désigne la personne physique ou morale qui reçoit le logiciel, et
 toute personne qui agit pour elle.
 
-« Héberger » signifie installer le logiciel sur un serveur, un ordinateur ou
-un service en ligne pour l'utiliser au-delà de l'usage prévu à
-l'article 2 c).
+Une « instance » est une copie du logiciel en fonctionnement.
+
+« Héberger » signifie faire fonctionner une instance du logiciel sur un
+serveur, un ordinateur ou un service en ligne, au-delà de l'usage prévu à
+l'article 2 c). Conserver le code sur GitHub, dans les conditions de
+l'article 2 e), n'est pas héberger.
