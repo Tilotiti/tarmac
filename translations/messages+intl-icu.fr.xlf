@@ -1462,7 +1462,7 @@
       </trans-unit>
       <trans-unit id="176" resname="noPlansDescription">
         <source>noPlansDescription</source>
-        <target>Créez un plan d'entretien pour automatiser les tâches récurrentes sur vos matériels.</target>
+        <target>Créez un plan d'entretien pour réutiliser la même liste de tâches sur vos matériels.</target>
       </trans-unit>
       <trans-unit id="177" resname="applications">
         <source>applications</source>
@@ -2668,7 +2668,7 @@
       </trans-unit>
       <trans-unit id="840" resname="landingFeaturePlansBody">
         <source>landingFeaturePlansBody</source>
-        <target>Définissez vos plans une fois, appliquez-les à chaque matériel. Les tâches récurrentes se génèrent toutes seules.</target>
+        <target>Définissez vos plans une fois, appliquez-les à chaque matériel. Tarmac crée les tâches et leurs sous-tâches.</target>
       </trans-unit>
       <trans-unit id="841" resname="landingFeatureCollabTitle">
         <source>landingFeatureCollabTitle</source>
@@ -3797,7 +3797,7 @@
       </trans-unit>
       <trans-unit id="1835" resname="healthCheckPlanWhy">
         <source>healthCheckPlanWhy</source>
-        <target>Un plan d'entretien liste les opérations récurrentes d'un type de matériel (visite annuelle, contrôle des 50 heures…). Appliqué à un appareil, il génère les tâches au bon moment, sans que vous y pensiez. Vous pouvez aussi créer des tâches ponctuelles sans plan.</target>
+        <target>Un plan d'entretien liste les opérations d'un type de matériel (visite annuelle, contrôle des 50 heures…). Quand vous l'appliquez à un appareil, Tarmac crée les tâches, sans que vous les ressaisissiez. Vous pouvez aussi créer des tâches ponctuelles sans plan.</target>
       </trans-unit>
       <trans-unit id="1836" resname="healthCheckPlanAction">
         <source>healthCheckPlanAction</source>
