@@ -16,6 +16,7 @@ use App\Entity\User;
 use App\Service\Maintenance\PlanApplier;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
@@ -31,11 +32,27 @@ class DemoSeed
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $passwordHasher,
         private PlanApplier $planApplier,
+        #[Autowire('%kernel.environment%')]
+        private string $environment,
     ) {
+    }
+
+    /**
+     * La raison de ne rien écrire, ou null. Ces comptes ont un mot de passe public et l'un d'eux est super-admin :
+     * ils n'existent que sur la machine de dev.
+     */
+    public function refusal(): ?string
+    {
+        return 'dev' === $this->environment
+            ? null
+            : sprintf('Les données de démo s\'écrivent en dev seulement (ici : %s).', $this->environment);
     }
 
     public function write(SymfonyStyle $io): Club
     {
+        if (null !== $refusal = $this->refusal()) {
+            throw new \LogicException($refusal);
+        }
 
         $io->title('Loading Demo Fixtures');
 

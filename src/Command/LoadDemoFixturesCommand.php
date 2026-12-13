@@ -22,7 +22,16 @@ class LoadDemoFixturesCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->demoSeed->write(new SymfonyStyle($input, $output));
+        $io = new SymfonyStyle($input, $output);
+
+        // Un message et un code d'échec : une exception remonterait en alerte e-mail en production.
+        if (null !== $refusal = $this->demoSeed->refusal()) {
+            $io->error($refusal);
+
+            return Command::FAILURE;
+        }
+
+        $this->demoSeed->write($io);
 
         return Command::SUCCESS;
     }
