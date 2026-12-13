@@ -75,12 +75,14 @@ class ProfileIdentityTest extends FunctionalTestCase
         $user->setPassword(null);
         $this->entityManager()->flush();
         $this->client->loginUser($user);
+        // Mot de passe tiré au hasard : aucun secret écrit en dur dans le dépôt
+        $password = 'Planeur-'.bin2hex(random_bytes(6));
 
         $crawler = $this->client->request('GET', $this->www('/profile'));
         self::assertSelectorNotExists('input[name$="[oldPassword]"]');
         $this->client->submit($crawler->selectButton('Choisir mon mot de passe')->form(), [
-            'choose_password[plainPassword][first]' => 'Planeur-Beauce-2026',
-            'choose_password[plainPassword][second]' => 'Planeur-Beauce-2026',
+            'choose_password[plainPassword][first]' => $password,
+            'choose_password[plainPassword][second]' => $password,
         ]);
         self::assertResponseRedirects($this->www('/profile'));
 
@@ -88,7 +90,7 @@ class ProfileIdentityTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', $this->www('/login'));
         $this->client->submit($crawler->selectButton('Se connecter')->form(), [
             '_username' => 'pilote@example.test',
-            '_password' => 'Planeur-Beauce-2026',
+            '_password' => $password,
         ]);
         self::assertResponseRedirects($this->www('/clubs'));
     }
