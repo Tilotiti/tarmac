@@ -4634,6 +4634,30 @@
         <source>privacyDataVisit</source>
         <target>Quand vous ouvrez l'espace d'un club, Tarmac note le jour de votre dernière visite, pour savoir quels clubs utilisent l'application.</target>
       </trans-unit>
+      <trans-unit id="2051" resname="usageHistoryTitle">
+        <source>usageHistoryTitle</source>
+        <target>Actions par fonction</target>
+      </trans-unit>
+      <trans-unit id="2052" resname="usageHistoryEmpty">
+        <source>usageHistoryEmpty</source>
+        <target>Aucune action sur cette période.</target>
+      </trans-unit>
+      <trans-unit id="2053" resname="usageHistoryFeature">
+        <source>usageHistoryFeature</source>
+        <target>Fonction</target>
+      </trans-unit>
+      <trans-unit id="2054" resname="usageHistoryTotal">
+        <source>usageHistoryTotal</source>
+        <target>Total</target>
+      </trans-unit>
+      <trans-unit id="2055" resname="usagePeriodWeek">
+        <source>usagePeriodWeek</source>
+        <target>12 semaines</target>
+      </trans-unit>
+      <trans-unit id="2056" resname="usagePeriodMonth">
+        <source>usagePeriodMonth</source>
+        <target>12 mois</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>

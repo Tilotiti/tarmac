@@ -11,6 +11,8 @@ use App\Repository\ClubRepository;
 use App\Repository\JoinRequestRepository;
 use App\Repository\Paginator;
 use App\Service\SubdomainService;
+use App\Service\Usage\Period;
+use App\Service\Usage\Report;
 use Doctrine\ORM\EntityManagerInterface;
 use SlopeIt\BreadcrumbBundle\Attribute\Breadcrumb;
 use Symfony\Component\HttpFoundation\Request;
@@ -82,9 +84,14 @@ class ClubController extends ExtendedController
         ['label' => 'Clubs', 'route' => 'admin_club_index'],
         ['label' => '$club.name'],
     ])]
-    public function show(Club $club): Response
+    public function show(Club $club, Request $request, Report $report): Response
     {
+        $period = Period::tryFrom($request->query->getString('period')) ?? Period::Week;
+
         return $this->render('admin/club/show.html.twig', [
+            'history' => $report->history($club->getId(), $period),
+            'period' => $period,
+            'periods' => Period::cases(),
             'club' => $club,
             'domain' => $this->subdomainService->getDomain(),
             'subdomain_service' => $this->subdomainService,

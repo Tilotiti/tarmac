@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Service\Usage\ClubState;
 use App\Service\Usage\ClubSummary;
 use App\Service\Usage\Feature;
+use App\Service\Usage\Period;
 use App\Service\Usage\Report;
 use App\Tests\Functional\FunctionalTestCase;
 
@@ -98,10 +99,38 @@ class ReportTest extends FunctionalTestCase
     {
         $weeks = $this->report()->weeks();
 
-        self::assertCount(Report::WEEKS, $weeks);
+        self::assertCount(Period::COUNT, $weeks);
         self::assertSame($this->now->modify('monday this week')->format('Y-m-d'), end($weeks)['week']->format('Y-m-d'));
         // Alpha 2, Bravo 3 + 1, l'invitation d'Echo : Charlie et Delta tombent avant, le club de démonstration ne compte pas.
         self::assertSame(7, array_sum(array_column($weeks, 'actions')));
+    }
+
+    public function testHistoryCountsAClubActionsByFeatureAndPeriod(): void
+    {
+        $bravo = $this->entityManager()->getRepository(Club::class)->findOneBy(['subdomain' => 'bravo']);
+
+        $weeks = $this->report()->history($bravo->getId(), Period::Week);
+        self::assertCount(Period::COUNT, $weeks['periods']);
+        self::assertSame(Feature::Maintenance, $weeks['rows'][0]['feature']);
+        self::assertCount(1, $weeks['rows']);
+        self::assertSame(4, $weeks['rows'][0]['total']);
+        self::assertSame(4, array_sum($weeks['totals']));
+
+        $months = $this->report()->history($bravo->getId(), Period::Month);
+        self::assertSame($this->now->format('Y-m-01'), end($months['periods'])->format('Y-m-d'));
+        self::assertSame(4, $months['rows'][0]['total']);
+    }
+
+    public function testClubPageShowsTheHistory(): void
+    {
+        $bravo = $this->entityManager()->getRepository(Club::class)->findOneBy(['subdomain' => 'bravo']);
+        $this->client->loginUser($this->createUser('admin@example.test', admin: true));
+
+        $this->client->request('GET', $this->www('/admin/clubs/' . $bravo->getId() . '?period=month'));
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('.tarmac-usage-history tbody', 'Maintenance');
+        $this->assertSelectorTextContains('.btn-group [aria-current]', '12 mois');
     }
 
     public function testDisabledClubStaysInTheListButLeavesTheOverview(): void

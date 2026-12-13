@@ -35,8 +35,6 @@ class Report
             FROM join_request WHERE join_request.handled_at IS NOT NULL
         SQL;
 
-    public const WEEKS = 12;
-
     private readonly \DateTimeImmutable $now;
 
     /** @var array<int, array<string, array{actions: int, previous: int, recent: int, last: ?string}>>|null */
@@ -90,22 +88,69 @@ class Report
      */
     public function weeks(): array
     {
-        $first = $this->now->modify('monday this week')->setTime(0, 0)->modify(sprintf('-%d weeks', self::WEEKS - 1));
         $rows = $this->connection->fetchAllKeyValue(
-            "SELECT TO_CHAR(DATE_TRUNC('week', action.at), 'YYYY-MM-DD') AS week, COUNT(*)
+            "SELECT TO_CHAR(DATE_TRUNC('week', action.at), 'YYYY-MM-DD') AS period, COUNT(*)
                 FROM (" . self::ACTIONS . ') action JOIN club ON club.id = action.club_id
                 WHERE club.active AND club.subdomain NOT IN (:reserved) AND action.at >= :since AND action.at <= :now
-                GROUP BY week',
-            $this->window(['since' => $first]),
+                GROUP BY period',
+            $this->window(['since' => Period::Week->first($this->now)]),
             $this->types(),
         );
 
-        $weeks = [];
-        for ($week = $first; $week <= $this->now; $week = $week->modify('+1 week')) {
-            $weeks[] = ['week' => $week, 'actions' => (int) ($rows[$week->format('Y-m-d')] ?? 0)];
+        return array_map(
+            static fn (\DateTimeImmutable $week): array => ['week' => $week, 'actions' => (int) ($rows[$week->format('Y-m-d')] ?? 0)],
+            $this->periods(Period::Week),
+        );
+    }
+
+    /**
+     * Les actions d'un club, par fonction et par période. Une fonction sans action sur la fenêtre ne figure pas.
+     *
+     * @return array{periods: list<\DateTimeImmutable>, rows: list<array{feature: Feature, counts: list<int>, total: int}>, totals: list<int>}
+     */
+    public function history(int $clubId, Period $period): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT action.feature, TO_CHAR(DATE_TRUNC(:unit, action.at), 'YYYY-MM-DD') AS period, COUNT(*) AS actions
+                FROM (" . self::ACTIONS . ') action
+                WHERE action.club_id = :club AND action.at >= :since AND action.at <= :now
+                GROUP BY action.feature, period',
+            ['unit' => $period->value, 'club' => $clubId, 'since' => $period->first($this->now), 'now' => $this->now],
+            $this->types(),
+        );
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[$row['feature']][$row['period']] = (int) $row['actions'];
         }
 
-        return $weeks;
+        $periods = $this->periods($period);
+        $keys = array_map(static fn (\DateTimeImmutable $start): string => $start->format('Y-m-d'), $periods);
+        $history = ['periods' => $periods, 'rows' => [], 'totals' => array_fill(0, count($periods), 0)];
+        foreach (Feature::cases() as $feature) {
+            if (!isset($counts[$feature->value])) {
+                continue;
+            }
+            $line = array_map(static fn (string $key): int => $counts[$feature->value][$key] ?? 0, $keys);
+            $history['rows'][] = ['feature' => $feature, 'counts' => $line, 'total' => array_sum($line)];
+            foreach ($line as $index => $count) {
+                $history['totals'][$index] += $count;
+            }
+        }
+
+        return $history;
+    }
+
+    /**
+     * @return list<\DateTimeImmutable>
+     */
+    private function periods(Period $period): array
+    {
+        $periods = [];
+        for ($start = $period->first($this->now); $start <= $this->now; $start = $start->modify($period->step())) {
+            $periods[] = $start;
+        }
+
+        return $periods;
     }
 
     /**

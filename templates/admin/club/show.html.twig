@@ -81,6 +81,48 @@
 		</div>
 	</div>
 
+	<div class="card mt-3">
+		<div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+			<h3 class="card-title">{{ 'usageHistoryTitle'|trans }}</h3>
+			<div class="btn-group" role="group">
+				{% for option in periods %}
+					<a href="{{ path('admin_club_show', {id: club.id, period: option.value}) }}" class="btn btn-sm {{ option == period ? 'btn-primary' : 'btn-outline-secondary' }}"{% if option == period %} aria-current="true"{% endif %}>{{ option.label|trans }}</a>
+				{% endfor %}
+			</div>
+		</div>
+		{% if history.rows is empty %}
+			<div class="card-body text-secondary"><em>{{ 'usageHistoryEmpty'|trans }}</em></div>
+		{% else %}
+			<div class="table-responsive">
+				<table class="table table-vcenter table-sm card-table tarmac-usage-history">
+					<thead>
+						<tr>
+							<th>{{ 'usageHistoryFeature'|trans }}</th>
+							{% for start in history.periods %}<th class="text-end">{{ start|date(period.format) }}</th>{% endfor %}
+							<th class="text-end">{{ 'usageHistoryTotal'|trans }}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for row in history.rows %}
+							<tr>
+								<th scope="row"><i class="ti {{ row.feature.icon }} me-1 text-secondary"></i>{{ row.feature.label|trans }}</th>
+								{% for count in row.counts %}<td class="text-end{{ count == 0 ? ' text-secondary' }}">{{ count == 0 ? '·' : count }}</td>{% endfor %}
+								<td class="text-end fw-bold">{{ row.total }}</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+					<tfoot>
+						<tr>
+							<th scope="row">{{ 'usageHistoryTotal'|trans }}</th>
+							{% for count in history.totals %}<td class="text-end{{ count == 0 ? ' text-secondary' : ' fw-bold' }}">{{ count == 0 ? '·' : count }}</td>{% endfor %}
+							<td class="text-end fw-bold">{{ history.totals|reduce((sum, count) => sum + count, 0) }}</td>
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+		{% endif %}
+	</div>
+
 	{% if neighbours is not empty %}
 		<div class="card mt-3">
 			<div class="card-header"><h3 class="card-title">Sur le même terrain</h3></div>

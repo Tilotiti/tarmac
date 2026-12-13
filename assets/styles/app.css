@@ -3560,3 +3560,11 @@ h3, .h3 { font-size: 1.2rem; }
         font-size: 0.75rem;
     }
 }
+
+/* Fiche d'un club dans l'administration : la colonne des fonctions reste visible quand le tableau défile. */
+.tarmac-usage-history th[scope="row"] {
+    position: sticky;
+    left: 0;
+    background: var(--tblr-bg-surface, #fff);
+    white-space: nowrap;
+}
