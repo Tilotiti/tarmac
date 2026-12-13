@@ -114,6 +114,8 @@ final class ScreenshotCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
+        // Un plafond explicite : la commande garde quelques images en mémoire à la fois, jamais toute la série.
+        ini_set('memory_limit', '512M');
         if ('dev' !== $this->environment) {
             $io->error('app:guide:screenshot tourne en dev seulement.');
 
@@ -248,6 +250,8 @@ final class ScreenshotCommand extends Command
             'DEFAULT_URI' => 'http://www.'.self::DOMAIN.':'.$port,
             'MAILER_DSN' => 'null://null',
             'SYMFONY_DOTENV_VARS' => false,
+            // libpq lit PGOPTIONS : une requête de la console ou du serveur s'arrête au bout de 60 s.
+            'PGOPTIONS' => '-c statement_timeout=60000',
         ];
     }
 
