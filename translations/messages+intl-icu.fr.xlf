@@ -1462,7 +1462,7 @@
       </trans-unit>
       <trans-unit id="176" resname="noPlansDescription">
         <source>noPlansDescription</source>
-        <target>Créez un plan d'entretien pour automatiser les tâches récurrentes sur vos matériels.</target>
+        <target>Créez un plan d'entretien pour réutiliser la même liste de tâches sur vos matériels.</target>
       </trans-unit>
       <trans-unit id="177" resname="applications">
         <source>applications</source>
@@ -2668,7 +2668,7 @@
       </trans-unit>
       <trans-unit id="840" resname="landingFeaturePlansBody">
         <source>landingFeaturePlansBody</source>
-        <target>Définissez vos plans une fois, appliquez-les à chaque matériel. Les tâches récurrentes se génèrent toutes seules.</target>
+        <target>Définissez vos plans une fois, appliquez-les à chaque matériel. Tarmac crée les tâches et leurs sous-tâches.</target>
       </trans-unit>
       <trans-unit id="841" resname="landingFeatureCollabTitle">
         <source>landingFeatureCollabTitle</source>
@@ -3676,7 +3676,7 @@
       </trans-unit>
       <trans-unit id="1805" resname="planExplainDescribeBody">
         <source>planExplainDescribeBody</source>
-        <target>Pour un type de matériel (planeur, avion, infrastructure), vous listez les tâches récurrentes et leur fréquence : visite annuelle, contrôle des 50 heures, graissage du treuil.</target>
+        <target>Pour un type de matériel (planeur, avion ou autre), vous listez les tâches et leurs sous-tâches : visite annuelle, contrôle des 50 heures, graissage du treuil. Chaque sous-tâche porte une difficulté et peut demander la validation d'un qualifié.</target>
       </trans-unit>
       <trans-unit id="1806" resname="planExplainApplyTitle">
         <source>planExplainApplyTitle</source>
@@ -3684,7 +3684,7 @@
       </trans-unit>
       <trans-unit id="1807" resname="planExplainApplyBody">
         <source>planExplainApplyBody</source>
-        <target>Le même plan sert à tous vos planeurs. Vous l'appliquez à chacun, avec sa date de départ.</target>
+        <target>Le même plan sert à tous vos planeurs. Vous l'appliquez à chacun, avec une échéance si vous en voulez une.</target>
       </trans-unit>
       <trans-unit id="1808" resname="planExplainGenerateTitle">
         <source>planExplainGenerateTitle</source>
@@ -3692,11 +3692,11 @@
       </trans-unit>
       <trans-unit id="1809" resname="planExplainGenerateBody">
         <source>planExplainGenerateBody</source>
-        <target>Les tâches apparaissent au bon moment, chaque membre y contribue, les qualifiés signent, le carnet mécanicien se remplit.</target>
+        <target>Dès que vous appliquez le plan, les tâches sont créées. Chaque membre y contribue, les qualifiés signent, le carnet mécanicien se remplit.</target>
       </trans-unit>
       <trans-unit id="1810" resname="planExplainNoPlanNote">
         <source>planExplainNoPlanNote</source>
-        <target>Vous pouvez aussi créer des tâches ponctuelles sans plan. Le plan sert à ne plus y penser.</target>
+        <target>Vous pouvez aussi créer des tâches ponctuelles sans plan. Avec un plan, vous ne ressaisissez pas la même liste pour chaque appareil.</target>
       </trans-unit>
       <trans-unit id="1811" resname="planExplainCreateFirst">
         <source>planExplainCreateFirst</source>
@@ -3797,7 +3797,7 @@
       </trans-unit>
       <trans-unit id="1835" resname="healthCheckPlanWhy">
         <source>healthCheckPlanWhy</source>
-        <target>Un plan d'entretien liste les opérations récurrentes d'un type de matériel (visite annuelle, contrôle des 50 heures…). Appliqué à un appareil, il génère les tâches au bon moment, sans que vous y pensiez. Vous pouvez aussi créer des tâches ponctuelles sans plan.</target>
+        <target>Un plan d'entretien liste les opérations d'un type de matériel (visite annuelle, contrôle des 50 heures…). Quand vous l'appliquez à un appareil, Tarmac crée les tâches, sans que vous les ressaisissiez. Vous pouvez aussi créer des tâches ponctuelles sans plan.</target>
       </trans-unit>
       <trans-unit id="1836" resname="healthCheckPlanAction">
         <source>healthCheckPlanAction</source>
