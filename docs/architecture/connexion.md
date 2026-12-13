@@ -5,6 +5,8 @@
 - La page de connexion garde l'e-mail et le mot de passe. Sous le formulaire, après « ou », deux boutons : **Continuer avec Google** et **Continuer avec Microsoft**.
 - Le formulaire d'inscription d'une invitation montre les deux boutons au-dessus du mot de passe. Le compte créé prend l'adresse invitée, même si Google ou Microsoft donne une autre adresse. Il naît sans mot de passe.
 - Le profil porte un bloc **Comptes reliés** : une ligne par fournisseur, avec **Relier** ou **Retirer**. Un compte sans mot de passe voit **Choisir mon mot de passe**, sans le champ de l'ancien.
+- Après la connexion, un membre d'un seul club arrive dans son club. Les autres membres et l'administrateur arrivent sur **Mes clubs** (`/clubs`). Une invitation ou une page demandée passe avant.
+- Le menu du compte commence par **Mes clubs**, dans chaque espace. La page s'ouvre alors même avec un seul club (décision du 13/12/2026).
 - Une adresse inconnue n'ouvre jamais de compte. Le membre lit : « Aucun compte Tarmac ne porte cette adresse », et se connecte d'abord avec son e-mail.
 - **Mot de passe oublié** marche toujours, avec ou sans lien, avec ou sans mot de passe.
 - Les boutons n'apparaissent que sur un environnement qui porte `OAUTH_BROKER_PUBLIC_KEYS`.
@@ -18,7 +20,7 @@ Google refuse une adresse de retour hors de la liste publique des suffixes : `.w
 3. Au retour, elle lit l'identité, signe un pass Ed25519 valable 60 secondes, et renvoie le navigateur vers `{origine}/connect/consume#pass=…`. Le pass voyage dans le fragment : aucun serveur, aucun journal, aucun `Referer` ne le voit.
 4. La page `/connect/consume` charge le contrôleur Stimulus `broker-pass`. Il efface le fragment de l'historique et poste le pass.
 5. `Security/BrokerAuthenticator` retire le nonce de la session, vérifie la signature, l'origine, l'expiration et le nonce, puis connecte le compte que donne `Security/IdentityResolver`. `UserChecker` refuse un compte désactivé, comme pour le mot de passe.
-6. Le membre arrive au même endroit qu'avec son mot de passe : `Security/LoginRedirect` sert aux deux authenticators.
+6. Le membre arrive au même endroit qu'avec son mot de passe : `Security/LoginRedirect` sert aux deux authenticators. `LoginRedirect::toClubs()` porte la règle du club unique. La page `/clubs` ne redirige pas.
 
 Le broker ne connecte personne. Sur la production, demandeur et broker partagent la session : le broker range son nonce sous `broker_issue_nonce`, jamais sous `broker_nonce`, la clé que l'authenticator croit.
 
@@ -90,6 +92,7 @@ Google et Microsoft demandent une page de confidentialité pour publier l'applic
 - `tests/Functional/BrokerLoginTest` : connexion, pass rejoué ou expiré, compte désactivé, `?invitation=`, **Se connecter comme**, les boutons.
 - `tests/Functional/BrokerInvitationTest` : compte créé sous l'adresse invitée, identité déjà reliée, CSRF.
 - `tests/Functional/ProfileIdentityTest` : relier, retirer, identité reliée ailleurs, choisir un mot de passe.
+- `tests/Functional/LoginArrivalTest` : l'arrivée après connexion. `tests/Functional/UserMenuTest` : l'entrée **Mes clubs** du menu.
 - `tests/Functional/PrivacyTest` : la page et le fichier de Microsoft.
 
 Une vraie connexion Google ou Microsoft ne passe que par la production : aucun test automatique ne la joue.

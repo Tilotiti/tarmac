@@ -9,6 +9,7 @@ use App\Form\RegistrationFormType;
 use App\Form\ResetPasswordRequestFormType;
 use App\Repository\InvitationRepository;
 use App\Security\FormLoginAuthenticator;
+use App\Security\LoginRedirect;
 use App\Service\InvitationService;
 use App\Service\SubdomainService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -47,6 +48,7 @@ class SecurityController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly Security $security,
         private readonly ValidatorInterface $validator,
+        private readonly LoginRedirect $loginRedirect,
     ) {
     }
 
@@ -78,7 +80,7 @@ class SecurityController extends AbstractController
                 return new RedirectResponse($redirectUrl);
             }
 
-            return $this->redirectToRoute('public_clubs');
+            return $this->loginRedirect->toClubs($user);
         }
 
         // get the login error if there is one
@@ -274,7 +276,7 @@ class SecurityController extends AbstractController
             // Auto-login the user and redirect to clubs page
             $this->security->login($user, FormLoginAuthenticator::class);
 
-            return $this->redirectToRoute('public_clubs');
+            return $this->loginRedirect->toClubs($user);
         }
 
         return $this->render('public/security/resetPassword/reset.html.twig', [

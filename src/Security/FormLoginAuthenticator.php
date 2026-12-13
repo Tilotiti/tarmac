@@ -49,7 +49,7 @@ class FormLoginAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        return $this->loginRedirect->after($request, $firewallName, $this->getInvitationToken($request));
+        return $this->loginRedirect->after($request, $token->getUser(), $firewallName, $this->getInvitationToken($request));
     }
 
     protected function getLoginUrl(Request $request): string

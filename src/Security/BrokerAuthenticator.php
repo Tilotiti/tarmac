@@ -102,7 +102,7 @@ final class BrokerAuthenticator extends AbstractAuthenticator
                 // Invitation prise par un autre compte ou expirée : le membre reste connecté, sur la liste de ses clubs
                 $this->flash($request, 'warning', $exception->getMessage());
 
-                return new RedirectResponse($this->urlGenerator->generate('public_clubs', [], UrlGeneratorInterface::ABSOLUTE_URL));
+                return $this->loginRedirect->toClubs($token->getUser());
             }
             $this->flash($request, 'success', $this->translator->trans('invitationAccepted', ['clubName' => $club->getName()]));
 
@@ -111,7 +111,7 @@ final class BrokerAuthenticator extends AbstractAuthenticator
 
         $returnInvitation = $request->attributes->get(self::RETURN_INVITATION);
 
-        return $this->loginRedirect->after($request, $firewallName, \is_string($returnInvitation) && ctype_xdigit($returnInvitation) ? $returnInvitation : null);
+        return $this->loginRedirect->after($request, $token->getUser(), $firewallName, \is_string($returnInvitation) && ctype_xdigit($returnInvitation) ? $returnInvitation : null);
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response

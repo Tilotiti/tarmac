@@ -21,6 +21,15 @@ class UserMenuTest extends FunctionalTestCase
         }
     }
 
+    public function testMemberOfOneClubSeesMyClubs(): void
+    {
+        $this->client->loginUser($this->memberOfClub());
+
+        $this->client->request('GET', $this->www('/clubs'));
+        $this->assertEntry('/clubs');
+        $this->assertSelectorTextContains('.page-body', 'Beauce');
+    }
+
     public function testAdminSpaceHasTheEntry(): void
     {
         $this->client->loginUser($this->memberOfClub(admin: true));

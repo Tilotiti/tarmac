@@ -7,7 +7,6 @@ use App\Repository\SubTaskRepository;
 use App\Repository\TaskRepository;
 use App\Service\SubdomainService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -35,13 +34,6 @@ class DashboardController extends AbstractController
 
         // Only show active clubs on the dashboard
         $clubs = array_filter($user->getClubs(), fn($club) => $club->isActive());
-
-        // Auto-redirect to single club if user has only one membership and is not an admin
-        if (count($clubs) === 1 && !$user->isAdmin()) {
-            $club = reset($clubs);
-            $clubUrl = $this->subdomainService->generateClubUrl($club->getSubdomain(), '/');
-            return new RedirectResponse($clubUrl);
-        }
 
         // Stats par club (tâches ouvertes + sous-tâches à inspecter pour les Qualifiés)
         $clubStats = [];
