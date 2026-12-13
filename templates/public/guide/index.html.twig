@@ -25,10 +25,10 @@
 					{% if rendered.html|trim is not empty %}
 						<div class="guide-content mb-4">{{ rendered.html|raw }}</div>
 					{% endif %}
-					<div class="row row-cards">
+					<div class="row row-cards align-items-start">
 						{% for child in tree.children %}
 							<div class="col-md-6">
-								<section class="card h-100" data-test="guide-category">
+								<section class="card" data-test="guide-category">
 									<div class="card-header">
 										<h3 class="card-title"><a class="text-reset text-decoration-none" href="{{ path('public_guide_page', {path: child.urlPath}) }}">{{ child.title }}</a></h3>
 									</div>
