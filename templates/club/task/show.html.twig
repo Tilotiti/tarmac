@@ -505,7 +505,6 @@
 							completeForm: bulkCloseForm,
 							contributionUsedMembershipIds: bulkCloseContributionUsedMembershipIds|default([]),
 							contributionAllMembershipIds: bulkCloseContributionAllMembershipIds|default([]),
-							showDoneByFilter: is_granted('MANAGE')
 						} %}
 						{# Token CSRF uniquement (doneBy + contributions déjà rendus dans le partial) #}
 						{{ form_widget(bulkCloseForm._token) }}
