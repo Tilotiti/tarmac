@@ -39,6 +39,14 @@
         </deprecationTrigger>
     </source>
 
+    <!-- Des rapports pour /guide, pas des barrières : une PR laisse le guide de côté (docs/architecture/guide.md).
+         À lancer avec le groupe guide-coverage de php bin/phpunit. -->
+    <groups>
+        <exclude>
+            <group>guide-coverage</group>
+        </exclude>
+    </groups>
+
     <extensions>
         <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension"/>
     </extensions>

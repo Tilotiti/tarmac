@@ -81,7 +81,7 @@
 - Create: 9 dossiers `docs/news/AAAA-MM-JJ-slug/` (`entry.yaml`, `article.md`), `docs/news/README.md`, `docs/architecture/news.md`
 - Test: `tests/Service/News/ContentTest.php`
 
-Les 9 noms : `2026-09-03-import-de-fichiers`, `2026-09-03-creer-son-club`, `2026-07-28-ordre-des-sous-taches`, `2026-07-28-anomalies`, `2026-04-04-plans-a-remplir-apres`, `2026-03-21-ameliorations-diverses`, `2026-03-16-actions-en-masse`, `2026-03-15-carnet-mecano`, `2026-03-15-specialisations`. Texte converti du HTML Headway par un script du scratchpad (non commité), résumé = première phrase. Le `✈` du titre du carnet tombe.
+Les 9 noms : `2026-09-03-import-de-fichiers`, `2026-09-03-creer-son-club`, `2026-07-28-ordre-des-sous-taches`, `2026-07-28-anomalies`, `2026-04-04-plans-a-remplir-apres`, `2026-03-21-ameliorations-diverses`, `2026-03-16-actions-en-masse`, `2026-03-15-votre-carnet-mecano`, `2026-03-15-specialisations`. Texte converti du HTML Headway par un script du scratchpad (non commité), résumé = première phrase. Le `✈` du titre du carnet tombe.
 
 - [ ] **Step 1: test** `ContentTest` sur `docs/news` : chaque entrée se lit, 9 articles au moins, aucun fichier ne contient `headway`.
 - [ ] **Step 2:** FAIL. **Step 3:** importer, écrire README (règles d'écriture : forme selon le changement, nom, champs) et fiche (ce que voit la personne, contenu, mécanique, tests). Invoquer `stop-slop`. **Step 4:** PASS, puis `vendor/bin/phpunit` complet vert.

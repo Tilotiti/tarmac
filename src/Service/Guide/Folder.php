@@ -111,7 +111,17 @@ class Folder
             throw new \RuntimeException(sprintf('Le guide n\'a pas de %s/index.md.', $this->directory));
         }
 
-        return $this->buildCategory($this->directory, '', '');
+        $tree = $this->buildCategory($this->directory, '', '');
+        // Un slug répété ferait de deux pages une seule adresse : la seconde deviendrait introuvable.
+        $seen = [];
+        foreach ($tree->all() as $page) {
+            if (isset($seen[$page->urlPath])) {
+                throw new \RuntimeException(sprintf('Deux pages du guide répondent à /guide/%s : %s et %s.', $page->urlPath, $seen[$page->urlPath], $page->id));
+            }
+            $seen[$page->urlPath] = $page->id;
+        }
+
+        return $tree;
     }
 
     private function buildCategory(string $directory, string $id, string $parentUrlPath): Page
