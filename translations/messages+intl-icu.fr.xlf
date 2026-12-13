@@ -2696,7 +2696,7 @@
       </trans-unit>
       <trans-unit id="848" resname="landingEyebrow">
         <source>landingEyebrow</source>
-        <target>Logiciel libre pour clubs aéronautiques</target>
+        <target>Logiciel en code ouvert pour clubs aéronautiques</target>
       </trans-unit>
       <trans-unit id="849" resname="landingHeroTitle">
         <source>landingHeroTitle</source>
@@ -2704,15 +2704,15 @@
       </trans-unit>
       <trans-unit id="850" resname="landingHeroLead">
         <source>landingHeroLead</source>
-        <target>Tarmac centralise vos plans d'entretien, vos tâches et votre carnet mécanicien. Pensé pour les clubs aéronautiques, par des passionnés, en open source.</target>
+        <target>Tarmac centralise vos plans d'entretien, vos tâches et votre carnet mécanicien. Pensé pour les clubs aéronautiques, par des passionnés, en code ouvert.</target>
       </trans-unit>
       <trans-unit id="851" resname="landingValueOpenSource">
         <source>landingValueOpenSource</source>
-        <target>Open source</target>
+        <target>Code ouvert</target>
       </trans-unit>
       <trans-unit id="852" resname="landingValueOpenSourceBody">
         <source>landingValueOpenSourceBody</source>
-        <target>Le code est libre. Auditez-le, contribuez, hébergez votre instance.</target>
+        <target>Le code est consultable. Auditez-le, proposez vos améliorations.</target>
       </trans-unit>
       <trans-unit id="853" resname="landingValueVolunteer">
         <source>landingValueVolunteer</source>
