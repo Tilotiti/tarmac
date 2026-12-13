@@ -11,6 +11,6 @@ Samedi, trois membres poncent une aile, et le travail reprend dimanche. Samedi s
 
 Chaque membre garde une seule ligne par sous-tâche. Dimanche, Julien voit les 3 h de samedi : il corrige à 5 h, puis enregistre. Ne tapez pas seulement les 2 h du jour, sinon le temps de samedi disparaît.
 
-### À la clôture
+### Clôturer depuis la même liste
 
-Le formulaire **Clôturer la sous-tâche** reprend le temps déjà noté. Vous le complétez si besoin, puis vous clôturez.
+Le bloc vert **Clôturer la sous-tâche** disparaît de la page d'une sous-tâche. Le bouton **Clôturer la sous-tâche** vit maintenant sous la liste du temps : il enregistre le temps affiché et clôture en un geste. Un Gestionnaire y choisit toujours qui valide la réalisation. La clôture en masse, depuis la page de la tâche, ne change pas.

@@ -47,3 +47,7 @@ Samedi, trois membres poncent une aile. Le travail continue dimanche. Samedi soi
 
 - Fonctionnels : saisie de deux membres sans changement de statut ; correction et retrait d'une ligne ; refus sur une sous-tâche close ; doublon refusé ; formulaire de clôture pré-rempli.
 - Voter : `CONTRIBUTE` refusé sur une sous-tâche close ou un équipement privé hors droits.
+
+## Révision du 13/12/2026 : un seul bloc
+
+Thibault a relu l'écran pour trois profils. Le Gestionnaire et le pilote voyaient deux listes de temps qui ne se parlaient pas. Choix : un seul bloc « Suivi du temps », avec **Enregistrer le temps** et **Clôturer la sous-tâche**. Le bloc de clôture séparé disparaît. `ContributionListFormType` disparaît : `SubTaskCompleteFormType` sert aux deux boutons, avec l'option `with_done_by`.

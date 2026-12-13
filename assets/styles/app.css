@@ -2335,6 +2335,12 @@ a.tarmac-kpi:hover {
     flex-direction: column-reverse;
     gap: 0.5rem;
 }
+/* Mobile : l'action principale (« Clôturer » ou « Enregistrer le temps ») en premier, pleine largeur */
+.tarmac-time-actions__main {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+}
 .tarmac-time-actions .btn { min-height: 44px; }
 @media (min-width: 768px) {
     .tarmac-time-row {
@@ -2342,7 +2348,8 @@ a.tarmac-kpi:hover {
         grid-template-areas: "member time remove";
         gap: 1rem;
     }
-    .tarmac-time-actions {
+    .tarmac-time-actions,
+    .tarmac-time-actions__main {
         flex-direction: row;
         justify-content: space-between;
     }

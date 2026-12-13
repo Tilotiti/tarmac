@@ -1282,10 +1282,6 @@
         <source>dueDate</source>
         <target>Date d'échéance</target>
       </trans-unit>
-      <trans-unit id="159" resname="markAsDone">
-        <source>markAsDone</source>
-        <target>Marquer comme terminée</target>
-      </trans-unit>
       <trans-unit id="160" resname="closeTask">
         <source>closeTask</source>
         <target>Clôturer la tâche</target>
@@ -2797,10 +2793,6 @@
       <trans-unit id="885" resname="closeSubTaskTitle">
         <source>closeSubTaskTitle</source>
         <target>Clôturer la sous-tâche</target>
-      </trans-unit>
-      <trans-unit id="886" resname="closeSubTaskHint">
-        <source>closeSubTaskHint</source>
-        <target>Renseigne qui a travaillé sur cette sous-tâche et combien de temps. Une fois clôturée, elle apparaîtra comme terminée dans la tâche parente.</target>
       </trans-unit>
       <trans-unit id="887" resname="closeSubTaskWithInspectionHint">
         <source>closeSubTaskWithInspectionHint</source>
@@ -4398,7 +4390,7 @@
       <!-- Temps passé sur une sous-tâche ouverte (#54) -->
       <trans-unit id="1990" resname="timeSpentPanelHint">
         <source>timeSpentPanelHint</source>
-        <target>Notez le temps de chaque membre. La sous-tâche reste ouverte : vous corrigez ce temps quand le travail continue.</target>
+        <target>Notez le temps de chaque membre. « Enregistrer le temps » garde la liste, et la sous-tâche reste ouverte.</target>
       </trans-unit>
       <trans-unit id="1991" resname="timeSpentPanelEmpty">
         <source>timeSpentPanelEmpty</source>
@@ -4435,6 +4427,10 @@
       <trans-unit id="1999" resname="minutesShort">
         <source>minutesShort</source>
         <target>min</target>
+      </trans-unit>
+      <trans-unit id="2000" resname="closeSubTaskWithTimeHint">
+        <source>closeSubTaskWithTimeHint</source>
+        <target>« Clôturer la sous-tâche » enregistre ce temps et marque la sous-tâche comme terminée dans la tâche parente.</target>
       </trans-unit>
     </body>
 </file>

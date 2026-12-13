@@ -6,7 +6,7 @@ use App\Controller\ExtendedController;
 use App\Entity\SubTask;
 use App\Entity\Task;
 use App\Entity\User;
-use App\Form\ContributionListFormType;
+use App\Form\SubTaskCompleteFormType;
 use App\Security\Voter\SubTaskVoter;
 use App\Service\Maintenance\ContributionManager;
 use App\Service\Maintenance\DuplicateContributionException;
@@ -47,7 +47,13 @@ class ContributionController extends ExtendedController
             throw $this->createNotFoundException();
         }
 
-        $form = $this->createForm(ContributionListFormType::class, $subTask);
+        // Le formulaire du bloc « Suivi du temps » : le bouton « Clôturer » l'envoie à club_subtask_complete avec le
+        // valideur, « Enregistrer le temps » l'envoie ici, où le valideur ne compte pas.
+        $form = $this->createForm(SubTaskCompleteFormType::class, $subTask, [
+            'subtask' => $subTask,
+            'with_done_by' => false,
+            'allow_extra_fields' => true,
+        ]);
         $form->handleRequest($request);
 
         if (!$form->isSubmitted() || !$form->isValid()) {

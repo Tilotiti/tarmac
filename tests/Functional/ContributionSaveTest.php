@@ -147,7 +147,7 @@ class ContributionSaveTest extends FunctionalTestCase
         $this->entityManager()->flush();
         $this->client->loginUser($this->member);
 
-        $this->client->request('POST', $this->saveUrl(), ['contribution_list_form' => ['contributions' => []]]);
+        $this->client->request('POST', $this->saveUrl(), ['sub_task_complete_form' => ['contributions' => []]]);
 
         self::assertResponseStatusCodeSame(403);
     }
@@ -158,7 +158,7 @@ class ContributionSaveTest extends FunctionalTestCase
         $this->entityManager()->flush();
         $this->client->loginUser($this->teammate);
 
-        $this->client->request('POST', $this->saveUrl(), ['contribution_list_form' => ['contributions' => []]]);
+        $this->client->request('POST', $this->saveUrl(), ['sub_task_complete_form' => ['contributions' => []]]);
 
         self::assertResponseStatusCodeSame(403);
     }
@@ -168,7 +168,7 @@ class ContributionSaveTest extends FunctionalTestCase
         $stranger = $this->createUser('etranger@example.test');
         $this->client->loginUser($stranger);
 
-        $this->client->request('POST', $this->saveUrl(), ['contribution_list_form' => ['contributions' => []]]);
+        $this->client->request('POST', $this->saveUrl(), ['sub_task_complete_form' => ['contributions' => []]]);
 
         self::assertResponseStatusCodeSame(403);
     }
@@ -193,20 +193,68 @@ class ContributionSaveTest extends FunctionalTestCase
         self::assertCount(1, $panel->filter('.tarmac-time-row')->first()->filter('select'));
     }
 
-    public function testClosingFormShowsTimeAlreadySaved(): void
+    public function testClosingSavesTheTimeShownOnScreen(): void
     {
         $this->memberMembership->setIsPilote(true);
-        $this->contribute($this->memberMembership, '3');
-        $this->contribute($this->teammateMembership, '2.25');
+        $this->contribute($this->teammateMembership, '2');
+        $this->client->loginUser($this->member);
+
+        // Le pilote corrige Marie à 3 h, garde sa ligne à 1 h, puis clôture sans passer par « Enregistrer le temps »
+        $crawler = $this->client->request('GET', $this->showUrl());
+        $form = $crawler->selectButton('Clôturer la sous-tâche')->form();
+        self::assertStringEndsWith('/complete', $form->getUri());
+        $values = $form->getPhpValues();
+        foreach ($values[$form->getName()]['contributions'] as $index => $row) {
+            if (!isset($row['membership'])) {
+                $values[$form->getName()]['contributions'][$index]['timeSpent'] = ['hours' => '3', 'minutes' => '0'];
+            }
+        }
+        $this->client->request('POST', $form->getUri(), $values);
+
+        self::assertResponseRedirects();
+        $subTask = $this->reload();
+        self::assertTrue($subTask->isDone());
+        self::assertSame(['julien@example.test' => '1.00', 'marie@example.test' => '3.00'], $this->times($subTask));
+    }
+
+    public function testSaveKeepsTheSubTaskOpenEvenWhenTheMemberCanClose(): void
+    {
+        $this->memberMembership->setIsPilote(true);
+        $this->entityManager()->flush();
+        $this->client->loginUser($this->member);
+
+        $this->save([
+            ['membership' => $this->memberMembership->getId(), 'timeSpent' => ['hours' => '2', 'minutes' => '0']],
+        ], withDoneBy: true);
+
+        self::assertResponseRedirects($this->showUrl());
+        $subTask = $this->reload();
+        self::assertSame('open', $subTask->getStatus());
+        self::assertFalse($subTask->isDone());
+        self::assertSame(['julien@example.test' => '2.00'], $this->times($subTask));
+    }
+
+    public function testMemberWhoIsNotPilotSavesTimeButCannotCloseAGlider(): void
+    {
         $this->client->loginUser($this->member);
 
         $crawler = $this->client->request('GET', $this->showUrl());
 
-        $form = $crawler->filter('form[action$="/complete"]')->form();
-        $rows = $form->getPhpValues()[$form->getName()]['contributions'];
-        $times = array_map(fn (array $row) => $row['timeSpent']['hours'] . ':' . $row['timeSpent']['minutes'], $rows);
-        sort($times);
-        self::assertSame(['2:15', '3:0'], $times);
+        self::assertCount(1, $crawler->filter('#time-spent button:contains("Enregistrer le temps")'));
+        self::assertCount(0, $crawler->filter('#time-spent button[formaction]'));
+        self::assertCount(0, $crawler->filter('#time-spent select[name$="[doneBy]"]'));
+    }
+
+    public function testManagerChoosesWhoValidates(): void
+    {
+        $this->memberMembership->setIsManager(true)->setIsPilote(true);
+        $this->entityManager()->flush();
+        $this->client->loginUser($this->member);
+
+        $crawler = $this->client->request('GET', $this->showUrl());
+
+        self::assertCount(1, $crawler->filter('#time-spent .tarmac-time-close:not(.d-none) select[name$="[doneBy]"]'));
+        self::assertCount(1, $crawler->filter('#time-spent button[formaction$="/complete"]'));
     }
 
     /**
@@ -233,11 +281,13 @@ class ContributionSaveTest extends FunctionalTestCase
     /**
      * @param list<array{membership: int|string, timeSpent: array{hours: string, minutes: string}}> $rows
      */
-    private function save(array $rows): void
+    private function save(array $rows, bool $withDoneBy = false): void
     {
         $crawler = $this->client->request('GET', $this->showUrl());
         $form = $crawler->filter('form[action$="/contributions/save"]')->form();
         $values = $form->getPhpValues();
+        // Le valideur part aussi avec « Enregistrer le temps » quand la personne peut clôturer
+        self::assertSame($withDoneBy, isset($values[$form->getName()]['doneBy']));
         $values[$form->getName()]['contributions'] = $rows;
         $this->client->request('POST', $form->getUri(), $values);
     }

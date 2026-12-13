@@ -122,44 +122,14 @@
 				</div>
 			{% endif %}
 
-			{# Temps passé : la liste des contributions, modifiable sans clôturer (#54) #}
+			{# Suivi du temps : la liste des contributions, à enregistrer ou à clôturer (#54) #}
 			{% if contributionForm is defined and contributionForm is not null %}
 				{% include 'club/task/subtask/timeSpentPanel.html.twig' with {
 					form: contributionForm,
-					usedMembershipIds: contributionUsedMembershipIdsForList,
+					canClose: canClose,
+					usedMembershipIds: contributionUsedMembershipIds,
 					allMembershipIds: contributionAllMembershipIds,
 				} %}
-			{% endif %}
-
-			{# Formulaire 2 : Clôturer la sous-tâche (cumul contributions équipe + valideur) #}
-			{% if completeForm is defined and completeForm is not null %}
-				<div class="tarmac-panel tarmac-panel--accent mb-3">
-					<div class="tarmac-panel__title">
-						<i class="ti ti-circle-check"></i>
-						{{ 'closeSubTaskTitle'|trans }}
-					</div>
-					<p class="tarmac-form-hint">
-						{% if subTask.requiresInspection %}
-							{{ 'closeSubTaskWithInspectionHint'|trans }}
-						{% else %}
-							{{ 'closeSubTaskHint'|trans }}
-						{% endif %}
-					</p>
-
-					{{ form_start(completeForm, {'action': path('club_subtask_complete', {taskId: task.id, id: subTask.id})}) }}
-						{% include 'component/subtask_complete_form_body.html.twig' with {
-							completeForm: completeForm,
-							contributionUsedMembershipIds: contributionUsedMembershipIds|default([]),
-							contributionAllMembershipIds: contributionAllMembershipIds|default([]),
-							showDoneByFilter: is_granted('MANAGE'),
-							subTaskForTotal: subTask
-						} %}
-						<button type="submit" class="btn btn-success w-100 mt-3" style="min-height: 48px;">
-							<i class="ti ti-check me-2"></i>
-							{{ 'markAsDone'|trans }}
-						</button>
-					{{ form_end(completeForm) }}
-				</div>
 			{% endif %}
 
 			{# Anomalies que cette sous-tâche répare #}
@@ -361,7 +331,7 @@
 					</ul>
 				</div>
 
-				{# Panel : temps & contributions (sur une sous-tâche ouverte, le bloc « Temps passé » le remplace) #}
+				{# Panel : temps & contributions (sur une sous-tâche ouverte, le bloc « Suivi du temps » le remplace) #}
 				{% if subTask.contributions|length > 0 and contributionForm is null %}
 					<div class="tarmac-panel">
 						<div class="tarmac-panel__title">

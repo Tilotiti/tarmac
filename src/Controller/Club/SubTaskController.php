@@ -13,7 +13,6 @@ use App\Entity\Membership;
 use App\Form\SubTaskType;
 use App\Form\ActivityFormType;
 use App\Form\ContributionItemType;
-use App\Form\ContributionListFormType;
 use App\Form\SubTaskCompleteFormType;
 use App\Repository\MembershipRepository;
 use App\Security\Voter\AnomalyVoter;
@@ -249,25 +248,16 @@ class SubTaskController extends ExtendedController
             ->addItem($task->getTitle(), 'club_task_show', ['id' => $task->getId()])
             ->addItem($subTask->getTitle());
 
-        // Complete form (if user can do the subtask)
-        $completeForm = null;
+        // Suivi du temps : une seule liste de contributions. « Enregistrer le temps » la garde sans clôturer,
+        // « Clôturer » (pour qui peut réaliser la sous-tâche) l'enregistre et clôture en un geste.
+        $contributionForm = null;
+        $canClose = false;
         $completeFormBlockedReason = null;
         $contributionUsedMembershipIds = [];
         $contributionAllMembershipIds = [];
-        if (!$subTask->isDone() && $subTask->getStatus() === 'open') {
-            if ($this->isGranted(SubTaskVoter::DO, $subTask)) {
-                $contributions = $subTask->getContributions()->toArray();
-                $initialDoneBy = $subTask->getDoneBy();
-                if ($initialDoneBy === null && $user instanceof \App\Entity\User) {
-                    $initialDoneBy = $user;
-                }
-                $completeForm = $this->createForm(SubTaskCompleteFormType::class, $subTask, [
-                    'subtask' => $subTask,
-                    'initial_done_by' => $initialDoneBy,
-                ]);
-                $contributionUsedMembershipIds = array_map(fn ($c) => $c->getMembership()->getId(), $contributions);
-                $contributionAllMembershipIds = array_map(fn ($m) => $m->getId(), $this->membershipRepository->findBy(['club' => $club], ['id' => 'ASC']));
-            } else {
+        if ($subTask->getStatus() === 'open' && !$subTask->isDone()) {
+            $canClose = $this->isGranted(SubTaskVoter::DO, $subTask);
+            if (!$canClose) {
                 if ($task->getEquipment()->getType()->isAircraft()) {
                     $pilotCount = $this->membershipRepository->count([
                         'club' => $club,
@@ -280,28 +270,29 @@ class SubTaskController extends ExtendedController
                     $completeFormBlockedReason = 'accessDenied';
                 }
             }
-        }
 
-        // Temps passé : la liste des contributions, modifiable sans clôturer la sous-tâche
-        $contributionForm = null;
-        $contributionUsedMembershipIdsForList = [];
-        if ($subTask->getStatus() === 'open' && $this->isGranted(SubTaskVoter::CONTRIBUTE, $subTask)) {
-            $contributionUsedMembershipIdsForList = array_map(
-                fn (Contribution $contribution) => $contribution->getMembership()->getId(),
-                $subTask->getContributions()->toArray(),
-            );
-            $contributionForm = $this->createForm(ContributionListFormType::class, $subTask);
-            $currentMembership = $this->membershipRepository->findOneBy(['user' => $user, 'club' => $club]);
-            if ($currentMembership instanceof Membership && !in_array($currentMembership->getId(), $contributionUsedMembershipIdsForList, true)) {
-                // La personne connectée trouve sa ligne prête, avec 1 h, comme l'ancien bloc « Ma contribution »
-                $contributionForm->get('contributions')->add((string) count($contributionUsedMembershipIdsForList), ContributionItemType::class, [
-                    'club' => $club,
-                    'current_membership' => $currentMembership,
-                    'data' => (new Contribution())->setMembership($currentMembership)->setTimeSpent('1'),
+            if ($canClose || $this->isGranted(SubTaskVoter::CONTRIBUTE, $subTask)) {
+                $initialDoneBy = $subTask->getDoneBy() ?? ($user instanceof \App\Entity\User ? $user : null);
+                $contributionForm = $this->createForm(SubTaskCompleteFormType::class, $subTask, [
+                    'subtask' => $subTask,
+                    'initial_done_by' => $initialDoneBy,
+                    'with_done_by' => $canClose,
                 ]);
-            }
-            if ($contributionAllMembershipIds === []) {
+                $contributionUsedMembershipIds = array_map(
+                    fn (Contribution $contribution) => $contribution->getMembership()->getId(),
+                    $subTask->getContributions()->toArray(),
+                );
                 $contributionAllMembershipIds = array_map(fn ($m) => $m->getId(), $this->membershipRepository->findBy(['club' => $club], ['id' => 'ASC']));
+
+                $currentMembership = $this->membershipRepository->findOneBy(['user' => $user, 'club' => $club]);
+                if ($currentMembership instanceof Membership && !in_array($currentMembership->getId(), $contributionUsedMembershipIds, true)) {
+                    // La personne connectée trouve sa ligne prête, avec 1 h, comme l'ancien bloc « Ma contribution »
+                    $contributionForm->get('contributions')->add((string) count($contributionUsedMembershipIds), ContributionItemType::class, [
+                        'club' => $club,
+                        'current_membership' => $currentMembership,
+                        'data' => (new Contribution())->setMembership($currentMembership)->setTimeSpent('1'),
+                    ]);
+                }
             }
         }
 
@@ -340,10 +331,9 @@ class SubTaskController extends ExtendedController
             'club' => $club,
             'task' => $task,
             'subTask' => $subTask,
-            'completeForm' => $completeForm?->createView(),
             'completeFormBlockedReason' => $completeFormBlockedReason,
             'contributionForm' => $contributionForm?->createView(),
-            'contributionUsedMembershipIdsForList' => $contributionUsedMembershipIdsForList,
+            'canClose' => $canClose,
             'commentForm' => $commentForm?->createView(),
             'contributionUsedMembershipIds' => $contributionUsedMembershipIds,
             'contributionAllMembershipIds' => $contributionAllMembershipIds,
