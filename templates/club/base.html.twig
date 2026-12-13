@@ -113,6 +113,7 @@
 		</a>
 		<div class="dropdown-divider"></div>
 	{% endif %}
+	{% include 'component/myClubsLink.html.twig' %}
 	<a href="{{ url('public_profile_edit') }}" class="dropdown-item">
 		<i class="ti ti-user"></i>
 		{{ 'myProfile'|trans }}
@@ -129,13 +130,6 @@
 		<i class="ti ti-windsock"></i>
 		{{ 'createClub'|trans }}
 	</a>
-	{% if app.user.isAdmin() or app.user.getMemberships.count() > 1 %}
-		<div class="dropdown-divider"></div>
-		<a href="{{ path('public_clubs') }}" class="dropdown-item">
-			<i class="ti ti-home"></i>
-			{{ 'myClubs'|trans }}
-		</a>
-	{% endif %}
 	{% if is_granted('ROLE_ADMIN') %}
 		<div class="dropdown-divider"></div>
 		<a href="{{ path('admin_dashboard') }}" class="dropdown-item">
