@@ -50,6 +50,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $isVerified = false;
 
+    /** La dernière ouverture de la page des nouveautés : la pastille s'allume pour un article plus récent. */
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $newsReadAt = null;
+
     #[ORM\OneToMany(targetEntity: Membership::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     private \Doctrine\Common\Collections\Collection $memberships;
 
@@ -58,6 +62,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->active = true;
         $this->roles = ['ROLE_USER'];
         $this->createdAt = new \DateTimeImmutable();
+        $this->newsReadAt = $this->createdAt;
         $this->memberships = new \Doctrine\Common\Collections\ArrayCollection();
     }
 
@@ -224,6 +229,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getNewsReadAt(): ?\DateTimeImmutable
+    {
+        return $this->newsReadAt;
+    }
+
+    public function setNewsReadAt(?\DateTimeImmutable $newsReadAt): static
+    {
+        $this->newsReadAt = $newsReadAt;
+
+        return $this;
     }
 
     public function setCreatedAt(\DateTimeImmutable $createdAt): static
