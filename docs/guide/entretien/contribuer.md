@@ -14,20 +14,20 @@ Le bloc **Suivi du temps** d'une sous-tâche ouverte liste le temps de chaque me
 ![Le bloc Suivi du temps d'une sous-tâche ouverte](images/contribuer-1.webp)
 
 1. Ouvrez le menu **Tâches**, puis la sous-tâche sur laquelle vous avez travaillé.
-2. Réglez votre temps dans votre ligne, prête avec 1 h. Les boutons **−** et **+** le font varier de 15 minutes. Vous pouvez aussi taper les heures et les minutes.
-3. Cliquez sur **Ajouter un membre** pour chaque personne qui a travaillé avec vous, choisissez son nom et son temps.
+2. Réglez votre temps dans votre ligne, qui part à 0 h. Les boutons **−** et **+** le font varier de 15 minutes. Vous pouvez aussi taper les heures et les minutes.
+3. Cliquez sur **Ajouter un membre** pour chaque personne qui a travaillé avec vous, choisissez son nom et son temps. La nouvelle ligne propose 1 h : corrigez-la au besoin.
 4. Cliquez sur **Enregistrer le temps**. La sous-tâche reste ouverte.
 
 Ce temps compte dans le **Temps total passé** de la tâche. Vous pouvez le noter tant que la sous-tâche est ouverte, même sur un planeur ou un avion sans être pilote.
 
 ## Corriger un temps
 
-Chaque membre a une seule ligne par sous-tâche. Le deuxième jour, ajoutez les heures à la ligne existante : si vous avez noté 3 h samedi et travaillé 2 h dimanche, saisissez 5 h. Le bouton à la corbeille retire une ligne, puis **Enregistrer le temps** garde la liste.
+Chaque membre a une seule ligne par sous-tâche. Le deuxième jour, ajoutez les heures à la ligne existante : si vous avez noté 3 h samedi et travaillé 2 h dimanche, saisissez 5 h. Pour effacer un temps, retirez la ligne avec la corbeille ou remettez-la à 0 h, puis cliquez sur **Enregistrer le temps**.
 
 Si un membre apparaît deux fois, Tarmac refuse : « Un membre apparaît deux fois dans la liste. Gardez une seule ligne par membre. »
 
-> [!WARNING]
-> Tant que vous n'avez rien noté, votre ligne est prête avec 1 h. Retirez-la avant d'enregistrer si vous notez seulement le temps des autres.
+> [!NOTE]
+> Une ligne à 0 h n'enregistre rien. Si vous notez seulement le temps des autres, laissez la vôtre à 0 h.
 
 > [!TIP]
 > Notez aussi un travail partiel, et ajoutez un commentaire. Un autre membre saura où reprendre.

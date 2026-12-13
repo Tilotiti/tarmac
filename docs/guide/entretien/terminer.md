@@ -7,16 +7,16 @@ description: Clôturer une sous-tâche quand le travail est fait, et les règles
 Quand le travail d'une sous-tâche est fait, clôturez-la.
 
 1. Ouvrez la sous-tâche.
-2. Dans le bloc **Suivi du temps**, vérifiez qui a travaillé et combien de temps. Voir [Contribuer et commenter](contribuer).
+2. Dans le bloc **Suivi du temps**, vérifiez qui a travaillé et combien de temps. Votre ligne part à 0 h : notez votre temps. Voir [Contribuer et commenter](contribuer).
 3. Si vous êtes gestionnaire, choisissez qui valide la réalisation sous la liste du temps.
-4. Cliquez sur **Clôturer la sous-tâche**. Tarmac enregistre le temps affiché et clôture la sous-tâche.
+4. Cliquez sur **Clôturer la sous-tâche**. Tarmac enregistre les temps au-dessus de 0 h et clôture la sous-tâche.
 
 Un membre se désigne lui-même. Un gestionnaire peut désigner un autre membre, par exemple quand il reporte une carte de travail papier.
 
-Si la liste est vide, Tarmac enregistre une heure pour la personne désignée.
+Si vous clôturez sans noter de temps, Tarmac n'enregistre aucune heure.
 
 > [!WARNING]
-> Votre ligne est prête avec 1 h. Si vous clôturez pour quelqu'un d'autre et n'avez pas travaillé sur la sous-tâche, retirez-la avec la corbeille.
+> Sur une sous-tâche qui demande une validation, notez le temps passé avant de clôturer. Si tous les temps sont à 0 h, Tarmac refuse, sauf quand la personne désignée est Qualifiée.
 
 ## Ce qui se passe ensuite
 
