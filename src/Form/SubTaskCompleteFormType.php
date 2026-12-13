@@ -38,8 +38,8 @@ class SubTaskCompleteFormType extends AbstractType
         $subTask = $options['subtask'];
         $requiresPilot = $subTask && $subTask->getTask()->getEquipment()->getType()->isAircraft();
 
-        $builder
-            ->add('doneBy', EntityType::class, [
+        if ($options['with_done_by']) {
+            $builder->add('doneBy', EntityType::class, [
                 'class' => User::class,
                 'data' => $options['initial_done_by'],
                 'query_builder' => function (UserRepository $er) use ($club, $currentMembership, $isManager, $requiresPilot, $user) {
@@ -78,7 +78,10 @@ class SubTaskCompleteFormType extends AbstractType
                     'data-controller' => 'member-select',
                     'data-member-select-placeholder-value' => $this->translator->trans('searchMember'),
                 ],
-            ])
+            ]);
+        }
+
+        $builder
             ->add('contributions', CollectionType::class, [
                 'entry_type' => ContributionItemType::class,
                 'entry_options' => [
@@ -101,7 +104,10 @@ class SubTaskCompleteFormType extends AbstractType
             'data_class' => SubTask::class,
             'subtask' => null,
             'initial_done_by' => null,
+            // Sans valideur : le même formulaire enregistre le temps sans clôturer la sous-tâche
+            'with_done_by' => true,
         ]);
+        $resolver->setAllowedTypes('with_done_by', 'bool');
         $resolver->setAllowedTypes('subtask', [SubTask::class, 'null']);
         $resolver->setAllowedTypes('initial_done_by', [User::class, 'null']);
     }

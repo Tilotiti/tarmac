@@ -122,76 +122,14 @@
 				</div>
 			{% endif %}
 
-			{# Formulaire 1 : Ma contribution rapide (tracker mon temps perso, sans clôturer) #}
+			{# Suivi du temps : la liste des contributions, à enregistrer ou à clôturer (#54) #}
 			{% if contributionForm is defined and contributionForm is not null %}
-				{% set alreadyContributed = contributionAlreadyExistsForCurrentUser|default(false) %}
-				<div class="tarmac-panel mb-3">
-					<div class="tarmac-panel__title">
-						<i class="ti ti-clock-plus"></i>
-						{{ 'myContribution'|trans }}
-					</div>
-					<p class="tarmac-form-hint">
-						{% if alreadyContributed %}
-							<i class="ti ti-check text-success me-1"></i>{{ 'myContributionAlreadySavedHint'|trans }}
-						{% else %}
-							{{ 'myContributionExplain'|trans }}
-						{% endif %}
-					</p>
-
-					{{ form_start(contributionForm, {'action': path('club_subtask_contribution_add', {taskId: task.id, subTaskId: subTask.id})}) }}
-					<div class="d-flex align-items-end flex-wrap gap-3">
-						<div class="flex-fill" style="min-width: 240px;">
-							{{ form_widget(contributionForm.timeSpent) }}
-							{{ form_errors(contributionForm.timeSpent) }}
-						</div>
-						<div class="d-flex gap-2">
-							<button type="submit" class="btn btn-primary">
-								<i class="ti ti-{{ alreadyContributed ? 'check' : 'clock-plus' }} me-2"></i>
-								{{ alreadyContributed ? 'updateMyTime'|trans : 'saveMyTime'|trans }}
-							</button>
-							{% if alreadyContributed %}
-								<a href="{{ path('club_subtask_contribution_remove', {taskId: task.id, subTaskId: subTask.id, _token: csrf_token('remove_contribution_' ~ subTask.id)}) }}"
-								   class="btn btn-outline-danger"
-								   data-controller="confirm"
-								   data-confirm-message-value="{{ 'removeMyContributionConfirm'|trans|default('Retirer ma contribution ?') }}">
-									<i class="ti ti-trash me-1"></i>{{ 'removeMyContribution'|trans }}
-								</a>
-							{% endif %}
-						</div>
-					</div>
-					{{ form_end(contributionForm) }}
-				</div>
-			{% endif %}
-
-			{# Formulaire 2 : Clôturer la sous-tâche (cumul contributions équipe + valideur) #}
-			{% if completeForm is defined and completeForm is not null %}
-				<div class="tarmac-panel tarmac-panel--accent mb-3">
-					<div class="tarmac-panel__title">
-						<i class="ti ti-circle-check"></i>
-						{{ 'closeSubTaskTitle'|trans }}
-					</div>
-					<p class="tarmac-form-hint">
-						{% if subTask.requiresInspection %}
-							{{ 'closeSubTaskWithInspectionHint'|trans }}
-						{% else %}
-							{{ 'closeSubTaskHint'|trans }}
-						{% endif %}
-					</p>
-
-					{{ form_start(completeForm, {'action': path('club_subtask_complete', {taskId: task.id, id: subTask.id})}) }}
-						{% include 'component/subtask_complete_form_body.html.twig' with {
-							completeForm: completeForm,
-							contributionUsedMembershipIds: contributionUsedMembershipIds|default([]),
-							contributionAllMembershipIds: contributionAllMembershipIds|default([]),
-							showDoneByFilter: is_granted('MANAGE'),
-							subTaskForTotal: subTask
-						} %}
-						<button type="submit" class="btn btn-success w-100 mt-3" style="min-height: 48px;">
-							<i class="ti ti-check me-2"></i>
-							{{ 'markAsDone'|trans }}
-						</button>
-					{{ form_end(completeForm) }}
-				</div>
+				{% include 'club/task/subtask/timeSpentPanel.html.twig' with {
+					form: contributionForm,
+					canClose: canClose,
+					usedMembershipIds: contributionUsedMembershipIds,
+					allMembershipIds: contributionAllMembershipIds,
+				} %}
 			{% endif %}
 
 			{# Anomalies que cette sous-tâche répare #}
@@ -393,8 +331,8 @@
 					</ul>
 				</div>
 
-				{# Panel : temps & contributions #}
-				{% if subTask.contributions|length > 0 %}
+				{# Panel : temps & contributions (sur une sous-tâche ouverte, le bloc « Suivi du temps » le remplace) #}
+				{% if subTask.contributions|length > 0 and contributionForm is null %}
 					<div class="tarmac-panel">
 						<div class="tarmac-panel__title">
 							<i class="ti ti-clock"></i>

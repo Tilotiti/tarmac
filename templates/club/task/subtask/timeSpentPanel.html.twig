@@ -1,0 +1,94 @@
+{# Temps passé sur une sous-tâche ouverte : une ligne par membre, modifiable sans clôturer la sous-tâche #}
+{% macro row(entry, isNew) %}
+	<div class="tarmac-time-row" data-collection-type-target="item">
+		<div class="tarmac-time-row__member">
+			{% if not isNew and entry.vars.data and entry.vars.data.id %}
+				{% set contributor = entry.vars.data.membership.user %}
+				<span class="contributor-avatar contributor-avatar--c{{ contributor.id % 8 }}">
+					{{ contributor.firstname|default('')|slice(0, 1)|upper }}{{ contributor.lastname|default('')|slice(0, 1)|upper }}
+				</span>
+				<span class="tarmac-contributors__name">{{ contributor.fullName|default(contributor.email) }}</span>
+				{% do entry.membership.setRendered %}
+			{% else %}
+				<div class="flex-fill min-w-0">
+					{{ form_widget(entry.membership) }}
+					{{ form_errors(entry.membership) }}
+				</div>
+			{% endif %}
+		</div>
+		<div class="tarmac-time-row__time">
+			{{ form_widget(entry.timeSpent) }}
+		</div>
+		<button type="button" class="btn btn-outline-danger tarmac-time-row__remove"
+			data-action="click->collection-type#removeItem click->contribution-total#refresh"
+			aria-label="{{ 'remove'|trans }}" title="{{ 'remove'|trans }}">
+			<i class="ti ti-trash"></i>
+		</button>
+	</div>
+{% endmacro %}
+
+{% set prototype %}{{ _self.row(form.contributions.vars.prototype, true) }}{% endset %}
+
+<div class="tarmac-panel mb-3" id="time-spent">
+	<div class="tarmac-panel__title">
+		<i class="ti ti-clock"></i>
+		{{ 'timeTracking'|trans }}
+	</div>
+	<p class="tarmac-form-hint">{{ 'timeSpentPanelHint'|trans }}</p>
+
+	{{ form_start(form, {'action': path('club_subtask_contribution_save', {taskId: task.id, subTaskId: subTask.id})}) }}
+	<div {{ stimulus_controller('collection-type')|stimulus_controller('contribution-members-filter')|stimulus_controller('contribution-total') }}
+		data-contribution-members-filter-all-membership-ids-value="{{ allMembershipIds|json_encode|e('html_attr') }}"
+		data-contribution-members-filter-initial-used-membership-ids-value="{{ usedMembershipIds|json_encode|e('html_attr') }}"
+		data-prototype="{{ prototype|e('html_attr') }}">
+		<div data-collection-type-target="container" data-contribution-members-filter-target="container" data-contribution-total-target="container" data-initial-used-ids="{{ usedMembershipIds|join(',') }}">
+			<div class="empty text-center text-secondary border rounded py-3 mb-2">
+				<em>{{ 'timeSpentPanelEmpty'|trans }}</em>
+			</div>
+			{# La ligne de la personne connectée d'abord, puis les autres #}
+			{% for entry in form.contributions|filter(entry => entry.vars.data.membership.user.id|default(null) == app.user.id) %}
+				{{ _self.row(entry, false) }}
+			{% endfor %}
+			{% for entry in form.contributions|filter(entry => entry.vars.data.membership.user.id|default(null) != app.user.id) %}
+				{{ _self.row(entry, false) }}
+			{% endfor %}
+		</div>
+		{% do form.contributions.setRendered %}
+		{{ form_errors(form.contributions) }}
+
+		<div class="tarmac-time-total">
+			<span class="text-secondary">{{ 'totalTime'|trans }} :</span>
+			<strong data-contribution-total-target="total">{{ subTask.totalTimeSpent|format_time_spent }}</strong>
+		</div>
+
+		{% if canClose %}
+			{# Qui valide : choisi par le Gestionnaire, la personne connectée pour les autres #}
+			<div class="tarmac-time-close {{ is_granted('MANAGE') ? '' : 'd-none' }}">
+				{{ form_row(form.doneBy) }}
+			</div>
+			<p class="tarmac-form-hint mt-3 mb-2">
+				{{ (subTask.requiresInspection ? 'closeSubTaskWithInspectionHint' : 'closeSubTaskWithTimeHint')|trans }}
+			</p>
+		{% endif %}
+
+		<div class="tarmac-time-actions">
+			<button type="button" class="btn btn-outline-primary"
+				data-action="click->collection-type#addItem click->contribution-members-filter#refresh click->contribution-total#refresh"
+				data-contribution-members-filter-target="addButton">
+				<i class="ti ti-user-plus me-2"></i>{{ 'addMemberTime'|trans }}
+			</button>
+			<div class="tarmac-time-actions__main">
+				<button type="submit" class="btn {{ canClose ? 'btn-outline-primary' : 'btn-primary' }}">
+					<i class="ti ti-device-floppy me-2"></i>{{ 'saveTimeSpent'|trans }}
+				</button>
+				{% if canClose %}
+					<button type="submit" class="btn btn-success"
+						formaction="{{ path('club_subtask_complete', {taskId: task.id, id: subTask.id}) }}">
+						<i class="ti ti-circle-check me-2"></i>{{ 'closeSubTaskTitle'|trans }}
+					</button>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+	{{ form_end(form) }}
+</div>

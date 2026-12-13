@@ -52,7 +52,7 @@ class SubTaskCompletionTest extends FunctionalTestCase
             . '/tasks/' . $task->getId() . '/subtasks/' . $subTask->getId();
 
         $crawler = $this->client->request('GET', $url);
-        $form = $crawler->filter('form[action$="/complete"]')->form();
+        $form = $crawler->selectButton('Clôturer la sous-tâche')->form();
         $values = $form->getPhpValues();
         $values[$form->getName()]['contributions'][0] = [
             'membership' => '',

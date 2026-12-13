@@ -30,7 +30,6 @@ final class RouteCoverageTest extends KernelTestCase
         'club_purchase_revert_status' => 'un geste sur la fiche de l\'achat, qui y revient',
         'club_purchase_delete_bill_image' => 'un geste sur la fiche de l\'achat, qui y revient',
         'club_purchase_delete_request_image' => 'un geste sur la fiche de l\'achat, qui y revient',
-        'club_subtask_contribution_remove' => 'un geste sur la sous-tâche, qui y revient',
         'club_subtask_delete_documentation' => 'un geste sur la sous-tâche, qui y revient',
         'club_task_delete_documentation' => 'un geste sur la tâche, qui y revient',
         'public_landing' => 'la page de présentation du site, pour qui ne connaît pas Tarmac',
