@@ -50,6 +50,7 @@ class SubTaskBulkController extends ExtendedController
      * Les sous-tâches non éligibles (statut ou droits) sont ignorées.
      */
     #[Route('/add-contribution', name: 'club_subtasks_bulk_add_contribution', methods: ['POST'])]
+    #[IsGranted(TaskVoter::VIEW, 'task')]
     public function addContribution(
         #[MapEntity(id: 'taskId')] Task $task,
         Request $request,
@@ -178,6 +179,7 @@ class SubTaskBulkController extends ExtendedController
      * Si une contribution existe déjà pour ce membre sur une sous-tâche, elle est conservée et on ajoute uniquement une nouvelle contribution complémentaire.
      */
     #[Route('/close', name: 'club_subtasks_bulk_close', methods: ['POST'])]
+    #[IsGranted(TaskVoter::VIEW, 'task')]
     public function close(
         #[MapEntity(id: 'taskId')] Task $task,
         Request $request,
@@ -337,6 +339,7 @@ class SubTaskBulkController extends ExtendedController
      * Les sous-tâches non annulables sont ignorées.
      */
     #[Route('/cancel', name: 'club_subtasks_bulk_cancel', methods: ['POST'])]
+    #[IsGranted(TaskVoter::VIEW, 'task')]
     public function cancel(
         #[MapEntity(id: 'taskId')] Task $task,
         Request $request,
@@ -409,7 +412,7 @@ class SubTaskBulkController extends ExtendedController
      * Réservé aux gestionnaires (MANAGE). Les sous-tâches non ouvertes sont ignorées.
      */
     #[Route('/toggle-priority', name: 'club_subtasks_bulk_toggle_priority', methods: ['POST'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'task')]
     public function togglePriority(
         #[MapEntity(id: 'taskId')] Task $task,
         Request $request,
@@ -417,12 +420,6 @@ class SubTaskBulkController extends ExtendedController
         $token = $request->request->get('_token');
         if (!is_string($token) || !$this->isCsrfTokenValid('bulk_toggle_priority_subtasks_' . $task->getId(), $token)) {
             $this->addFlash('error', 'invalidRequest');
-            return $this->redirectBackToTask($task, $request);
-        }
-
-        $club = $this->clubResolver->resolve();
-        if ($task->getClub() !== $club) {
-            $this->addFlash('error', 'accessDenied');
             return $this->redirectBackToTask($task, $request);
         }
 
@@ -488,12 +485,6 @@ class SubTaskBulkController extends ExtendedController
         $token = $request->request->get('_token');
         if (!is_string($token) || !$this->isCsrfTokenValid('bulk_reorder_subtasks_' . $task->getId(), $token)) {
             $this->addFlash('error', 'invalidRequest');
-            return $this->redirectBackToTask($task, $request);
-        }
-
-        $club = $this->clubResolver->resolve();
-        if ($task->getClub() !== $club) {
-            $this->addFlash('error', 'accessDenied');
             return $this->redirectBackToTask($task, $request);
         }
 

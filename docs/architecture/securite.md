@@ -25,21 +25,19 @@
   - un `Club` : il vaut tel quel, sans contrôle du sous-domaine (écrans `www`, administration, menu des clubs) ;
   - un objet d'un club (`Task`, `SubTask`, `Plan`, `PlanApplication`) : le Voter prend son club et appelle `assertCurrent()` ;
   - aucun sujet : le club du sous-domaine.
-- `PlanController` et `PlanApplicationController` passent le plan ou l'application à `ClubVoter`, par exemple `#[IsGranted('MANAGE', 'plan')]`. Le basculement de priorité d'une tâche ou d'une sous-tâche fait de même (`#[IsGranted('MANAGE', 'task')]`).
+- `PlanController` et `PlanApplicationController` passent le plan ou l'application à `ClubVoter`, par exemple `#[IsGranted('MANAGE', 'plan')]`. Le basculement de priorité d'une tâche ou d'une sous-tâche, seule ou en masse, fait de même (`#[IsGranted('MANAGE', 'task')]`).
+- Une route qui porte une tâche dans son URL passe cette tâche à `TaskVoter` : les actions en masse sur les sous-tâches (`SubTaskBulkController`) et le rattachement d'une anomalie à une tâche (`AnomalyController::linkSubTasks`, `TaskVoter::VIEW`).
+- `AnomalyBulkController` ne lit aucun objet dans l'URL. Il cherche les anomalies cochées parmi celles du club du sous-domaine (`AnomalyRepository::queryAll()`) et ignore les autres.
 - Le lien entre `taskId` et la sous-tâche passe par `#[MapEntity]` : `SubTaskController::SUBTASK_OF_TASK` cherche la sous-tâche par `id` et `task`. `ContributionController::save` fait de même avec `subTaskId`. Sans résultat, Symfony répond 404.
 - Un Voter qui lève une exception casse tout appel à `is_granted()` sur un objet d'un autre club, même dans un gabarit. Un écran de club n'affiche que les objets de son club : ce cas ne se produit pas. Un écran `www` ne résout aucun club : le contrôle ne s'y applique pas.
 
 ## Les contrôles encore dans les contrôleurs
 
-Ces contrôleurs comparent le club eux-mêmes, sans Voter d'objet :
-
-- `EquipmentController`, `MemberController`, `LogbookController`, `InvitationController` : 404 ;
-- `SubTaskBulkController` (priorité et ordre) : retour à la tâche avec le message « accès refusé ». Ses autres actions passent par `SubTaskVoter`, donc 404.
-
-Un Voter pour chacun reste à écrire.
+`EquipmentController`, `MemberController`, `LogbookController`, `InvitationController` et `SpecialisationController` comparent le club eux-mêmes et répondent 404. Ils n'ont pas de Voter d'objet. Un Voter pour chacun reste à écrire.
 
 ## Tests
 
-- `tests/Functional/SubdomainClubTest` : un membre Gestionnaire, Qualifié et pilote de deux clubs. Pour chaque contrôleur (tâche, sous-tâche, contribution, anomalie, achat, plan, application de plan), chaque route répond 404 depuis l'autre club. La première route s'ouvre depuis le bon club. Un `taskId` qui ne désigne pas la tâche de la sous-tâche répond 404.
+- `tests/Functional/SubdomainClubTest` : un membre Gestionnaire, Qualifié et pilote de deux clubs. Pour chaque contrôleur (tâche, sous-tâche, contribution, anomalie, achat, plan, application de plan), chaque route répond 404 depuis l'autre club. La première route s'ouvre depuis le bon club. Un `taskId` qui ne désigne pas la tâche de la sous-tâche répond 404. Les actions en masse sur les sous-tâches répondent 404, et celles sur les anomalies ignorent une anomalie d'un autre club. Un super-admin reçoit 404 depuis l'autre club.
+- `tests/Service/ClubResolverTest` : `assertCurrent()` refuse un autre club, accepte le même, ne vérifie rien sur `www` ni sans requête.
 - `tests/Functional/ContributionSaveTest::testMemberOfTwoClubsCannotWriteOnTheOtherClubFromThisSubdomain` : le temps d'une sous-tâche d'un autre club.
 - `tests/Security/ClubVoterTest` : `ClubVoter` avec un club en sujet ou sans sujet.

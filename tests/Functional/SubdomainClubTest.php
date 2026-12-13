@@ -208,6 +208,82 @@ class SubdomainClubTest extends FunctionalTestCase
         ]);
     }
 
+    public function testSubTaskBulkController(): void
+    {
+        $base = '/tasks/' . $this->task->getId() . '/subtasks/bulk';
+        $ids = ['subTaskIds' => [$this->subTask->getId()]];
+
+        $this->assertNotFound('beauce', [
+            ['POST', "$base/add-contribution", $ids],
+            ['POST', "$base/close", $ids],
+            ['POST', "$base/cancel", $ids],
+            ['POST', "$base/toggle-priority", $ids],
+            ['POST', "$base/reorder", $ids],
+        ]);
+        self::assertSame('open', $this->reloadSubTask()->getStatus());
+        self::assertFalse($this->reloadSubTask()->isPriority());
+    }
+
+    public function testAnomalyBulkControllerIgnoresAnomaliesOfAnotherClub(): void
+    {
+        $homeGlider = (new Equipment())
+            ->setName('Pégase « F-BEAU »')
+            ->setType(EquipmentType::GLIDER)
+            ->setOwner(EquipmentOwner::CLUB)
+            ->setClub($this->home)
+            ->setCreatedBy($this->member);
+        $this->entityManager()->persist($homeGlider);
+        $mine = $this->createAnomaly($this->home, $homeGlider);
+        $theirs = $this->createAnomaly($this->other, $this->glider);
+        $this->entityManager()->flush();
+
+        // Le formulaire de la liste, envoyé avec l'anomalie de « chartres » glissée parmi celles de « beauce »
+        $crawler = $this->client->request('GET', $this->url('beauce', '/anomalies'));
+        $form = $crawler->filter('#bulkIgnoreAnomaliesForm')->form();
+        $values = $form->getPhpValues();
+        $values['anomalyIds'] = [$mine->getId(), $theirs->getId()];
+        $this->client->request('POST', $form->getUri(), $values);
+
+        self::assertResponseRedirects();
+        $this->entityManager()->clear();
+        self::assertTrue($this->entityManager()->find(Anomaly::class, $mine->getId())->isResolved());
+        self::assertFalse($this->entityManager()->find(Anomaly::class, $theirs->getId())->isResolved());
+    }
+
+    public function testAnomalyLinkRefusesATaskOfAnotherClub(): void
+    {
+        $homeGlider = (new Equipment())
+            ->setName('Pégase « F-BEAU »')
+            ->setType(EquipmentType::GLIDER)
+            ->setOwner(EquipmentOwner::CLUB)
+            ->setClub($this->home)
+            ->setCreatedBy($this->member);
+        $this->entityManager()->persist($homeGlider);
+        $anomaly = $this->createAnomaly($this->home, $homeGlider);
+        $this->entityManager()->flush();
+
+        $this->assertNotFound('beauce', [
+            ['GET', '/anomalies/' . $anomaly->getId() . '/link/' . $this->task->getId()],
+        ]);
+    }
+
+    public function testAdminGetsNotFoundFromAnotherClub(): void
+    {
+        $admin = $this->createUser('admin@example.test', admin: true);
+        $this->client->loginUser($admin);
+        $plan = $this->createPlan();
+        $this->entityManager()->flush();
+
+        $this->assertNotFound('beauce', [
+            ['GET', '/tasks/' . $this->task->getId()],
+            ['GET', '/tasks/' . $this->task->getId() . '/subtasks/' . $this->subTask->getId()],
+            ['GET', '/plans/' . $plan->getId()],
+        ]);
+
+        $this->client->request('GET', $this->url('chartres', '/tasks/' . $this->task->getId()));
+        self::assertResponseIsSuccessful();
+    }
+
     /**
      * Chaque route répond 404 depuis « beauce ». La première, une lecture, s'ouvre depuis « chartres » :
      * le test prouve ainsi que l'objet existe et que Julien y a accès.
@@ -224,13 +300,14 @@ class SubdomainClubTest extends FunctionalTestCase
     }
 
     /**
-     * @param list<array{string, string}> $routes
+     * @param list<array{0: string, 1: string, 2?: array<string, mixed>}> $routes
      */
     private function assertNotFound(string $subdomain, array $routes): void
     {
         $answers = [];
-        foreach ($routes as [$method, $path]) {
-            $this->client->request($method, $this->url($subdomain, $path));
+        foreach ($routes as $route) {
+            [$method, $path] = $route;
+            $this->client->request($method, $this->url($subdomain, $path), $route[2] ?? []);
             $answers["$method $path"] = $this->client->getResponse()->getStatusCode();
         }
 
@@ -262,6 +339,26 @@ class SubdomainClubTest extends FunctionalTestCase
         $this->entityManager()->persist($subTask);
 
         return $subTask;
+    }
+
+    private function createAnomaly(Club $club, Equipment $equipment): Anomaly
+    {
+        $anomaly = (new Anomaly())
+            ->setClub($club)
+            ->setEquipment($equipment)
+            ->setTitle('Verrière fêlée')
+            ->setDescription('Constatée à la visite prévol.')
+            ->setReportedBy($this->member);
+        $this->entityManager()->persist($anomaly);
+
+        return $anomaly;
+    }
+
+    private function reloadSubTask(): SubTask
+    {
+        $this->entityManager()->clear();
+
+        return $this->entityManager()->find(SubTask::class, $this->subTask->getId());
     }
 
     private function createPlan(): Plan

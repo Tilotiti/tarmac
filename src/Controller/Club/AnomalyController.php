@@ -17,6 +17,7 @@ use App\Form\Filter\AnomalyFilterType;
 use App\Repository\AnomalyRepository;
 use App\Repository\Paginator;
 use App\Security\Voter\AnomalyVoter;
+use App\Security\Voter\TaskVoter;
 use App\Service\ClubResolver;
 use App\Service\CommentNotificationService;
 use App\Service\Maintenance\AnomalyStatusService;
@@ -392,6 +393,7 @@ class AnomalyController extends ExtendedController
      */
     #[Route('/{id}/link/{taskId}', name: 'club_anomaly_link_subtasks', requirements: ['id' => '\d+', 'taskId' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted(AnomalyVoter::LINK_TASK, 'anomaly')]
+    #[IsGranted(TaskVoter::VIEW, 'task')]
     public function linkSubTasks(
         Anomaly $anomaly,
         #[MapEntity(id: 'taskId')] Task $task,
