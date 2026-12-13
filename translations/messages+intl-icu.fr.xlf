@@ -4205,6 +4205,31 @@
         <source>pdfPageNumber</source>
         <target>Page {page} / {pages}</target>
       </trans-unit>
+      <!-- Nouveautés -->
+      <trans-unit id="1934" resname="news">
+        <source>news</source>
+        <target>Nouveautés</target>
+      </trans-unit>
+      <trans-unit id="1935" resname="newsPretitle">
+        <source>newsPretitle</source>
+        <target>Journal de Tarmac</target>
+      </trans-unit>
+      <trans-unit id="1936" resname="newsUnread">
+        <source>newsUnread</source>
+        <target>Nouveau</target>
+      </trans-unit>
+      <trans-unit id="1937" resname="newsAll">
+        <source>newsAll</source>
+        <target>Toutes les nouveautés</target>
+      </trans-unit>
+      <trans-unit id="1938" resname="newsEmpty">
+        <source>newsEmpty</source>
+        <target>Aucune nouveauté pour l'instant.</target>
+      </trans-unit>
+      <trans-unit id="1939" resname="newsSeeGuide">
+        <source>newsSeeGuide</source>
+        <target>Voir le guide</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>
