@@ -79,6 +79,7 @@
 										</div>
 
 										{% block user_dropdown_menu %}
+											{% include 'component/myClubsLink.html.twig' with {iconSpacing: ' me-2'} %}
 											<a href="{{ path('public_profile_edit') }}" class="dropdown-item">
 												<i class="ti ti-user me-2"></i>
 												{{ 'myProfile'|trans }}

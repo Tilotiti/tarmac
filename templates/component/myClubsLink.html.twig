@@ -1,0 +1,7 @@
+{# L'entrée « Mes clubs » des menus du compte (public, clubs, administration). Elle est
+   sans condition. Le menu public écarte ses icônes avec me-2 : il passe iconSpacing. url() et non path() : la page vit sur www, le menu aussi sur un club. #}
+{% set isCurrent = app.request.attributes.get('_route') == 'public_clubs' %}
+<a href="{{ url('public_clubs') }}" class="dropdown-item tarmac-my-clubs-link{% if isCurrent %} active{% endif %}"{% if isCurrent %} aria-current="page"{% endif %}>
+	<i class="ti ti-home{{ iconSpacing|default('') }}"></i>
+	{{ 'myClubs'|trans }}
+</a>
