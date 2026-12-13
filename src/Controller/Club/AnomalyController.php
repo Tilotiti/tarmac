@@ -35,7 +35,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Tiloweb\UploadedFileTypeBundle\UploadedFileTypeService;
 
 #[Route('/anomalies', host: '{subdomain}.%domain%', requirements: ['subdomain' => '(?!www|app).*'])]
-#[IsGranted('ROLE_USER')]
+#[IsGranted('VIEW')]
 class AnomalyController extends ExtendedController
 {
     private const UPLOAD_CONFIGURATION = 'anomaly';

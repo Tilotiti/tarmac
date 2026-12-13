@@ -184,6 +184,7 @@ class EquipmentController extends ExtendedController
             'club' => $club,
             'equipment' => $equipment,
             'applications' => $applications,
+            'currentApplication' => $this->applicationRepository->findCurrent($equipment),
             'pendingTasks' => $pendingTasks,
             'openAnomalies' => $openAnomalies,
         ]);

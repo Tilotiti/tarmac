@@ -21,7 +21,7 @@ use SlopeIt\BreadcrumbBundle\Attribute\Breadcrumb;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/plans/applications', host: '{subdomain}.%domain%', requirements: ['subdomain' => '(?!www|app).*'])]
-#[IsGranted('ROLE_USER')]
+#[IsGranted('VIEW')]
 class PlanApplicationController extends ExtendedController
 {
     public function __construct(
@@ -159,7 +159,11 @@ class PlanApplicationController extends ExtendedController
 
         $tasks = $qb->getQuery()->getResult();
 
+        // Paysage par défaut : le format historique de la carte
+        $orientation = $request->query->get('orientation') === 'portrait' ? 'portrait' : 'landscape';
+
         $html = $this->renderView('club/plan/application/print.html.twig', [
+            'orientation' => $orientation,
             'club' => $club,
             'application' => $application,
             'tasks' => $tasks,

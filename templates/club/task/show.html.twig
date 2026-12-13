@@ -15,6 +15,10 @@
 
 {% block page_actions %}
 	<div class="btn-list">
+		{% if task.planApplication %}
+			{% include 'component/workCardButton.html.twig' with {application: task.planApplication} only %}
+		{% endif %}
+
 		{% if is_granted('MANAGE') %}
 			<form method="post" action="{{ path('club_task_toggle_priority', {id: task.id}) }}" class="d-inline">
 				<input type="hidden" name="_token" value="{{ csrf_token('toggle_priority_task' ~ task.id) }}">

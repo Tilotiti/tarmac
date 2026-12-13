@@ -41,6 +41,27 @@ class PlanApplicationRepository extends ServiceEntityRepository
             ->setParameter('club', $club);
     }
 
+    /**
+     * Le plan en cours d'un équipement : non annulé, avec au moins une tâche à finir,
+     * à l'échéance la plus proche (les plans sans échéance passent après).
+     */
+    public function findCurrent(Equipment $equipment): ?PlanApplication
+    {
+        return $this->createQueryBuilder('planApplication')
+            ->addSelect('CASE WHEN planApplication.dueAt IS NULL THEN 1 ELSE 0 END AS HIDDEN noDueDate')
+            ->where('planApplication.equipment = :equipment')
+            ->andWhere('planApplication.cancelledBy IS NULL')
+            ->andWhere('EXISTS (SELECT task.id FROM App\Entity\Task task WHERE task.planApplication = planApplication AND task.status IN (:unfinished))')
+            ->setParameter('equipment', $equipment)
+            ->setParameter('unfinished', ['open', 'done'])
+            ->orderBy('noDueDate', 'ASC')
+            ->addOrderBy('planApplication.dueAt', 'ASC')
+            ->addOrderBy('planApplication.id', 'ASC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     public function filterByPlan(QueryBuilder $qb, Plan $plan): QueryBuilder
     {
         return $qb
