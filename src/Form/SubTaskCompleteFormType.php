@@ -34,11 +34,10 @@ class SubTaskCompleteFormType extends AbstractType
         $currentMembership = $user && $club
             ? $this->membershipRepository->findOneBy(['user' => $user, 'club' => $club])
             : null;
-        $choosesDoneBy = $this->choosesDoneBy();
-
         /** @var SubTask|null $subTask */
         $subTask = $options['subtask'];
         $requiresPilot = $subTask && $subTask->getTask()->getEquipment()->getType()->isAircraft();
+        $choosesDoneBy = $this->choosesDoneBy($subTask);
 
         if ($options['with_done_by']) {
             $builder->add('doneBy', EntityType::class, [
@@ -102,16 +101,23 @@ class SubTaskCompleteFormType extends AbstractType
 
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
-        $view->vars['chooses_done_by'] = $this->choosesDoneBy();
+        $view->vars['chooses_done_by'] = $this->choosesDoneBy($options['subtask']);
     }
 
     /**
-     * Le Gestionnaire et le Qualifié choisissent le valideur : sur un aéronef, ils clôturent au nom d'un pilote
-     * (SubTaskVoter::DO). Les autres valident en leur propre nom.
+     * Le Gestionnaire choisit le valideur. Le Qualifié le choisit seulement quand il ne peut pas valider lui-même :
+     * sur un aéronef, s'il n'est pas pilote, il clôture au nom d'un pilote (SubTaskVoter::DO).
+     * Les autres valident en leur propre nom. Décision de Thibault du 13/12/2026.
      */
-    private function choosesDoneBy(): bool
+    private function choosesDoneBy(?SubTask $subTask): bool
     {
-        return $this->security->isGranted('MANAGE') || $this->security->isGranted('INSPECT');
+        if ($this->security->isGranted('MANAGE')) {
+            return true;
+        }
+
+        $isAircraft = $subTask && $subTask->getTask()->getEquipment()->getType()->isAircraft();
+
+        return $isAircraft && $this->security->isGranted('INSPECT') && !$this->security->isGranted('PILOT');
     }
 
     public function configureOptions(OptionsResolver $resolver): void
