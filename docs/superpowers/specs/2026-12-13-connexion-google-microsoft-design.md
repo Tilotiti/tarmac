@@ -157,7 +157,7 @@ Thibault crée les applications chez Google Cloud et Microsoft Entra, puis pose 
 ## Documentation
 
 - Fiche `docs/architecture/connexion.md`, nouvelle, dans le même commit que le code.
-- Guide utilisateur (`templates/public/guide/index.html.twig`) : la nouvelle connexion, le profil.
+- Guide utilisateur : la PR n'y touche pas. Le skill `/guide` le rattrape (`docs/architecture/guide.md`).
 - Une entrée de nouveautés dans `docs/news/`.
 
 ## Laissé au builder
