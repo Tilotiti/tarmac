@@ -43,6 +43,7 @@ security:
         # Note: We don't use PUBLIC_ACCESS here because it bypasses the firewall
         # Instead, we let these routes go through the firewall but don't require authentication
         - { path: ^/login, roles: [] }
+        - { path: ^/connect, roles: [] }
         - { path: ^/reset-password, roles: [] }
         - { path: ^/invitation, roles: [] }
         - { path: ^/guide, roles: [] }

@@ -1,0 +1,28 @@
+# Les clients OAuth du broker (Controller/Public/BrokerController), sur la production seule : elle détient
+# OAUTH_BROKER_PRIVATE_KEY. Les noms des clients sont les valeurs de IdentityProvider. « default:: » : un
+# environnement qui n'est pas le broker n'a aucune de ces variables.
+knpu_oauth2_client:
+    clients:
+        google:
+            type: google
+            client_id: '%env(default::GOOGLE_OAUTH_CLIENT_ID)%'
+            client_secret: '%env(default::GOOGLE_OAUTH_CLIENT_SECRET)%'
+            redirect_route: public_broker_check
+            redirect_params: { provider: google }
+
+        # Tenant « common » : comptes professionnels et personnels.
+        microsoft:
+            type: azure
+            client_id: '%env(default::MICROSOFT_OAUTH_CLIENT_ID)%'
+            client_secret: '%env(default::MICROSOFT_OAUTH_CLIENT_SECRET)%'
+            redirect_route: public_broker_check
+            redirect_params: { provider: microsoft }
+            tenant: '%env(default:broker_tenant:MICROSOFT_OAUTH_TENANT)%'
+            default_end_point_version: '2.0'
+            scope:
+                - openid
+                - profile
+                - email
+
+parameters:
+    broker_tenant: common
