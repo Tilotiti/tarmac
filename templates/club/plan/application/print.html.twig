@@ -96,6 +96,17 @@
 				color: #0b1d2e;
 			}
 
+			/* QR code vers le plan appliqué : noir sur blanc, 14 mm, lisible même imprimé en noir et blanc. */
+			.header-qr {
+				width: 14mm;
+				padding-left: 3mm;
+			}
+
+			.header-qr img {
+				width: 14mm;
+				height: 14mm;
+			}
+
 			/* Pied de page, répété sur chaque page. « Page x / y » est posé par PdfRenderer, à droite de la première ligne. */
 			#footer {
 				position: fixed;
@@ -292,6 +303,7 @@
 						<div>{{ club.name }} · {{ 'workCardAppliedAt'|trans({date: application.appliedAt|date('d/m/Y')}) }}</div>
 						<div class="header-progress">{{ 'workCardProgress'|trans({date: 'workCardDateTime'|trans({date: 'now'|date('d/m/Y'), time: 'now'|date('H:i')}), done: doneCount, total: subTaskCount}) }}</div>
 					</td>
+					<td class="header-qr"><img alt="" src="{{ qrCode }}"></td>
 				</tr>
 			</table>
 		</div>

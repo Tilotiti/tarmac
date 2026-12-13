@@ -12,6 +12,8 @@ use App\Entity\PlanApplication;
 use App\Entity\SubTask;
 use App\Entity\Task;
 use App\Entity\User;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 
 class WorkCardTest extends FunctionalTestCase
 {
@@ -144,6 +146,16 @@ class WorkCardTest extends FunctionalTestCase
             $this->assertStringContainsString($this->manager->getFullname(), $rows->eq(1)->filter('.signature-box-filled')->text());
             $this->assertStringContainsString('01/12/2026 à 10:30', $rows->eq(1)->filter('.signature-box-filled')->text());
         }
+    }
+
+    public function testEveryPageHeaderCarriesAQrCodeToTheAppliedPlan(): void
+    {
+        $application = $this->apply('Visite annuelle', '2027-02-28', 'open');
+        $expected = (new PngWriter())->write(new QrCode($this->url('/plans/applications/' . $application->getId()), size: 300, margin: 0))->getDataUri();
+
+        $crawler = $this->client->request('GET', $this->url('/plans/applications/' . $application->getId() . '/print?preview=1'));
+
+        $this->assertSame($expected, $crawler->filter('#header .header-qr img')->attr('src'));
     }
 
     public function testEachTaskBandStaysWithItsFirstSubTask(): void

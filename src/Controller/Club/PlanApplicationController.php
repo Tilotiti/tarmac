@@ -12,6 +12,9 @@ use App\Repository\TaskRepository;
 use App\Controller\ExtendedController;
 use App\Service\Maintenance\TaskStatusService;
 use Doctrine\ORM\EntityManagerInterface;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use App\Repository\PlanApplicationRepository;
 use Symfony\Component\HttpFoundation\Request;
 use App\Form\Filter\PlanApplicationFilterType;
@@ -154,7 +157,14 @@ class PlanApplicationController extends ExtendedController
         // Paysage par défaut : le format historique de la carte
         $orientation = $request->query->get('orientation') === 'portrait' ? 'portrait' : 'landscape';
 
+        // Une seule image par carte : dompdf l'embarque une fois et la redessine sur chaque page.
+        $url = $this->generateUrl('club_plan_application_show', [
+            'subdomain' => $club->getSubdomain(),
+            'id' => $application->getId(),
+        ], UrlGeneratorInterface::ABSOLUTE_URL);
+
         $html = $this->renderView('club/plan/application/print.html.twig', [
+            'qrCode' => (new PngWriter())->write(new QrCode($url, size: 300, margin: 0))->getDataUri(),
             'orientation' => $orientation,
             'club' => $club,
             'application' => $application,
