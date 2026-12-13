@@ -46,6 +46,7 @@ security:
         - { path: ^/reset-password, roles: [] }
         - { path: ^/invitation, roles: [] }
         - { path: ^/guide, roles: [] }
+        - { path: ^/news, roles: [] }
         - { path: ^/creer-mon-club, roles: [] }
         - { path: ^/$, roles: [] }
 

@@ -1,0 +1,56 @@
+{% extends 'layout/base.html.twig' %}
+
+{% block title %}{{ 'news'|trans }}{% endblock %}
+
+{% block body %}
+	<div class="page-header d-print-none">
+		<div class="container-xl">
+			<div class="row g-2 align-items-center">
+				<div class="col">
+					<div class="page-pretitle">{{ 'newsPretitle'|trans }}</div>
+					<h2 class="page-title">
+						<i class="ti ti-speakerphone me-2"></i>
+						{{ 'news'|trans }}
+					</h2>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="page-body">
+		<div class="container-xl">
+			<div class="tarmac-news">
+				{% for entry in entries %}
+					{% if entry.article %}
+						<a href="{{ path('public_news_article', {name: entry.name}) }}" class="card card-link text-decoration-none mb-3">
+							<div class="card-body">
+								<div class="d-flex align-items-center gap-2 mb-1 text-secondary">
+									<time datetime="{{ entry.date|date('Y-m-d') }}">{{ entry.date|date('d/m/Y') }}</time>
+									{% if readAt is not null and entry.date > readAt %}
+										<span class="badge bg-primary-lt">{{ 'newsUnread'|trans }}</span>
+									{% endif %}
+								</div>
+								<h3 class="card-title mb-1">{{ entry.title }}</h3>
+								<p class="text-secondary mb-0">{{ entry.summary }}</p>
+							</div>
+						</a>
+					{% else %}
+						<div class="tarmac-news-line mb-3">
+							<time class="text-secondary" datetime="{{ entry.date|date('Y-m-d') }}">{{ entry.date|date('d/m/Y') }}</time>
+							<p class="mb-0">
+								{{ entry.text }}
+								{% if entry.guide %}
+									<a href="{{ path('public_guide') }}">{{ 'newsSeeGuide'|trans }}</a>
+								{% endif %}
+							</p>
+						</div>
+					{% endif %}
+				{% else %}
+					<div class="empty">
+						<p class="empty-title">{{ 'newsEmpty'|trans }}</p>
+					</div>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+{% endblock %}

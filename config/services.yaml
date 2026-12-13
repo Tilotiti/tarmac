@@ -77,3 +77,18 @@ services:
               credentials:
                   key: "%env(AWS_S3_ACCESS_ID)%"
                   secret: "%env(AWS_S3_ACCESS_SECRET)%"
+
+    # Les nouveautés vivent dans docs/news (docs/architecture/news.md).
+    App\Service\News\Folder:
+        arguments:
+            $directory: '%kernel.project_dir%/docs/news'
+            $cache: '@cache.system'
+            $debug: '%kernel.debug%'
+
+when@test:
+    services:
+        App\Service\News\Folder:
+            arguments:
+                $directory: '%kernel.project_dir%/tests/fixtures/news'
+                $cache: '@cache.system'
+                $debug: true

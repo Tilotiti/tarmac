@@ -3162,3 +3162,44 @@ h3, .h3 { font-size: 1.2rem; }
     border-color: var(--td-mid);
     color: var(--td-deep);
 }
+
+/* ---------- Nouveautés (docs/architecture/news.md) ---------- */
+.tarmac-news {
+    max-width: 46rem;
+    margin-inline: auto;
+}
+.tarmac-news .card-link + .card-link {
+    margin-left: 0; /* Bootstrap décale un .card-link qui en suit un autre */
+}
+.tarmac-news-line {
+    padding: .75rem 1rem;
+    border-left: 3px solid var(--td-border-strong);
+}
+.tarmac-news-body {
+    font-size: 1rem;
+    line-height: 1.6;
+}
+.tarmac-news-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--tblr-border-radius);
+}
+.tarmac-news-link {
+    position: relative;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+}
+.tarmac-news-link .ti {
+    font-size: 1.25rem;
+}
+.tarmac-news-dot {
+    position: absolute;
+    top: .55rem;
+    right: .55rem;
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: var(--tblr-danger);
+    box-shadow: 0 0 0 2px var(--tblr-bg-surface);
+}

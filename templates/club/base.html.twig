@@ -23,7 +23,12 @@
 	{{ parent() }}
 
 	<div class="nav-item ms-2 d-flex align-items-center">
-		<span class="js-headway-badge"></span>
+		<a href="{{ url('public_news') }}" class="nav-link tarmac-news-link" title="{{ 'news'|trans }}" aria-label="{{ 'news'|trans }}">
+			<i class="ti ti-speakerphone"></i>
+			{% if has_unread_news() %}
+				<span class="tarmac-news-dot" aria-label="{{ 'newsUnread'|trans }}"></span>
+			{% endif %}
+		</a>
 	</div>
 {% endblock %}
 
@@ -125,6 +130,10 @@
 		<i class="ti ti-book-2"></i>
 		{{ 'userGuide'|trans }}
 	</a>
+	<a href="{{ url('public_news') }}" class="dropdown-item">
+		<i class="ti ti-speakerphone"></i>
+		{{ 'news'|trans }}
+	</a>
 	<a href="{{ url('public_onboarding_account') }}" class="dropdown-item">
 		<i class="ti ti-windsock"></i>
 		{{ 'createClub'|trans }}
@@ -182,25 +191,3 @@
 {# Define the page_title block that child templates will override #}
 {% block page_title %}{% endblock %}
 
-{% block javascripts %}
-	{{ parent() }}
-
-	<script>
-		// @see https://docs.headwayapp.co/widget pour plus d'options de configuration.
-		var HW_config = {
-			selector: ".js-headway-badge",
-			account: "x8Za9J",
-			translations: {
-				title: "Nouveautés Tarmac",
-				readMore: "Voir toutes les nouveautés",
-				labels: {
-					"new": "Nouveau",
-					"improvement": "Amélioration",
-					"fix": "Correction"
-				},
-				footer: "Plus de détails 👉"
-			}
-		};
-	</script>
-	<script async src="https://cdn.headwayapp.co/widget.js"></script>
-{% endblock %}

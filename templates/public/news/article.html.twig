@@ -1,0 +1,39 @@
+{% extends 'layout/base.html.twig' %}
+
+{% block title %}{{ entry.title }}{% endblock %}
+
+{% block body %}
+	<div class="page-header d-print-none">
+		<div class="container-xl">
+			<div class="tarmac-news">
+				<a href="{{ path('public_news') }}" class="btn btn-outline-secondary mb-3" style="min-height: 44px;">
+					<i class="ti ti-arrow-left me-2"></i>
+					{{ 'newsAll'|trans }}
+				</a>
+				<div class="page-pretitle">
+					<time datetime="{{ entry.date|date('Y-m-d') }}">{{ entry.date|date('d/m/Y') }}</time>
+				</div>
+				<h2 class="page-title">{{ entry.title }}</h2>
+			</div>
+		</div>
+	</div>
+
+	<div class="page-body">
+		<div class="container-xl">
+			<article class="tarmac-news card">
+				<div class="card-body tarmac-news-body">
+					<p class="lead">{{ entry.summary }}</p>
+					{{ body|raw }}
+					{% if entry.guide %}
+						<p class="mt-4 mb-0">
+							<a href="{{ path('public_guide') }}" class="btn btn-outline-primary" style="min-height: 44px;">
+								<i class="ti ti-book-2 me-2"></i>
+								{{ 'newsSeeGuide'|trans }}
+							</a>
+						</p>
+					{% endif %}
+				</div>
+			</article>
+		</div>
+	</div>
+{% endblock %}
