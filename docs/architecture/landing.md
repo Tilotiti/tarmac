@@ -10,7 +10,7 @@ La page présente Tarmac aux visiteurs et les amène à créer un club ou à se 
 
 Le site dit « code ouvert » : chacun peut consulter le code, l'auditer et proposer des améliorations.
 
-Les textes visibles n'emploient ni « logiciel libre » ni « open source » : le dépôt n'a aucune licence, ces deux termes sont donc faux au sens juridique.
+Les textes visibles n'emploient ni « logiciel libre » ni « open source » : le dépôt n'accorde pas les droits que ces deux termes promettent.
 
 Ils ne proposent pas non plus d'héberger sa propre instance. Le porteur du projet refuse l'auto-hébergement, contraire à l'esprit associatif de Tarmac.
 
