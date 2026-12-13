@@ -21,7 +21,7 @@ Sous le message, les membres voient qui l'a mis à jour, et quand.
 
 L'aérodrome situe votre club sur le terrain où il vole. Tarmac s'en sert pour reconnaître votre club quand une personne cherche à le rejoindre, et pour éviter qu'un autre président le recrée par erreur.
 
-1. Sur la carte « Votre Tarmac est-il prêt ? » du tableau de bord, cliquez sur **Choisir mon aérodrome**. Si vous avez masqué la carte, rouvrez-la depuis le menu **Club**, ligne **Configuration**.
+1. Ouvrez le menu **Club**, puis **Votre aérodrome**. Tant que votre club n'en a pas, la carte « Votre Tarmac est-il prêt ? » du tableau de bord porte aussi le bouton **Choisir mon aérodrome**.
 2. Tapez le nom du terrain, sa commune, son pays ou son code OACI, puis choisissez-le dans la liste.
 3. Cliquez sur **Enregistrer**.
 

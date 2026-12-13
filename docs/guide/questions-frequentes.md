@@ -2,7 +2,7 @@
 title: Questions fréquentes
 order: 90
 description: Les réponses aux questions que les membres posent le plus souvent.
-routes: [public_reset_password_request, public_reset_password]
+routes: [public_reset_password_request, public_reset_password, public_privacy]
 ---
 
 ## Tarmac marche-t-il sur un téléphone ?
@@ -11,7 +11,7 @@ Oui. Tarmac est pensé d'abord pour le téléphone, pour servir à l'atelier et 
 
 ## Où voir ce qui change dans Tarmac ?
 
-Ouvrez **Nouveautés** dans votre menu utilisateur, en haut à droite. La page est publique : vous la lisez aussi sans être connecté. Dans votre club, l'icône du porte-voix porte un point rouge quand un article vous attend. Le point disparaît dès que vous ouvrez la page.
+Cliquez sur l'icône du porte-voix, en haut à droite, à gauche de votre avatar. Vous la trouvez sur chaque page de Tarmac, et le menu utilisateur porte aussi **Nouveautés**. La page est publique : vous la lisez aussi sans être connecté. Une fois connecté, l'icône porte un point rouge quand un article vous attend. Le point disparaît dès que vous ouvrez la page.
 
 ## J'ai oublié mon mot de passe.
 
@@ -21,6 +21,18 @@ Ouvrez **Nouveautés** dans votre menu utilisateur, en haut à droite. La page e
 4. Choisissez un nouveau mot de passe et cliquez sur **Réinitialiser mon mot de passe**.
 
 Le lien reste valable une heure.
+
+## Comment me connecter sans retaper mon mot de passe ?
+
+Sur la page de connexion, utilisez **Continuer avec Google** ou **Continuer avec Microsoft**. Voir [Se connecter avec Google ou Microsoft](prise-en-main/premiers-pas).
+
+## « Aucun compte Tarmac ne porte cette adresse. »
+
+L'adresse de votre compte Google ou Microsoft diffère de celle de votre compte Tarmac. Connectez-vous avec votre e-mail, ouvrez **Mon profil**, puis cliquez sur **Relier** dans le bloc **Comptes reliés**.
+
+## Quelles données Tarmac garde-t-il sur moi ?
+
+La page **Confidentialité**, en bas de chaque page, dit quelles données Tarmac garde, d'où elles viennent et qui les voit.
 
 ## Je suis dans plusieurs clubs. Comment passer de l'un à l'autre ?
 
