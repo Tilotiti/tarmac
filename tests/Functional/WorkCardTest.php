@@ -105,6 +105,58 @@ class WorkCardTest extends FunctionalTestCase
         $this->assertMatchesRegularExpression('#/MediaBox \[0\.000 0\.000 595\.280 841\.890\]#', $this->client->getResponse()->getContent());
     }
 
+    public function testCardPrintsTheSignaturesKnownToTarmacAndLeavesABoxForTheOthers(): void
+    {
+        $application = $this->apply('Visite annuelle', '2027-02-28', 'open');
+        $task = $application->getTasks()->first();
+        $task->setDescription('Travaux sur le train');
+
+        // Sous-tâche critique réalisée dans Tarmac, pas encore validée : une case remplie, une case à signer.
+        $critical = (new SubTask())->setTitle('Freinage de la roue')->setStatus('done')->setPosition(2)
+            ->setRequiresInspection(true)
+            ->setDoneBy($this->manager)
+            ->setDoneAt(new \DateTimeImmutable('2026-12-01 10:30'));
+        $task->addSubTask($critical);
+        $this->entityManager()->persist($critical);
+        $this->entityManager()->flush();
+
+        foreach (['portrait', 'landscape'] as $orientation) {
+            $crawler = $this->client->request('GET', $this->url('/plans/applications/' . $application->getId() . '/print?preview=1&orientation=' . $orientation));
+            $this->assertResponseIsSuccessful();
+
+            $this->assertSelectorTextContains('#header', 'F-CJKL');
+            $this->assertSelectorTextContains('#header', '1 sous-tâche réalisée sur 2');
+            $this->assertSelectorTextContains('.task-band', 'Travaux sur le train');
+
+            $rows = $crawler->filter('tr.subtask');
+            $this->assertCount(2, $rows, $orientation);
+
+            // « Contrôle des pneus » : ni critique ni réalisée, une seule case vide.
+            $this->assertCount(0, $rows->eq(0)->filter('.tc-badge'), $orientation);
+            $this->assertCount(1, $rows->eq(0)->filter('.va-box'), $orientation);
+            $this->assertCount(1, $rows->eq(0)->filter('.visa-box'), $orientation);
+            $this->assertCount(0, $rows->eq(0)->filter('.visa-box-filled'), $orientation);
+
+            $this->assertCount(1, $rows->eq(1)->filter('.tc-badge'), $orientation);
+            $this->assertCount(1, $rows->eq(1)->filter('.va-done'), $orientation);
+            $this->assertCount(2, $rows->eq(1)->filter('.visa-box'), $orientation);
+            $this->assertCount(1, $rows->eq(1)->filter('.visa-box-filled'), $orientation);
+            $this->assertStringContainsString($this->manager->getFullname(), $rows->eq(1)->filter('.visa-box-filled')->text());
+            $this->assertStringContainsString('01/12/2026 à 10:30', $rows->eq(1)->filter('.visa-box-filled')->text());
+        }
+    }
+
+    public function testEachTaskBandStaysWithItsFirstSubTask(): void
+    {
+        $application = $this->apply('Visite annuelle', '2027-02-28', 'open');
+
+        $this->client->request('GET', $this->url('/plans/applications/' . $application->getId() . '/print?preview=1'));
+
+        // dompdf lit cette règle pour ne pas laisser un bandeau seul en bas de page.
+        $this->assertMatchesRegularExpression('#\.task-band \{\s*page-break-after: avoid;#', $this->client->getResponse()->getContent());
+        $this->assertSelectorCount(1, 'table.task > thead > tr.task-band');
+    }
+
     private function assertOffersWorkCard(PlanApplication $application): void
     {
         $this->assertResponseIsSuccessful();

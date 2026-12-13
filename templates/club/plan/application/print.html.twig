@@ -1,342 +1,380 @@
+{# Carte de travail d'un plan appliqué, rendue en PDF par dompdf : pas de flexbox ni de grille, la mise en page passe par des tableaux. Voir docs/architecture/carte-de-travail.md. #}
+{% set landscape = orientation != 'portrait' %}
+{% set subTaskCount = 0 %}
+{% set doneCount = 0 %}
+{% for task in tasks %}
+	{% for subtask in task.subTasks %}
+		{% set subTaskCount = subTaskCount + 1 %}
+		{% set doneCount = doneCount + (subtask.isDone ? 1 : 0) %}
+	{% endfor %}
+{% endfor %}
+
+{# Case de visa : vide, elle se remplit au stylo ; remplie, elle porte le nom et la date saisis dans Tarmac. #}
+{% macro visa(label, member, date, showLabel) %}
+	<div class="visa-box{{ member ? ' visa-box-filled' }}">
+		{% if showLabel %}
+			<div class="visa-label">{{ label|trans }}</div>
+		{% endif %}
+		{% if member %}
+			<div class="visa-name">{{ member.fullname }}</div>
+			<div class="visa-date">{{ date|date('d/m/Y à H:i') }}</div>
+		{% endif %}
+	</div>
+{% endmacro %}
+
 <!DOCTYPE html>
 <html lang="fr">
 	<head>
 		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>Carte de travail -
-			{{ application.plan.name }}</title>
+		<title>{{ 'workCard'|trans }} - {{ application.plan.name }}</title>
 		<style>
+			/* Encre : bleu nuit #0b1d2e, bleu moyen #345b7c, orange #f4a261, crème #f4ecd8. Le fond reste blanc : la carte s'imprime, souvent en noir et blanc. */
 			@page {
 				size: A4 {{ orientation }};
-				margin: 80px 15mm;
-				counter-increment: page;
+				margin: 26mm 12mm 20mm;
 			}
 
 			body {
-				font-family: Arial, sans-serif;
-				font-size: 10px;
-				line-height: 1.2;
+				font-family: Helvetica, Arial, sans-serif;
+				font-size: 8pt;
+				line-height: 1.32;
+				color: #0b1d2e;
 				margin: 0;
 				padding: 0;
-				counter-reset: page;
-			}
-
-			.page-number:before {
-				content: "Page " counter(page);
-			}
-
-			#header {
-				position: fixed;
-				top: -60px;
-				left: 0;
-				right: 0;
-				height: 50px;
-				text-align: center;
-				border-bottom: 2px solid #000;
-				padding-bottom: 5px;
-			}
-
-			#header h1 {
-				font-size: 16px;
-				font-weight: bold;
-				margin: 0 0 5px;
-			}
-
-			#header-info {
-				display: flex;
-				justify-content: space-between;
-				font-size: 9px;
-			}
-
-			#footer {
-				position: fixed;
-				bottom: -70px;
-				left: 0;
-				right: 0;
-				min-height: 60px;
-				border-top: 1px solid #000;
-				padding-top: 6px;
-				padding-bottom: 4px;
-				font-size: 8px;
-				display: flex;
-				flex-direction: column;
-				gap: 4px;
-			}
-
-			.footer-row {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				width: 100%;
-				gap: 12px;
-			}
-
-			.footer-legends {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 12px;
-				line-height: 1.4;
-			}
-
-			.footer-legends strong {
-				margin-right: 2px;
-			}
-
-			.footer-note {
-				flex: 1;
-				text-align: center;
-				font-style: italic;
-			}
-
-
-			.content {
-				margin-bottom: 40px;
 			}
 
 			table {
 				width: 100%;
 				border-collapse: collapse;
-				margin-bottom: 10px;
 			}
 
 			th,
 			td {
-				border: 1px solid #000;
-				padding: 4px;
+				padding: 0;
+				text-align: left;
+				vertical-align: top;
+				font-weight: normal;
+			}
+
+			/* En-tête, répété sur chaque page : une feuille isolée dit de quel matériel elle parle. */
+			#header {
+				position: fixed;
+				top: -19mm;
+				left: 0;
+				right: 0;
+				height: 14.5mm;
+				border-bottom: 1.5pt solid #0b1d2e;
+			}
+
+			.header-equipment {
+				font-size: 15pt;
+				font-weight: bold;
+				line-height: 1.15;
+			}
+
+			.header-plan {
+				font-size: 9.5pt;
+				line-height: 1.25;
+				margin-top: 0.6mm;
+			}
+
+			.header-side {
+				width: 74mm;
+				text-align: right;
+				font-size: 8pt;
+				line-height: 1.4;
+				color: #345b7c;
+			}
+
+			.header-document {
+				font-size: 10pt;
+				font-weight: bold;
+				color: #0b1d2e;
+			}
+
+			/* Pied de page, répété sur chaque page. « Page x / y » est posé par PdfRenderer, à droite de la première ligne. */
+			#footer {
+				position: fixed;
+				bottom: -13mm;
+				left: 0;
+				right: 0;
+				height: 11mm;
+				border-top: 0.5pt solid #9fb0c0;
+				padding-top: 2mm;
+				padding-right: 24mm;
+				font-size: 7pt;
+				line-height: 1.7;
+				color: #345b7c;
+			}
+
+			#footer strong {
+				color: #0b1d2e;
+			}
+
+			.legend-item {
+				margin-right: 3mm;
+			}
+
+			/* Une tâche : un tableau, dont le bandeau se répète quand la tâche continue sur la page suivante. */
+			.task {
+				margin-bottom: 4mm;
+			}
+
+			/* dompdf ne coupe pas la page entre le bandeau et la première sous-tâche. */
+			.task-band {
+				page-break-after: avoid;
+			}
+
+			.task-band th {
+				background-color: #f4ecd8;
+				border-top: 1.2pt solid #0b1d2e;
+				padding: 1.5mm 2mm 1.4mm;
 				vertical-align: top;
 			}
 
-			th {
-				background-color: #f0f0f0;
+			.task-band .task-title {
+				font-size: 11pt;
 				font-weight: bold;
-				text-align: center;
+				line-height: 1.2;
 			}
 
-			.task-header {
-				background-color: #e0e0e0;
-				font-weight: bold;
-				text-align: center;
+			.task-number {
+				color: #345b7c;
+				padding-right: 1.5mm;
 			}
 
-			.task-title {
+			.task-band .column-label {
+				font-size: 7pt;
 				font-weight: bold;
-				margin-bottom: 2px;
+				color: #345b7c;
+				padding-top: 2.6mm;
+			}
+
+			.task-band .column-label-va {
+				text-align: center;
+				padding-left: 0;
+				padding-right: 0;
 			}
 
 			.task-description {
-				font-size: 8px;
-				color: #888;
-				font-style: italic;
-				text-align: center;
-				padding: 2px 4px;
-				background-color: #f8f8f8;
+				margin-top: 0.6mm;
+				color: #345b7c;
+			}
+
+			.subtask td {
+				padding: 1.8mm 2mm;
+				border-bottom: 0.5pt solid #c9d2da;
 			}
 
 			.subtask-title {
+				font-size: 9.5pt;
 				font-weight: bold;
-				margin-bottom: 1px;
+				line-height: 1.25;
 			}
 
 			.subtask-description {
-				font-size: 8px;
-				color: #666;
-				margin-bottom: 2px;
+				margin-top: 0.5mm;
 			}
 
-			.icon {
-				font-size: 12px;
+			/* Tâche critique : la pastille porte ses lettres, elle se lit sans la couleur. */
+			.tc-badge {
+				display: inline-block;
+				background-color: #f4a261;
+				border-radius: 1.4mm;
+				padding: 0.3mm 1.3mm 0.1mm;
+				font-size: 7.5pt;
 				font-weight: bold;
-				background-color: #f0f0f0;
-				padding: 2px 4px;
-				border-radius: 2px;
+				line-height: 1.4;
 			}
 
-			/* DejaVu Sans est livrée avec dompdf ; la police d'icônes Tabler distante coûtait ~40 s par rendu. */
-			.pdf-icon {
-				font-family: "DejaVu Sans", sans-serif;
-				font-size: 14px;
-				vertical-align: middle;
+			#footer .tc-badge {
+				position: relative;
+				top: 0.7mm;
 			}
 
-			.icon-warning {
-				color: #f59e0b;
+			.subtask td.tc-column {
+				padding-right: 0;
 			}
 
-			.icon-check {
-				color: #10b981;
-			}
-
-			.icon-square {
-				color: #6b7280;
-			}
-
-			.tc-column {
+			.subtask td.va-column {
+				padding-left: 0;
+				padding-right: 0;
 				text-align: center;
-				width: 8%;
-				vertical-align: middle;
 			}
 
-			.va-column {
-				text-align: center;
-				width: 8%;
-				vertical-align: middle;
+			.va-box {
+				display: inline-block;
+				width: 5.4mm;
+				height: 5.4mm;
+				border: 1pt solid #0b1d2e;
+				border-radius: 1.2mm;
 			}
 
-			.visa-column {
-				width: 15%;
+			.va-done {
+				width: 6mm;
+				height: 6mm;
 			}
 
-			.completion-info {
-				font-size: 8px;
-				margin-bottom: 1px;
+			.visa-box {
+				min-height: 8.5mm;
+				border: 0.75pt solid #7d92a6;
+				border-radius: 1.5mm;
+				padding: 1mm 1.5mm 0.8mm;
 			}
 
-			.inspection-info {
-				font-size: 8px;
-				color: #666;
+			.visa-box-filled {
+				background-color: #f4ecd8;
+				border-color: #f4ecd8;
 			}
 
-			.page-break {
-				page-break-before: always;
-			}
-			{% if orientation == 'portrait' %}
-			/* Portrait : le visa s'élargit pour le nom et la date, les colonnes TC et VA rétrécissent */
-			.tc-column, .va-column {
-				width: 6%;
+			.visa-label {
+				font-size: 6.5pt;
+				line-height: 1.2;
+				color: #345b7c;
 			}
 
-			.visa-column {
-				width: 24%;
+			.visa-name {
+				font-size: 8pt;
+				font-weight: bold;
+				line-height: 1.25;
+				margin-top: 0.3mm;
 			}
 
-			.footer-legends {
-				gap: 4px 12px;
+			.visa-date {
+				font-size: 7pt;
+				line-height: 1.25;
+			}
+
+			{% if landscape %}
+			/* Paysage : titre et consigne côte à côte, une colonne de visa par signataire. */
+			.tc-column { width: 10mm; }
+			.title-column { width: 60mm; }
+			.va-column { width: 12mm; }
+			.visa-column { width: 36mm; }
+
+			.subtask td.visa-column-first {
+				padding-right: 1mm;
+			}
+
+			.subtask td.visa-column-last {
+				padding-left: 1mm;
+			}
+
+			.subtask-description {
+				margin-top: 0.2mm;
+			}
+			{% else %}
+			/* Portrait : la consigne sous le titre, les deux visas l'un sous l'autre. */
+			.tc-column { width: 10mm; }
+			.va-column { width: 12mm; }
+			.visa-column { width: 48mm; }
+
+			.visa-box + .visa-box {
+				margin-top: 1.2mm;
 			}
 			{% endif %}
 		</style>
 	</head>
-	<body data-plan-name="{{ application.plan.name }}" data-equipment-name="{{ application.equipment.name }}" data-creation-date="{{ application.appliedAt|date('d/m/Y à H:i') }}" data-print-date="{{ "now"|date('d/m/Y à H:i') }}">
+	<body>
 		<div id="header">
-			<h1>Carte de travail :
-				{{ application.plan.name }}</h1>
-			<div id="header-info">
-				<div>
-					<strong>{{ 'equipment'|trans }}:</strong>
-					{{ application.equipment.name }}
-				</div>
-				<div>
-					<strong>Date de création:</strong>
-					{{ application.appliedAt|date('d/m/Y à H:i') }}
-				</div>
-			</div>
+			<table>
+				<tr>
+					<td>
+						<div class="header-equipment">{{ application.equipment.name }}</div>
+						<div class="header-plan">{{ application.plan.name }}</div>
+					</td>
+					<td class="header-side">
+						<div class="header-document">{{ 'workCard'|trans }}</div>
+						<div>{{ club.name }} · {{ 'workCardAppliedAt'|trans({date: application.appliedAt|date('d/m/Y')}) }}</div>
+						<div>{{ 'workCardProgress'|trans({date: 'now'|date('d/m/Y à H:i'), done: doneCount, total: subTaskCount}) }}</div>
+					</td>
+				</tr>
+			</table>
 		</div>
 
 		<div id="footer">
-			<div class="footer-row">
-				<div>
-					<strong>{{ application.plan.name }}</strong>
-				</div>
-				<div class="footer-note">Emargez avec un T pour indiquer que vous avez signé sur Tarmac</div>
-				<div>
-					Date de mise à jour:
-					{{ "now"|date('d/m/Y à H:i') }}
-				</div>
+			<div>
+				<span class="legend-item"><strong class="tc-badge">{{ 'workCardCritical'|trans }}</strong> {{ 'workCardLegendCritical'|trans }}</span>
+				<span class="legend-item"><strong>{{ 'workCardDone'|trans }}</strong> {{ 'workCardLegendDone'|trans }}</span>
 			</div>
-			<div class="footer-legends">
-				<div>
-					<strong>TC</strong>
-					= Tâche Critique. Requiert la validation d'un membre qualifié PART66L.</div>
-				<div>
-					<strong>VA</strong>
-					= Tâche réalisée.</div>
-				<div>
-					<strong>VISA</strong>
-					= Nom et signature du membre ayant effectué la tâche.</div>
+			<div>
+				<span class="legend-item"><strong>{{ 'workCardVisa'|trans }}</strong> {{ 'workCardLegendVisa'|trans }}</span>
+				{{ 'workCardSignedInTarmac'|trans }}
 			</div>
 		</div>
 
-		<div class="content">
-			<table>
+		{% for task in tasks %}
+			<table class="task">
 				<thead>
-					<tr>
-						<th class="tc-column">TC</th>
-						<th class="task-column">Tâche d'entretien</th>
-						<th class="va-column">VA</th>
-						<th class="visa-column">VISA</th>
+					<tr class="task-band">
+						<th colspan="{{ landscape ? 3 : 2 }}">
+							<div class="task-title"><span class="task-number">{{ loop.index }}</span>{{ task.title }}</div>
+							{% if task.description %}
+								<div class="task-description">{{ task.description|nl2br }}</div>
+							{% endif %}
+						</th>
+						<th class="column-label column-label-va va-column">{{ 'workCardDone'|trans }}</th>
+						{% if landscape %}
+							<th class="column-label visa-column">{{ 'doneBy'|trans }}</th>
+							<th class="column-label visa-column">{{ 'inspectedBy'|trans }}</th>
+						{% else %}
+							<th class="column-label visa-column">{{ 'workCardVisa'|trans }}</th>
+						{% endif %}
 					</tr>
 				</thead>
 				<tbody>
-					{% for task in tasks %}
-						{# Task title row #}
-						<tr class="task-header">
-							<td colspan="4">
-								<div class="task-title">{{ task.title }}</div>
+					{% for subtask in task.subTasks %}
+						<tr class="subtask">
+							<td class="tc-column">
+								{% if subtask.requiresInspection %}
+									<span class="tc-badge">{{ 'workCardCritical'|trans }}</span>
+								{% endif %}
 							</td>
-						</tr>
-
-						{# Task description row (if exists) #}
-						{% if task.description %}
-							<tr>
-								<td colspan="4" class="task-description">
-									{{ task.description|nl2br }}
+							{% if landscape %}
+								<td class="title-column">
+									<div class="subtask-title">{{ subtask.title }}</div>
 								</td>
-							</tr>
-						{% endif %}
-
-						{# Subtasks #}
-						{% for subtask in task.subTasks %}
-							<tr>
-								<td class="tc-column">
-									{% if subtask.requiresInspection %}
-										<span class="pdf-icon icon-warning">&#x26A0;</span>
+								<td>
+									{% if subtask.description %}
+										<div class="subtask-description">{{ subtask.description|nl2br }}</div>
 									{% endif %}
 								</td>
-								<td class="task-column">
+							{% else %}
+								<td>
 									<div class="subtask-title">{{ subtask.title }}</div>
 									{% if subtask.description %}
 										<div class="subtask-description">{{ subtask.description|nl2br }}</div>
 									{% endif %}
 								</td>
-								<td class="va-column">
-									{% if subtask.isDone %}
-										<span class="pdf-icon icon-check">&#x2611;</span>
-									{% else %}
-										<span class="pdf-icon icon-square">&#x2610;</span>
+							{% endif %}
+							<td class="va-column">
+								{% if subtask.isDone %}
+									<img class="va-done" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cmVjdCB4PSIwLjUiIHk9IjAuNSIgd2lkdGg9IjIzIiBoZWlnaHQ9IjIzIiByeD0iNSIgZmlsbD0iIzBiMWQyZSIvPjxwYXRoIGQ9Ik02LjIgMTIuNmwzLjkgMy45IDcuNy04LjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==">
+								{% else %}
+									<span class="va-box"></span>
+								{% endif %}
+							</td>
+							{% if landscape %}
+								<td class="visa-column visa-column-first">
+									{{ _self.visa('doneBy', subtask.doneBy, subtask.doneAt, false) }}
+								</td>
+								<td class="visa-column visa-column-last">
+									{% if subtask.requiresInspection %}
+										{{ _self.visa('inspectedBy', subtask.inspectedBy, subtask.inspectedAt, false) }}
 									{% endif %}
 								</td>
+							{% else %}
 								<td class="visa-column">
-									{% if subtask.isDone %}
-										<div class="completion-info">
-											<strong>Réalisé par:</strong>
-											{{ subtask.doneBy.fullname }}<br>
-											<strong>Le:</strong>
-											{{ subtask.doneAt|date('d/m/Y à H:i') }}
-										</div>
-										{% if subtask.requiresInspection and subtask.isInspected %}
-											<div class="inspection-info">
-												<strong>Contrôlé par:</strong>
-												{{ subtask.inspectedBy.fullname }}<br>
-												<strong>Le:</strong>
-												{{ subtask.inspectedAt|date('d/m/Y à H:i') }}
-											</div>
-										{% elseif subtask.requiresInspection %}
-											<div class="inspection-info">
-												<em>En attente de contrôle</em>
-											</div>
-										{% endif %}
-									{% else %}
-										<div class="completion-info">
-											<em>Non réalisé</em>
-										</div>
+									{{ _self.visa('doneBy', subtask.doneBy, subtask.doneAt, true) }}
+									{% if subtask.requiresInspection %}
+										{{ _self.visa('inspectedBy', subtask.inspectedBy, subtask.inspectedAt, true) }}
 									{% endif %}
 								</td>
-							</tr>
-						{% endfor %}
+							{% endif %}
+						</tr>
 					{% endfor %}
 				</tbody>
 			</table>
-		</div>
-
-
+		{% endfor %}
 	</body>
 </html>
