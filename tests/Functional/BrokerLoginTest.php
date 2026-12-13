@@ -24,6 +24,33 @@ class BrokerLoginTest extends FunctionalTestCase
         self::assertStringContainsString('target='.urlencode('https://www.tarmac.test'), $location);
     }
 
+    public function testLoginPageShowsBothButtons(): void
+    {
+        $this->client->request('GET', $this->www('/login'));
+
+        self::assertSelectorTextContains('a[href="/connect/google"]', 'Continuer avec Google');
+        self::assertSelectorTextContains('a[href="/connect/microsoft"]', 'Continuer avec Microsoft');
+    }
+
+    public function testLoginPageWithoutPublicKeyHidesTheButtons(): void
+    {
+        $this->client->disableReboot();
+        static::getContainer()->set(PassCodec::class, new PassCodec(null, null, new MockClock()));
+
+        $this->client->request('GET', $this->www('/login'));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('a[href^="/connect/"]');
+    }
+
+    public function testLoginButtonsKeepTheInvitation(): void
+    {
+        $this->client->request('GET', $this->www('/login?invitation=abc'));
+
+        self::assertSelectorExists('a[href="/connect/google?invitation=abc"]');
+        self::assertSelectorExists('a[href="/connect/microsoft?invitation=abc"]');
+    }
+
     public function testConsumePageServesTheStimulusController(): void
     {
         $this->client->request('GET', $this->www('/connect/consume'));

@@ -2,10 +2,14 @@
 	Les boutons « Continuer avec Google » et « Continuer avec Microsoft ».
 	Sans `invitation` : des liens vers la connexion (`invitation_token` ramène à l'acceptation, sans créer de compte).
 	Avec `invitation` : des formulaires POST, le seul départ qui peut créer un compte.
+	`divider` : « before » quand les boutons suivent un formulaire, « after » (par défaut) quand ils le précèdent.
 	Rien ne s'affiche sur un environnement sans la clé publique du broker.
 #}
 {% if broker_enabled() %}
 	{% set providers = {google: 'Google', microsoft: 'Microsoft'} %}
+	{% if (divider ?? 'after') == 'before' %}
+		<div class="hr-text">{{ 'or'|trans }}</div>
+	{% endif %}
 	<div class="tarmac-broker-buttons">
 		{% for provider, name in providers %}
 			{% set label = 'continueWith'|trans({provider: name}) %}
@@ -25,5 +29,7 @@
 			{% endif %}
 		{% endfor %}
 	</div>
-	<div class="hr-text">{{ 'or'|trans }}</div>
+	{% if (divider ?? 'after') == 'after' %}
+		<div class="hr-text">{{ 'or'|trans }}</div>
+	{% endif %}
 {% endif %}
