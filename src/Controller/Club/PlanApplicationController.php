@@ -21,7 +21,7 @@ use SlopeIt\BreadcrumbBundle\Attribute\Breadcrumb;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/plans/applications', host: '{subdomain}.%domain%', requirements: ['subdomain' => '(?!www|app).*'])]
-#[IsGranted('ROLE_USER')]
+#[IsGranted('VIEW')]
 class PlanApplicationController extends ExtendedController
 {
     public function __construct(

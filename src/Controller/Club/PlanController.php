@@ -28,7 +28,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/plans', host: '{subdomain}.%domain%', requirements: ['subdomain' => '(?!www|app).*'])]
-#[IsGranted('ROLE_USER')]
+#[IsGranted('VIEW')]
 class PlanController extends ExtendedController
 {
     public function __construct(
