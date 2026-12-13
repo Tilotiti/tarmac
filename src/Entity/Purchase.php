@@ -7,6 +7,7 @@ use App\Repository\PurchaseRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\Common\Collections\Order;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -504,7 +505,7 @@ class Purchase
     public function getMainActivities(): Collection
     {
         $criteria = Criteria::create()
-            ->orderBy(['createdAt' => Criteria::ASC]);
+            ->orderBy(['createdAt' => Order::Ascending]);
 
         /** @var \Doctrine\Common\Collections\Selectable $activities */
         $activities = $this->activities;
