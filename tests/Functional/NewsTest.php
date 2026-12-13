@@ -102,6 +102,14 @@ class NewsTest extends FunctionalTestCase
         }
     }
 
+    public function testAnonymousLinksKeepAName(): void
+    {
+        // Sous 768 px ces deux liens ne montrent qu'une icône : leur nom vient de aria-label.
+        $this->client->request('GET', $this->www('/news'));
+        $this->assertSelectorExists('header a[href$="/login"][aria-label="Se connecter"]');
+        $this->assertSelectorExists('header a[href$="/guide"][aria-label="Guide utilisateur"]');
+    }
+
     private function memberOfClub(bool $admin = false): User
     {
         $member = $this->createUser('membre@example.test', admin: $admin);
