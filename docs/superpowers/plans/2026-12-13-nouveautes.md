@@ -16,7 +16,6 @@
 - Templates en camelCase. Mobile-first, cibles de 44 px. Pas de soulignement au survol d'une carte cliquable.
 - Les contrôleurs étendent `App\Controller\ExtendedController`. Un contrôleur n'écrit jamais en base.
 - Noms validés : `News`, `public_news` (`/news`), `public_news_article` (`/news/{slug}`), `User::newsReadAt`, `Service/Markdown.php`, `Service/User/UserManager`.
-- Rien ne cite AutoBrikks.
 
 ## Review Focus
 
@@ -36,7 +35,7 @@
 - Test: `tests/Service/News/FolderTest.php`, fixtures `tests/fixtures/news/`
 
 **Interfaces:**
-- Produces: `Entry` (readonly) : `string $name`, `\DateTimeImmutable $date`, `bool $public`, `bool $article`, `string $title` (titre d'un article, texte d'une ligne), `?string $summary`, `?string $guide`, `?string $cover`, `?string $body` (Markdown).
+- Produces: `Entry` (readonly) : `string $name`, `\DateTimeImmutable $date`, `bool $public`, `bool $article`, `?string $title` (titre d'un article), `?string $text` (phrase d'une ligne), `?string $summary`, `?string $guide`, `?string $cover`, `?string $body` (Markdown).
 - Produces: `Folder::all(): list<Entry>` (publiques, date puis nom décroissants), `Folder::article(string $name): ?Entry` (article public ou null), `Folder::latestArticleDate(): ?\DateTimeImmutable`.
 - Produces: `Markdown::render(string $markdown): string` (CommonMark GFM).
 

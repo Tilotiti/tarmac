@@ -23,6 +23,7 @@ class FolderTest extends TestCase
         $article = $entries[0];
         self::assertTrue($article->article);
         self::assertSame('Un article de test', $article->title);
+        self::assertNull($article->text);
         self::assertSame('Le résumé de l\'article de test.', $article->summary);
         self::assertSame('entretien/taches', $article->guide);
         self::assertSame('2026-09-03', $article->date->format('Y-m-d'));
@@ -30,7 +31,8 @@ class FolderTest extends TestCase
 
         $line = $entries[1];
         self::assertFalse($line->article);
-        self::assertSame('Une ligne de test.', $line->title);
+        self::assertSame('Une ligne de test.', $line->text);
+        self::assertNull($line->title);
         self::assertNull($line->body);
     }
 

@@ -122,8 +122,8 @@ class Folder
         }
 
         $article = null !== $markdown;
-        $title = $article ? ($data['title'] ?? null) : ($data['text'] ?? null);
-        if (!\is_string($title) || '' === trim($title)) {
+        $label = $article ? ($data['title'] ?? null) : ($data['text'] ?? null);
+        if (!\is_string($label) || '' === trim($label)) {
             throw new \InvalidArgumentException(sprintf('%s : %s manquant.', $name, $article ? 'title' : 'text'));
         }
 
@@ -140,7 +140,8 @@ class Folder
             date: $date,
             public: 'public' === $scope,
             article: $article,
-            title: trim($title),
+            title: $article ? trim($label) : null,
+            text: $article ? null : trim($label),
             summary: $article ? trim($data['summary']) : null,
             guide: $data['guide'] ?? null,
             cover: $data['cover'] ?? null,

@@ -38,7 +38,7 @@
 						<div class="tarmac-news-line mb-3">
 							<time class="text-secondary" datetime="{{ entry.date|date('Y-m-d') }}">{{ entry.date|date('d/m/Y') }}</time>
 							<p class="mb-0">
-								{{ entry.title }}
+								{{ entry.text }}
 								{% if entry.guide %}
 									<a href="{{ path('public_guide') }}">{{ 'newsSeeGuide'|trans }}</a>
 								{% endif %}
