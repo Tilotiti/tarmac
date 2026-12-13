@@ -76,9 +76,43 @@ class NewsTest extends FunctionalTestCase
         $this->assertSelectorExists('a[href$="/news"]');
     }
 
-    private function memberOfClub(): User
+    public function testIconSitsLeftOfUserMenuInEverySpace(): void
     {
-        $member = $this->createUser('membre@example.test');
+        $admin = $this->memberOfClub(admin: true);
+        $this->client->loginUser($admin);
+
+        // Espace utilisateur, admin, app d'un club, page des nouveautés.
+        foreach ([$this->www('/clubs'), $this->www('/admin'), $this->club('/'), $this->www('/news')] as $url) {
+            $this->client->request('GET', $url);
+            $this->assertResponseIsSuccessful($url);
+            $this->assertSelectorCount(1, '.tarmac-news-link', $url);
+            $this->assertSelectorExists('.tarmac-news-item + .dropdown .tarmac-user-toggle', $url);
+            $this->assertSelectorExists('.tarmac-news-link[href="'.$this->www('/news').'"]', $url);
+        }
+    }
+
+    public function testAnonymousIconHasNoDot(): void
+    {
+        // La page de connexion remplace les actions anonymes : l'icône doit y rester.
+        foreach (['/', '/login', '/news'] as $path) {
+            $this->client->request('GET', $this->www($path));
+            $this->assertResponseIsSuccessful($path);
+            $this->assertSelectorCount(1, '.tarmac-news-link', $path);
+            $this->assertSelectorNotExists('.tarmac-news-dot', $path);
+        }
+    }
+
+    public function testAnonymousLinksKeepAName(): void
+    {
+        // Sous 768 px ces deux liens ne montrent qu'une icône : leur nom vient de aria-label.
+        $this->client->request('GET', $this->www('/news'));
+        $this->assertSelectorExists('header a[href$="/login"][aria-label="Se connecter"]');
+        $this->assertSelectorExists('header a[href$="/guide"][aria-label="Guide utilisateur"]');
+    }
+
+    private function memberOfClub(bool $admin = false): User
+    {
+        $member = $this->createUser('membre@example.test', admin: $admin);
         $club = $this->createClub('Beauce', 'beauce');
         $membership = new Membership();
         $club->addMembership($membership);

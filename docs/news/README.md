@@ -13,7 +13,7 @@ Ce dossier porte les nouveautés de Tarmac. Chaque PR y écrit l'entrée de son 
 
 L'auteur de la PR propose la forme. Thibault tranche à la relecture.
 
-Un article allume une pastille dans la barre du club de chaque membre. Une ligne ne l'allume jamais. Écrivez un article quand le changement vaut une minute de lecture.
+Un article allume une pastille sur l'icône des nouveautés, dans la barre de navigation de chaque membre. Une ligne ne l'allume jamais. Écrivez un article quand le changement vaut une minute de lecture.
 
 ## Le nom
 

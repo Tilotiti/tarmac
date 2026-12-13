@@ -1,0 +1,10 @@
+{# L'icône des nouveautés de la barre de navigation. layout/base.html.twig l'inclut hors de tout bloc :
+   aucun gabarit enfant ne la retire. url() et non path() : la page vit sur www, la barre aussi sur les clubs. #}
+<div class="nav-item tarmac-news-item d-flex align-items-center {{ app.user ? 'me-1' : 'me-sm-1' }}">
+	<a href="{{ url('public_news') }}" class="nav-link tarmac-news-link" title="{{ 'news'|trans }}" aria-label="{{ 'news'|trans }}">
+		<i class="ti ti-speakerphone"></i>
+		{% if has_unread_news() %}
+			<span class="tarmac-news-dot" aria-label="{{ 'newsUnread'|trans }}"></span>
+		{% endif %}
+	</a>
+</div>
