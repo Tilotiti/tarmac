@@ -64,8 +64,7 @@ class SubTaskCompletionTest extends FunctionalTestCase
 
         $subTask = $this->entityManager()->find(SubTask::class, $subTask->getId());
         self::assertTrue($subTask->isDone());
-        // La ligne orpheline disparaît ; la règle habituelle crée 1 h pour la personne qui a fait la sous-tâche
-        self::assertCount(1, $subTask->getContributions());
-        self::assertSame($manager->getId(), $subTask->getContributions()->first()->getMembership()->getUser()->getId());
+        // La ligne orpheline disparaît, et aucune heure ne naît à sa place
+        self::assertCount(0, $subTask->getContributions());
     }
 }

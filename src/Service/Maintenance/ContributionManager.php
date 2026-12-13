@@ -20,17 +20,13 @@ class ContributionManager
 
     /**
      * Enregistre la liste des contributions que le formulaire a posée sur la sous-tâche.
-     * Une ligne sans membre disparaît. Deux lignes pour un même membre lèvent une exception, sans écriture.
+     * Une ligne sans membre ou à 0 h disparaît (voir discardEmpty). Deux lignes pour un même membre lèvent une exception, sans écriture.
      *
      * @throws DuplicateContributionException
      */
     public function save(SubTask $subTask, User $author): void
     {
-        foreach ($subTask->getContributions()->toArray() as $contribution) {
-            if ($contribution->getMembership() === null) {
-                $subTask->removeContribution($contribution);
-            }
-        }
+        $this->discardEmpty($subTask);
 
         $byMembership = [];
         foreach ($subTask->getContributions() as $contribution) {
@@ -51,6 +47,19 @@ class ContributionManager
         $this->entityManager->persist($activity);
 
         $this->entityManager->flush();
+    }
+
+    /**
+     * Retire de la sous-tâche les lignes qui ne notent rien : sans membre, ou à 0 h. La ligne prête de la personne
+     * connectée part à 0 h et n'enregistre rien si elle le reste. Un temps enregistré remis à 0 h s'efface.
+     */
+    public function discardEmpty(SubTask $subTask): void
+    {
+        foreach ($subTask->getContributions()->toArray() as $contribution) {
+            if ($contribution->getMembership() === null || (float) $contribution->getTimeSpent() <= 0) {
+                $subTask->removeContribution($contribution);
+            }
+        }
     }
 
     /**
