@@ -23,6 +23,7 @@ En local, Thibault veut entrer vite dans son compte : un clic sur « Google » o
 3. Le profil laisse un compte sans mot de passe en choisir un, sans ancien mot de passe.
 4. La page d'invitation porte les deux boutons. Ils créent le compte et acceptent l'invitation.
 5. Le poste local se connecte par Google ou Microsoft, à travers le broker de production.
+6. Une page « Confidentialité » sur `www` (`/confidentialite`, sans session) dit quelles données Tarmac garde, ce que Google et Microsoft lui transmettent (identifiant, adresse, nom), et qui contacter. Google exige ce lien pour publier l'application OAuth. Après la fusion, la session pose ce lien dans le branding Google et publie l'application.
 
 ## Non-objectifs
 
@@ -123,6 +124,12 @@ Calls de la session, que Thibault n'a pas contredits :
 
 ## Configuration
 
+État au 13/12/2026 : tout est posé.
+
+- Google Cloud, projet `tarmac-517610` : client « Tarmac broker », type Application Web, retour `https://www.tarmac.center/connect/google/check`. Écran de consentement Externe, en mode Test jusqu'à la page « Confidentialité ».
+- Microsoft Entra, annuaire du compte personnel de Thibault : application « Tarmac », ID `4c72a124-da78-4736-a068-3529f2511888`, tout annuaire et comptes personnels, retour `https://www.tarmac.center/connect/microsoft/check`. Revendications facultatives du jeton d'ID : `email` et `xms_edov`. Secret « Heroku production », expire le 12/12/2028.
+- Limite Microsoft : sans éditeur vérifié (ID MPN), un compte professionnel d'un autre annuaire ne peut pas consentir seul. Son administrateur doit approuver Tarmac. Les comptes personnels (Outlook, Hotmail) ne sont pas concernés.
+
 | Variable | Production | Local |
 |---|---|---|
 | `OAUTH_BROKER_URL` | `https://www.tarmac.center` | `https://www.tarmac.center` |
@@ -130,6 +137,7 @@ Calls de la session, que Thibault n'a pas contredits :
 | `OAUTH_BROKER_PRIVATE_KEY` | clé privée | absente |
 | `GOOGLE_OAUTH_CLIENT_ID`, `_SECRET` | oui | absents |
 | `MICROSOFT_OAUTH_CLIENT_ID`, `_SECRET` | oui | absents |
+| `MICROSOFT_OAUTH_TENANT` | `common` | absent |
 
 Thibault crée les applications chez Google Cloud et Microsoft Entra, puis pose les config vars Heroku. La session lui donne les étapes et l'adresse de retour au moment où elle en a besoin.
 
