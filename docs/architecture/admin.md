@@ -56,5 +56,6 @@
 ## Tests
 
 - `tests/Service/Usage/ReportTest` : états, comptages par club et par fonction, historique d'un club et sa fiche, vue d'ensemble, historique de tous les clubs, club de démonstration et club désactivé, rendu de `/admin`.
+- `tests/Service/Usage/PeriodTest` : début de la fenêtre et pas, en semaines et en mois.
 - `tests/Service/Membership/MembershipManagerTest` : une écriture par jour au plus, une page de club note la visite, une page de `www` non.
 - `tests/Functional/AdminClubTest` : la liste et la fiche d'un club.
