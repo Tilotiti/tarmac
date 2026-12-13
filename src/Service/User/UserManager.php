@@ -29,6 +29,20 @@ class UserManager
         $this->entityManager->flush();
     }
 
+    /**
+     * Le lien écrit parce que Google ou Microsoft garantit l'adresse du compte. Un compte jamais vérifié a pu naître
+     * sous l'adresse d'un autre, avec un mot de passe que le vrai titulaire ignore : la preuve du fournisseur vérifie
+     * l'adresse et efface ce mot de passe. Les sessions et les cookies « se souvenir de moi » tombent avec lui.
+     */
+    public function linkByAddress(User $user, IdentityProvider $provider, string $subject): void
+    {
+        if (!$user->isVerified()) {
+            $user->setVerified(true);
+            $user->setPassword(null);
+        }
+        $this->link($user, $provider, $subject);
+    }
+
     public function unlink(User $user, IdentityProvider $provider): void
     {
         $user->setSubject($provider, null);

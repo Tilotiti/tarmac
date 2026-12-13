@@ -55,10 +55,6 @@ class ConnectController extends ExtendedController
     }
 
     /**
-     * La page d'arrivée : le pass est dans le fragment, que seul le navigateur lit. Le contrôleur Stimulus le poste
-     * ici même. Un POST en mode login ou invitation n'atteint pas cette méthode : BrokerAuthenticator répond.
-     */
-    /**
      * Le bouton Google ou Microsoft du formulaire d'inscription d'une invitation : le seul départ qui peut créer un
      * compte. Le compte créé prend l'adresse invitée ; une identité qui ouvre déjà un compte rejoint le club avec lui.
      */
@@ -115,6 +111,10 @@ class ConnectController extends ExtendedController
         return $this->redirectToRoute('public_profile_edit');
     }
 
+    /**
+     * La page d'arrivée : le pass est dans le fragment, que seul le navigateur lit. Le contrôleur Stimulus le poste
+     * ici même. Un POST en mode login ou invitation n'atteint pas cette méthode : BrokerAuthenticator répond.
+     */
     #[Route('/connect/consume', name: 'public_connect_consume', methods: ['GET', 'POST'])]
     public function consume(Request $request): Response
     {

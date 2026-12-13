@@ -98,10 +98,13 @@ final class BrokerAuthenticator extends AbstractAuthenticator
             $club = $invitation->getClub();
             try {
                 $this->invitationService->acceptInvitation($token->getUser(), $invitation);
-                $this->flash($request, 'success', $this->translator->trans('invitationAccepted', ['clubName' => $club->getName()]));
             } catch (\RuntimeException $exception) {
+                // Invitation prise par un autre compte ou expirée : le membre reste connecté, sur la liste de ses clubs
                 $this->flash($request, 'warning', $exception->getMessage());
+
+                return new RedirectResponse($this->urlGenerator->generate('public_clubs', [], UrlGeneratorInterface::ABSOLUTE_URL));
             }
+            $this->flash($request, 'success', $this->translator->trans('invitationAccepted', ['clubName' => $club->getName()]));
 
             return new RedirectResponse($this->subdomainService->generateClubUrl($club->getSubdomain()));
         }

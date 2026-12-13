@@ -3,6 +3,10 @@
 namespace App\Tests\Functional;
 
 use App\Security\Broker\PassCodec;
+use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
+use KnpU\OAuth2ClientBundle\Client\OAuth2ClientInterface;
+use League\OAuth2\Client\Provider\AbstractProvider;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\Clock\MockClock;
 
 class BrokerTest extends FunctionalTestCase
@@ -58,5 +62,23 @@ class BrokerTest extends FunctionalTestCase
         $this->client->request('GET', $this->www('/connect/google/broker?target=https://www.tarmac.wip&nonce='.self::NONCE));
 
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testUnexpectedProviderErrorSendsTheMemberBack(): void
+    {
+        // Azure sans id_token : createResourceOwner() reçoit null et lève une TypeError
+        $client = $this->createStub(OAuth2ClientInterface::class);
+        $client->method('redirect')->willReturn(new RedirectResponse('https://accounts.google.com/o/oauth2/auth'));
+        $client->method('getOAuth2Provider')->willReturn($this->createStub(AbstractProvider::class));
+        $client->method('fetchUser')->willThrowException(new \TypeError('createResourceOwner(): Argument #1 must be of type array, null given'));
+        $registry = $this->createStub(ClientRegistry::class);
+        $registry->method('getClient')->willReturn($client);
+        $this->client->disableReboot();
+        static::getContainer()->set(ClientRegistry::class, $registry);
+
+        $this->client->request('GET', $this->www('/connect/google/broker?target=https://www.tarmac.wip&nonce='.self::NONCE));
+        $this->client->request('GET', $this->www('/connect/google/check?code=x&state=y'));
+
+        self::assertResponseRedirects('https://www.tarmac.wip/connect/consume?error=provider');
     }
 }

@@ -73,13 +73,16 @@ class BrokerLoginTest extends FunctionalTestCase
     public function testReplayedPassIsRefused(): void
     {
         $this->createUser('pilote@example.test');
-        $pass = $this->consume($this->pass(new Identity(IdentityProvider::Google, 'google-sub', 'pilote@example.test', true)));
-        $this->client->request('GET', $this->www('/logout'));
+        $this->client->request('GET', $this->www('/connect/google'));
+        parse_str((string) parse_url((string) $this->client->getResponse()->headers->get('Location'), \PHP_URL_QUERY), $parameters);
+        $pass = $this->pass(new Identity(IdentityProvider::Google, 'google-sub', 'pilote@example.test', true))($parameters['nonce']);
+        // Le même pass, deux fois de suite, dans la même session : le nonce sert une fois
+        $this->client->request('POST', $this->www('/connect/consume'), ['pass' => $pass]);
+        self::assertResponseRedirects($this->www('/clubs'));
 
-        $this->consume($pass);
+        $this->client->request('POST', $this->www('/connect/consume'), ['pass' => $pass]);
 
         self::assertResponseRedirects($this->www('/login'));
-        $this->assertLoggedOut();
     }
 
     public function testExpiredPassIsRefused(): void

@@ -2,7 +2,7 @@
 
 namespace App\Controller\Public;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Controller\ExtendedController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
  * à Microsoft que l'application « Tarmac » appartient au domaine. Rien ici ne lit l'utilisateur ni le club.
  */
 #[Route(host: 'www.%domain%')]
-class PrivacyController extends AbstractController
+class PrivacyController extends ExtendedController
 {
     public function __construct(
         #[Autowire(env: 'default::MICROSOFT_OAUTH_CLIENT_ID')]

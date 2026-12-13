@@ -34,13 +34,43 @@ class IdentityResolverTest extends FunctionalTestCase
         self::assertSame('google-sub', $stored->getSubject(IdentityProvider::Google));
     }
 
+    public function testUnverifiedAccountLosesThePasswordItWasCreatedWith(): void
+    {
+        // Quelqu'un a ouvert un compte sous l'adresse d'un autre, sans la vérifier, avec un mot de passe à lui
+        $user = $this->createUser('victime@example.test', verified: false);
+        $user->setPassword('hash-de-l-intrus');
+        $this->entityManager()->flush();
+
+        $this->resolver()->resolve(new Identity(IdentityProvider::Google, 'google-sub', 'victime@example.test', true), null);
+        $stored = $this->reload($user);
+
+        self::assertTrue($stored->isVerified());
+        self::assertNull($stored->getPassword());
+        self::assertSame('google-sub', $stored->getSubject(IdentityProvider::Google));
+    }
+
+    public function testDisabledAccountIsNotLinked(): void
+    {
+        $user = $this->createUser('pilote@example.test');
+        $user->setActive(false);
+        $this->entityManager()->flush();
+
+        $this->resolver()->resolve(new Identity(IdentityProvider::Google, 'google-sub', 'pilote@example.test', true), null);
+
+        self::assertNull($this->reload($user)->getSubject(IdentityProvider::Google));
+    }
+
     public function testUnverifiedMicrosoftAddressIsRefused(): void
     {
         $this->createUser('pilote@corp.test');
         $identity = Identity::fromMicrosoft(['sub' => 'ms-sub', 'email' => 'pilote@corp.test', 'tid' => 'some-tenant']);
 
-        $this->expectException(CustomUserMessageAuthenticationException::class);
-        $this->resolver()->resolve($identity, null);
+        try {
+            $this->resolver()->resolve($identity, null);
+            self::fail('A work address without xms_edov must not match.');
+        } catch (CustomUserMessageAuthenticationException $exception) {
+            self::assertSame('socialAccountUnknown', $exception->getMessageKey());
+        }
     }
 
     public function testUnknownAddressIsRefused(): void
@@ -52,6 +82,13 @@ class IdentityResolverTest extends FunctionalTestCase
             self::assertSame('socialAccountUnknown', $exception->getMessageKey());
         }
         self::assertNull($this->entityManager()->getRepository(User::class)->findOneBy(['email' => 'inconnu@example.test']));
+    }
+
+    private function reload(User $user): User
+    {
+        $this->entityManager()->clear();
+
+        return $this->entityManager()->getRepository(User::class)->find($user->getId());
     }
 
     private function resolver(): IdentityResolver

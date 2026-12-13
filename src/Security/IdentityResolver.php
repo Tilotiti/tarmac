@@ -33,9 +33,10 @@ final readonly class IdentityResolver
         if ($identity->emailVerified && null !== $identity->email) {
             $user = $this->users->findOneBy(['email' => mb_strtolower($identity->email)]);
             if ($user instanceof User) {
-                // Un compte déjà relié à une autre identité du même fournisseur garde son lien
-                if (null === $user->getSubject($identity->provider)) {
-                    $this->userManager->link($user, $identity->provider, $identity->subject);
+                // Un compte désactivé ne change pas : UserChecker refuse ensuite la connexion.
+                // Un compte déjà relié à une autre identité du même fournisseur garde son lien.
+                if ($user->isActive() && null === $user->getSubject($identity->provider)) {
+                    $this->userManager->linkByAddress($user, $identity->provider, $identity->subject);
                 }
 
                 return $user;

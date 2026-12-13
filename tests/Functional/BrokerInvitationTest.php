@@ -44,6 +44,24 @@ class BrokerInvitationTest extends FunctionalTestCase
         self::assertNull($this->entityManager()->getRepository(User::class)->findOneBy(['email' => 'pilote@orange.example']));
     }
 
+    public function testRefusedInvitationLeavesTheMemberOnTheClubList(): void
+    {
+        $existing = $this->createUser('pilote@gmail.example');
+        $existing->setSubject(IdentityProvider::Google, 'google-sub');
+        $this->entityManager()->flush();
+        $invitation = $this->invite('pilote@orange.example');
+        $crawler = $this->client->request('GET', $this->www('/invitation/'.$invitation->getToken()));
+        // Pendant l'aller-retour, un autre compte prend l'invitation
+        $invitation->setAcceptedBy($this->createUser('autre@example.test'));
+        $this->entityManager()->flush();
+
+        $this->client->submit($crawler->selectButton('Continuer avec Google')->form());
+        $this->client->request('POST', $this->www('/connect/consume'), ['pass' => $this->issue(new Identity(IdentityProvider::Google, 'google-sub', 'pilote@gmail.example', true), $this->nonce())]);
+
+        self::assertResponseRedirects($this->www('/clubs'));
+        self::assertCount(0, $this->entityManager()->getRepository(Membership::class)->findBy(['user' => $existing]));
+    }
+
     public function testPostWithoutCsrfTokenStartsNothing(): void
     {
         $invitation = $this->invite('pilote@orange.example');

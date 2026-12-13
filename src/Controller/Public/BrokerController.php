@@ -8,8 +8,7 @@ use App\Security\Broker\Identity;
 use App\Security\Broker\Origins;
 use App\Security\Broker\PassCodec;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
-use KnpU\OAuth2ClientBundle\Exception\OAuth2ClientException;
-use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
@@ -37,6 +36,7 @@ class BrokerController extends ExtendedController
         private readonly PassCodec $codec,
         private readonly Origins $origins,
         private readonly ClientRegistry $clients,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -64,8 +64,8 @@ class BrokerController extends ExtendedController
     }
 
     /**
-     * Le retour du fournisseur, à l'adresse que sa console déclare. Le client KnpU vérifie le state. Un
-     * consentement refusé, un code rejeté ou une identité sans `sub` renvoient la personne avec error=provider.
+     * Le retour du fournisseur, à l'adresse que sa console déclare. Le client KnpU vérifie le state. Toute erreur
+     * du fournisseur ou de sa réponse renvoie la personne avec error=provider.
      */
     #[Route('/check', name: 'public_broker_check', methods: ['GET'])]
     public function check(IdentityProvider $provider, Request $request): RedirectResponse
@@ -89,7 +89,10 @@ class BrokerController extends ExtendedController
                 IdentityProvider::Google => Identity::fromGoogle($claims),
                 IdentityProvider::Microsoft => Identity::fromMicrosoft($claims),
             };
-        } catch (OAuth2ClientException|IdentityProviderException|\RuntimeException|\UnexpectedValueException) {
+        } catch (\Throwable $exception) {
+            // State invalide, code refusé, jeton illisible, réponse sans id_token : la personne repart, l'erreur reste au journal
+            $this->logger->warning('Broker: {provider} identity refused.', ['provider' => $provider->value, 'exception' => $exception]);
+
             return new RedirectResponse($target.'/connect/consume?error=provider');
         }
 
