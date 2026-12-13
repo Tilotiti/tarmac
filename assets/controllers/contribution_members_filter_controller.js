@@ -98,7 +98,9 @@ export default class extends Controller {
         if (!this.hasContainerTarget) return;
         const selects = this.containerTarget.querySelectorAll('select[name*="membership"]');
 
-        selects.forEach((select) => {
+        // De la dernière ligne à la première : une ligne qu'on vient d'ajouter cède son membre à une ligne plus
+        // ancienne, jamais l'inverse (la ligne déjà remplie de la personne connectée garde son nom).
+        [...selects].reverse().forEach((select) => {
             // Existing contributions keep their disabled member select;
             // never mutate their value/options.
             if (select.disabled) return;

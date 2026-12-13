@@ -12,9 +12,9 @@ use App\Entity\Activity;
 use App\Entity\Membership;
 use App\Form\SubTaskType;
 use App\Form\ActivityFormType;
-use App\Form\ContributionAddFormType;
+use App\Form\ContributionItemType;
+use App\Form\ContributionListFormType;
 use App\Form\SubTaskCompleteFormType;
-use App\Repository\ContributionRepository;
 use App\Repository\MembershipRepository;
 use App\Security\Voter\AnomalyVoter;
 use App\Security\Voter\SubTaskVoter;
@@ -47,7 +47,6 @@ class SubTaskController extends ExtendedController
         private readonly SubTaskOrderer $subTaskOrderer,
         private readonly EntityManagerInterface $entityManager,
         private readonly MembershipRepository $membershipRepository,
-        private readonly ContributionRepository $contributionRepository,
         private readonly Filesystem $s3Filesystem,
         private readonly TranslatorInterface $translator,
         private readonly CommentNotificationService $commentNotificationService,
@@ -283,21 +282,27 @@ class SubTaskController extends ExtendedController
             }
         }
 
-        // Contribution form (add contribution without closing)
+        // Temps passé : la liste des contributions, modifiable sans clôturer la sous-tâche
         $contributionForm = null;
-        $contributionAlreadyExistsForCurrentUser = false;
-        if ($this->isGranted(SubTaskVoter::CONTRIBUTE, $subTask) && $subTask->getStatus() === 'open') {
-            $currentMembershipForContribution = $this->membershipRepository->findOneBy([
-                'user' => $user,
-                'club' => $club,
-            ]);
-            $existingContribution = $currentMembershipForContribution
-                ? $this->contributionRepository->findOneBySubTaskAndMembership($subTask, $currentMembershipForContribution)
-                : null;
-            $contributionAlreadyExistsForCurrentUser = $existingContribution !== null;
-            $contributionForm = $this->createForm(ContributionAddFormType::class, $existingContribution ? [
-                'timeSpent' => $existingContribution->getTimeSpent(),
-            ] : ['timeSpent' => 1]);
+        $contributionUsedMembershipIdsForList = [];
+        if ($subTask->getStatus() === 'open' && $this->isGranted(SubTaskVoter::CONTRIBUTE, $subTask)) {
+            $contributionUsedMembershipIdsForList = array_map(
+                fn (Contribution $contribution) => $contribution->getMembership()->getId(),
+                $subTask->getContributions()->toArray(),
+            );
+            $contributionForm = $this->createForm(ContributionListFormType::class, $subTask);
+            $currentMembership = $this->membershipRepository->findOneBy(['user' => $user, 'club' => $club]);
+            if ($currentMembership instanceof Membership && !in_array($currentMembership->getId(), $contributionUsedMembershipIdsForList, true)) {
+                // La personne connectée trouve sa ligne prête, avec 1 h, comme l'ancien bloc « Ma contribution »
+                $contributionForm->get('contributions')->add((string) count($contributionUsedMembershipIdsForList), ContributionItemType::class, [
+                    'club' => $club,
+                    'current_membership' => $currentMembership,
+                    'data' => (new Contribution())->setMembership($currentMembership)->setTimeSpent('1'),
+                ]);
+            }
+            if ($contributionAllMembershipIds === []) {
+                $contributionAllMembershipIds = array_map(fn ($m) => $m->getId(), $this->membershipRepository->findBy(['club' => $club], ['id' => 'ASC']));
+            }
         }
 
         // Comment form
@@ -338,7 +343,7 @@ class SubTaskController extends ExtendedController
             'completeForm' => $completeForm?->createView(),
             'completeFormBlockedReason' => $completeFormBlockedReason,
             'contributionForm' => $contributionForm?->createView(),
-            'contributionAlreadyExistsForCurrentUser' => $contributionAlreadyExistsForCurrentUser,
+            'contributionUsedMembershipIdsForList' => $contributionUsedMembershipIdsForList,
             'commentForm' => $commentForm?->createView(),
             'contributionUsedMembershipIds' => $contributionUsedMembershipIds,
             'contributionAllMembershipIds' => $contributionAllMembershipIds,

@@ -832,26 +832,6 @@
         <source>addContribution</source>
         <target>Enregistrer une contribution</target>
       </trans-unit>
-      <trans-unit id="127da" resname="myContributionAlreadySavedHint">
-        <source>myContributionAlreadySavedHint</source>
-        <target>Votre contribution est déjà enregistrée. Vous pouvez la modifier ici.</target>
-      </trans-unit>
-      <trans-unit id="127db" resname="myContributionNotSavedHint">
-        <source>myContributionNotSavedHint</source>
-        <target>Aucune contribution enregistrée pour vous pour le moment.</target>
-      </trans-unit>
-      <trans-unit id="127dc" resname="removeMyContribution">
-        <source>removeMyContribution</source>
-        <target>Supprimer ma contribution</target>
-      </trans-unit>
-      <trans-unit id="127dd" resname="contributionRemoved">
-        <source>contributionRemoved</source>
-        <target>Votre contribution a été supprimée.</target>
-      </trans-unit>
-      <trans-unit id="127de" resname="noContributionToRemove">
-        <source>noContributionToRemove</source>
-        <target>Aucune contribution à supprimer.</target>
-      </trans-unit>
       <trans-unit id="127df" resname="noContributionInCompleteForm">
         <source>noContributionInCompleteForm</source>
         <target>Aucune contribution pour le moment. Ajoutez-en une pour compléter la sous-tâche.</target>
@@ -2814,22 +2794,6 @@
         <source>details</source>
         <target>Détails</target>
       </trans-unit>
-      <trans-unit id="881" resname="myContribution">
-        <source>myContribution</source>
-        <target>Ma contribution</target>
-      </trans-unit>
-      <trans-unit id="882" resname="myContributionExplain">
-        <source>myContributionExplain</source>
-        <target>Note le temps que tu as passé sur cette sous-tâche. Cette contribution sera comptée dans le temps total quand la sous-tâche sera clôturée.</target>
-      </trans-unit>
-      <trans-unit id="883" resname="saveMyTime">
-        <source>saveMyTime</source>
-        <target>Enregistrer mon temps</target>
-      </trans-unit>
-      <trans-unit id="884" resname="updateMyTime">
-        <source>updateMyTime</source>
-        <target>Mettre à jour mon temps</target>
-      </trans-unit>
       <trans-unit id="885" resname="closeSubTaskTitle">
         <source>closeSubTaskTitle</source>
         <target>Clôturer la sous-tâche</target>
@@ -2849,10 +2813,6 @@
       <trans-unit id="889" resname="moreActions">
         <source>moreActions</source>
         <target>Plus d'actions</target>
-      </trans-unit>
-      <trans-unit id="890" resname="removeMyContributionConfirm">
-        <source>removeMyContributionConfirm</source>
-        <target>Retirer ma contribution sur cette sous-tâche ?</target>
       </trans-unit>
       <trans-unit id="891" resname="stepRequested">
         <source>stepRequested</source>
@@ -4425,6 +4385,47 @@
       <trans-unit id="1987" resname="socialAccountAlreadyLinked">
         <source>socialAccountAlreadyLinked</source>
         <target>Votre compte Tarmac est déjà relié à ce fournisseur. Retirez ce lien avant d'en relier un autre.</target>
+      </trans-unit>
+      <!-- Temps passé sur une sous-tâche ouverte (#54) -->
+      <trans-unit id="1988" resname="timeSpentPanelHint">
+        <source>timeSpentPanelHint</source>
+        <target>Notez le temps de chaque membre. La sous-tâche reste ouverte : vous corrigez ce temps quand le travail continue.</target>
+      </trans-unit>
+      <trans-unit id="1989" resname="timeSpentPanelEmpty">
+        <source>timeSpentPanelEmpty</source>
+        <target>Aucun temps noté pour le moment.</target>
+      </trans-unit>
+      <trans-unit id="1990" resname="addMemberTime">
+        <source>addMemberTime</source>
+        <target>Ajouter un membre</target>
+      </trans-unit>
+      <trans-unit id="1991" resname="saveTimeSpent">
+        <source>saveTimeSpent</source>
+        <target>Enregistrer le temps</target>
+      </trans-unit>
+      <trans-unit id="1992" resname="timeSpentSaved">
+        <source>timeSpentSaved</source>
+        <target>Temps enregistré.</target>
+      </trans-unit>
+      <trans-unit id="1993" resname="duplicateContribution">
+        <source>duplicateContribution</source>
+        <target>Un membre apparaît deux fois dans la liste. Gardez une seule ligne par membre.</target>
+      </trans-unit>
+      <trans-unit id="1994" resname="timeStepDecrease">
+        <source>timeStepDecrease</source>
+        <target>Retirer 15 minutes</target>
+      </trans-unit>
+      <trans-unit id="1995" resname="timeStepIncrease">
+        <source>timeStepIncrease</source>
+        <target>Ajouter 15 minutes</target>
+      </trans-unit>
+      <trans-unit id="1996" resname="hoursShort">
+        <source>hoursShort</source>
+        <target>h</target>
+      </trans-unit>
+      <trans-unit id="1997" resname="minutesShort">
+        <source>minutesShort</source>
+        <target>min</target>
       </trans-unit>
     </body>
 </file>
