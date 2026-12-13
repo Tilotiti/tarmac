@@ -1,0 +1,50 @@
+{% extends 'layout/base.html.twig' %}
+
+{% block title %}{{ 'privacyTitle'|trans }}{% endblock %}
+
+{% block body %}
+	<div class="page-header d-print-none">
+		<div class="container-xl">
+			<h1 class="page-title">
+				<i class="ti ti-shield-lock me-2"></i>
+				{{ 'privacyTitle'|trans }}
+			</h1>
+		</div>
+	</div>
+
+	<div class="page-body">
+		<div class="container-xl">
+			<div class="row">
+				<div class="col-12 col-lg-8 mx-auto">
+					<div class="tarmac-panel tarmac-privacy">
+						<p>{{ 'privacyIntro'|trans }}</p>
+
+						<h2>{{ 'privacyWhoTitle'|trans }}</h2>
+						<p>
+							{{ 'privacyWhoBody'|trans }}
+							<a href="mailto:contact@tarmac.center">contact@tarmac.center</a>
+						</p>
+
+						<h2>{{ 'privacyDataTitle'|trans }}</h2>
+						<p>{{ 'privacyDataBody'|trans }}</p>
+						<p>{{ 'privacyDataPassword'|trans }}</p>
+
+						<h2>{{ 'privacyProviderTitle'|trans }}</h2>
+						<p>{{ 'privacyProviderBody'|trans }}</p>
+						<p>{{ 'privacyProviderLimits'|trans }}</p>
+
+						<h2>{{ 'privacySharingTitle'|trans }}</h2>
+						<p>{{ 'privacySharingBody'|trans }}</p>
+						<p>{{ 'privacyHostingBody'|trans }}</p>
+
+						<h2>{{ 'privacyCookiesTitle'|trans }}</h2>
+						<p>{{ 'privacyCookiesBody'|trans }}</p>
+
+						<h2>{{ 'privacyRightsTitle'|trans }}</h2>
+						<p>{{ 'privacyRightsBody'|trans }}</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}

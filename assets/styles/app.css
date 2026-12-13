@@ -3355,3 +3355,10 @@ h3, .h3 { font-size: 1.2rem; }
 .tarmac-linked-account .btn {
     min-height: 44px;
 }
+
+/* Page Confidentialité */
+.tarmac-privacy h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 1.5rem 0 0.5rem;
+}

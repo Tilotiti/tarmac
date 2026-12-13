@@ -4352,6 +4352,75 @@
         <source>passwordChosen</source>
         <target>Votre mot de passe est enregistré.</target>
       </trans-unit>
+      <!-- Page Confidentialité -->
+      <trans-unit id="1970" resname="privacyTitle">
+        <source>privacyTitle</source>
+        <target>Confidentialité</target>
+      </trans-unit>
+      <trans-unit id="1971" resname="privacyIntro">
+        <source>privacyIntro</source>
+        <target>Cette page dit quelles données Tarmac garde sur vous, d’où elles viennent et qui les voit.</target>
+      </trans-unit>
+      <trans-unit id="1972" resname="privacyWhoTitle">
+        <source>privacyWhoTitle</source>
+        <target>Qui répond de vos données</target>
+      </trans-unit>
+      <trans-unit id="1973" resname="privacyWhoBody">
+        <source>privacyWhoBody</source>
+        <target>Thibault Henry édite Tarmac. Écrivez-lui pour toute question sur vos données :</target>
+      </trans-unit>
+      <trans-unit id="1974" resname="privacyDataTitle">
+        <source>privacyDataTitle</source>
+        <target>Ce que Tarmac garde</target>
+      </trans-unit>
+      <trans-unit id="1975" resname="privacyDataBody">
+        <source>privacyDataBody</source>
+        <target>Votre nom, votre adresse e-mail, vos clubs et vos rôles, et ce que vous saisissez dans un club : tâches, heures de travail, achats, journal des vols. Tarmac garde ces données tant que votre compte existe.</target>
+      </trans-unit>
+      <trans-unit id="1976" resname="privacyDataPassword">
+        <source>privacyDataPassword</source>
+        <target>Tarmac ne garde de votre mot de passe qu’une empreinte, que personne ne peut relire.</target>
+      </trans-unit>
+      <trans-unit id="1977" resname="privacyProviderTitle">
+        <source>privacyProviderTitle</source>
+        <target>Connexion avec Google ou Microsoft</target>
+      </trans-unit>
+      <trans-unit id="1978" resname="privacyProviderBody">
+        <source>privacyProviderBody</source>
+        <target>Quand vous choisissez « Continuer avec Google » ou « Continuer avec Microsoft », le fournisseur transmet à Tarmac un identifiant de compte, votre adresse e-mail et votre nom. Tarmac garde l’identifiant pour vous reconnaître à la connexion suivante.</target>
+      </trans-unit>
+      <trans-unit id="1979" resname="privacyProviderLimits">
+        <source>privacyProviderLimits</source>
+        <target>Tarmac n’envoie aucune donnée à Google ni à Microsoft, et ne lit ni vos e-mails, ni vos contacts, ni vos fichiers. Vous retirez le lien depuis votre profil.</target>
+      </trans-unit>
+      <trans-unit id="1980" resname="privacySharingTitle">
+        <source>privacySharingTitle</source>
+        <target>Qui voit vos données</target>
+      </trans-unit>
+      <trans-unit id="1981" resname="privacySharingBody">
+        <source>privacySharingBody</source>
+        <target>Les membres de vos clubs voient votre nom et ce que vous saisissez dans le club. Tarmac ne vend vos données à personne et n’affiche aucune publicité.</target>
+      </trans-unit>
+      <trans-unit id="1982" resname="privacyHostingBody">
+        <source>privacyHostingBody</source>
+        <target>Heroku héberge Tarmac en Europe. Amazon Web Services envoie les e-mails et garde les fichiers joints, à Stockholm.</target>
+      </trans-unit>
+      <trans-unit id="1983" resname="privacyCookiesTitle">
+        <source>privacyCookiesTitle</source>
+        <target>Cookies</target>
+      </trans-unit>
+      <trans-unit id="1984" resname="privacyCookiesBody">
+        <source>privacyCookiesBody</source>
+        <target>Tarmac pose deux cookies : celui de votre session, et celui qui vous garde connecté une semaine. Tarmac ne mesure pas son audience et ne pose aucun cookie publicitaire.</target>
+      </trans-unit>
+      <trans-unit id="1985" resname="privacyRightsTitle">
+        <source>privacyRightsTitle</source>
+        <target>Vos droits</target>
+      </trans-unit>
+      <trans-unit id="1986" resname="privacyRightsBody">
+        <source>privacyRightsBody</source>
+        <target>Vous modifiez votre nom et votre adresse depuis votre profil. Pour recevoir une copie de vos données ou supprimer votre compte, écrivez à l’adresse ci-dessus.</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>
