@@ -39,7 +39,8 @@ export default class extends Controller {
         this.menuTarget.style.position = 'fixed';
         this.menuTarget.style.minWidth = `${Math.max(rect.width, 160)}px`;
 
-        const menuWidth = this.menuTarget.offsetWidth || 200;
+        // Le menu est encore masqué : sa largeur vaut au moins celle du bouton (pleine largeur sur mobile)
+        const menuWidth = this.menuTarget.offsetWidth || Math.max(rect.width, 200);
         const left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
         this.menuTarget.style.left = `${left}px`;
         this.menuTarget.style.right = 'auto';

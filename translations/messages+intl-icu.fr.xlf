@@ -4426,6 +4426,15 @@
         <source>socialAccountAlreadyLinked</source>
         <target>Votre compte Tarmac est déjà relié à ce fournisseur. Retirez ce lien avant d'en relier un autre.</target>
       </trans-unit>
+      <!-- Carte de travail : orientation du papier -->
+      <trans-unit id="1988" resname="orientationLandscape">
+        <source>orientationLandscape</source>
+        <target>Paysage</target>
+      </trans-unit>
+      <trans-unit id="1989" resname="orientationPortrait">
+        <source>orientationPortrait</source>
+        <target>Portrait</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>

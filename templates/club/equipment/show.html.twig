@@ -21,6 +21,10 @@
 			<span class="d-inline d-sm-none">{{ 'tasks'|trans }}</span>
 		</a>
 
+		{% if currentApplication %}
+			{% include 'component/workCardButton.html.twig' with {application: currentApplication} only %}
+		{% endif %}
+
 		{% if is_granted('MANAGE', club) %}
 			<a href="{{ path('club_equipment_apply_plan', {id: equipment.id}) }}" class="btn btn-primary">
 				<i class="ti ti-clipboard-plus me-2"></i>

@@ -15,11 +15,7 @@
 
 {% block page_actions %}
 	<div class="btn-list">
-		<a href="{{ path('club_plan_application_print', {id: application.id}) }}" class="btn btn-outline-secondary" target="_blank">
-			<i class="ti ti-printer me-2"></i>
-			<span class="d-none d-sm-inline">{{ 'printWorkCard'|trans }}</span>
-			<span class="d-inline d-sm-none">{{ 'pdf'|trans }}</span>
-		</a>
+		{% include 'component/workCardButton.html.twig' with {application: application} only %}
 
 		{% if is_granted('MANAGE', club) and not application.isCancelled %}
 			<div class="dropdown d-inline-block" data-controller="dropdown">

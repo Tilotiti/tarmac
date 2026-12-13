@@ -7,7 +7,7 @@
 			{{ application.plan.name }}</title>
 		<style>
 			@page {
-				size: A4 landscape;
+				size: A4 {{ orientation }};
 				margin: 80px 15mm;
 				counter-increment: page;
 			}
@@ -199,6 +199,20 @@
 			.page-break {
 				page-break-before: always;
 			}
+			{% if orientation == 'portrait' %}
+			/* Portrait : la feuille perd un tiers de sa largeur, la colonne des tâches récupère la place */
+			.tc-column, .va-column {
+				width: 6%;
+			}
+
+			.visa-column {
+				width: 24%;
+			}
+
+			.footer-legends {
+				gap: 4px 12px;
+			}
+			{% endif %}
 		</style>
 	</head>
 	<body data-plan-name="{{ application.plan.name }}" data-equipment-name="{{ application.equipment.name }}" data-creation-date="{{ application.appliedAt|date('d/m/Y à H:i') }}" data-print-date="{{ "now"|date('d/m/Y à H:i') }}">
