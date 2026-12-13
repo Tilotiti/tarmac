@@ -21,8 +21,8 @@
 </div>
 {% endset %}
 
-{# Who did the task - only show for managers (or always in modal via showDoneByFilter) #}
-{% if showDoneByFilter|default(is_granted('MANAGE')) %}
+{# Qui valide : choisi par le Gestionnaire et le Qualifié, la personne connectée pour les autres #}
+{% if completeForm.vars.chooses_done_by %}
 	<div class="mb-3">
 		{{ form_row(completeForm.doneBy) }}
 	</div>

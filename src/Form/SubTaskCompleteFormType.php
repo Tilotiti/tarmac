@@ -12,6 +12,8 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -32,7 +34,7 @@ class SubTaskCompleteFormType extends AbstractType
         $currentMembership = $user && $club
             ? $this->membershipRepository->findOneBy(['user' => $user, 'club' => $club])
             : null;
-        $isManager = $this->security->isGranted('MANAGE');
+        $choosesDoneBy = $this->choosesDoneBy();
 
         /** @var SubTask|null $subTask */
         $subTask = $options['subtask'];
@@ -42,13 +44,13 @@ class SubTaskCompleteFormType extends AbstractType
             $builder->add('doneBy', EntityType::class, [
                 'class' => User::class,
                 'data' => $options['initial_done_by'],
-                'query_builder' => function (UserRepository $er) use ($club, $currentMembership, $isManager, $requiresPilot, $user) {
+                'query_builder' => function (UserRepository $er) use ($club, $currentMembership, $choosesDoneBy, $requiresPilot, $user) {
                     $qb = $er->createQueryBuilder('u')
                         ->join('u.memberships', 'm')
                         ->where('m.club = :club')
                         ->setParameter('club', $club);
 
-                    if ($isManager && $user instanceof User) {
+                    if ($choosesDoneBy && $user instanceof User) {
                         $qb->orderBy('CASE WHEN u.id = :doneBySortCurrentUser THEN 0 ELSE 1 END', 'ASC')
                             ->setParameter('doneBySortCurrentUser', $user->getId())
                             ->addOrderBy('u.lastname', 'ASC')
@@ -63,7 +65,7 @@ class SubTaskCompleteFormType extends AbstractType
                             ->setParameter('true', true);
                     }
 
-                    if (!$isManager && $currentMembership) {
+                    if (!$choosesDoneBy && $currentMembership) {
                         $qb->andWhere('u.id = :userId')
                             ->setParameter('userId', $currentMembership->getUser()->getId());
                     }
@@ -96,6 +98,20 @@ class SubTaskCompleteFormType extends AbstractType
                 'prototype_name' => '__name__',
             ])
         ;
+    }
+
+    public function buildView(FormView $view, FormInterface $form, array $options): void
+    {
+        $view->vars['chooses_done_by'] = $this->choosesDoneBy();
+    }
+
+    /**
+     * Le Gestionnaire et le Qualifié choisissent le valideur : sur un aéronef, ils clôturent au nom d'un pilote
+     * (SubTaskVoter::DO). Les autres valident en leur propre nom.
+     */
+    private function choosesDoneBy(): bool
+    {
+        return $this->security->isGranted('MANAGE') || $this->security->isGranted('INSPECT');
     }
 
     public function configureOptions(OptionsResolver $resolver): void

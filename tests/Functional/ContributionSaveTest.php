@@ -490,6 +490,40 @@ class ContributionSaveTest extends FunctionalTestCase
         self::assertCount(1, $crawler->filter('#time-spent button[formaction$="/complete"]'));
     }
 
+    public function testInspectorWhoIsNotPilotClosesAGliderInTheNameOfAPilot(): void
+    {
+        $this->memberMembership->setIsInspector(true);
+        $this->teammateMembership->setIsPilote(true);
+        $this->entityManager()->flush();
+        $this->client->loginUser($this->member);
+
+        $crawler = $this->client->request('GET', $this->showUrl());
+        $choices = $crawler->filter('#time-spent .tarmac-time-close:not(.d-none) select[name$="[doneBy]"] option');
+        self::assertSame([(string) $this->teammate->getId()], $choices->extract(['value']));
+
+        $form = $crawler->selectButton('Clôturer la sous-tâche')->form();
+        $this->client->request('POST', $form->getUri(), $form->getPhpValues());
+
+        self::assertResponseRedirects();
+        $subTask = $this->reload();
+        self::assertTrue($subTask->isDone());
+        self::assertSame($this->teammate->getId(), $subTask->getDoneBy()->getId());
+    }
+
+    public function testInspectorWhoIsNotPilotChoosesWhoValidatesInBulkClose(): void
+    {
+        $this->memberMembership->setIsInspector(true);
+        $this->teammateMembership->setIsPilote(true);
+        $this->entityManager()->flush();
+        $this->client->loginUser($this->member);
+
+        $crawler = $this->client->request('GET', 'https://beauce.' . static::getContainer()->getParameter('domain') . '/tasks/' . $this->task->getId());
+        $choices = $crawler->filter('#bulkCloseForm select[name$="[doneBy]"] option');
+
+        self::assertSame([(string) $this->teammate->getId()], $choices->extract(['value']));
+        self::assertCount(0, $crawler->filter('#bulkCloseForm div[style*="display: none"] select[name$="[doneBy]"]'));
+    }
+
     /**
      * Remet à 0 h la ligne qui porte 2 h, et laisse les autres telles quelles.
      *

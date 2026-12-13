@@ -62,8 +62,8 @@
 		</div>
 
 		{% if canClose %}
-			{# Qui valide : choisi par le Gestionnaire, la personne connectée pour les autres #}
-			<div class="tarmac-time-close {{ is_granted('MANAGE') ? '' : 'd-none' }}">
+			{# Qui valide : choisi par le Gestionnaire et le Qualifié, la personne connectée pour les autres #}
+			<div class="tarmac-time-close {{ form.vars.chooses_done_by ? '' : 'd-none' }}">
 				{{ form_row(form.doneBy) }}
 			</div>
 			<p class="tarmac-form-hint mt-3 mb-2">
