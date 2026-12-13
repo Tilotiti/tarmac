@@ -5,7 +5,7 @@
 		<h3 class="card-title">{{ 'usageHistoryTitle'|trans }}</h3>
 		<div class="btn-group" role="group">
 			{% for option in periods %}
-				<a href="{{ path(route, routeParameters|merge({period: option.value})) }}" class="btn btn-sm {{ option == period ? 'btn-primary' : 'btn-outline-secondary' }}"{% if option == period %} aria-current="true"{% endif %}>{{ option.label|trans }}</a>
+				<a href="{{ path(route, routeParameters|merge({period: option.value})) }}" class="btn tarmac-usage-period {{ option == period ? 'btn-primary' : 'btn-outline-secondary' }}"{% if option == period %} aria-current="true"{% endif %}>{{ option.label|trans }}</a>
 			{% endfor %}
 		</div>
 	</div>

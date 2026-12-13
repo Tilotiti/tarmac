@@ -30,7 +30,7 @@ enum Period: string
     {
         return match ($this) {
             self::Week => 'd/m',
-            self::Month => 'm/Y',
+            self::Month => 'm/y',
         };
     }
 

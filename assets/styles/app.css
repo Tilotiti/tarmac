@@ -3523,6 +3523,8 @@ h3, .h3 { font-size: 1.2rem; }
     align-items: stretch;
     gap: 0.25rem;
     height: 12rem;
+    padding: 0 0.5rem;
+    overflow-x: clip;
 }
 
 .tarmac-usage-chart__period {
@@ -3540,8 +3542,17 @@ h3, .h3 { font-size: 1.2rem; }
     white-space: nowrap;
 }
 
+/* Sur mobile, une barre fait moins de 20 px : les totaux passent dans le tableau « Voir les chiffres ». */
 .tarmac-usage-chart__value {
+    display: none;
     margin-bottom: 0.15rem;
+}
+
+/* Les boutons du choix de période : cibles tactiles de 44 px. */
+.tarmac-usage-period {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
 }
 
 .tarmac-usage-chart__track {
@@ -3590,6 +3601,10 @@ h3, .h3 { font-size: 1.2rem; }
 @media (min-width: 768px) {
     .tarmac-usage-chart__period:nth-child(odd) .tarmac-usage-chart__label {
         visibility: visible;
+    }
+
+    .tarmac-usage-chart__value {
+        display: inline;
     }
 
     .tarmac-usage-chart__value,
