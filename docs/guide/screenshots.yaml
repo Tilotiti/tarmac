@@ -1,6 +1,7 @@
 # Les captures du guide. app:guide:screenshot les prend toutes ; personne n'en prend à la main (docs/guide/README.md).
 # url : {www} devient le site public du serveur de capture, {club} le Club de Démonstration, {invitation} le jeton de
-# l'invitation en attente. user : un compte de la liste users, ou rien pour un visiteur.
+# l'invitation en attente. user : un compte de la liste users, ou rien pour un visiteur. Les comptes de démo ont tous
+# le mot de passe DemoSeed::PASSWORD.
 # La base des captures est neuve à chaque passage : les identifiants des adresses suivent l'ordre du seed
 # (matériel 1 = ASK-21, tâche 3 = Inspection structure primaire, sous-tâche 8 = à inspecter, membre 3 = pilote).
 viewport:
@@ -8,15 +9,9 @@ viewport:
   height: 900
 
 users:
-  manager:
-    email: contact+manager@tarmac.club
-    password: demo123
-  inspector:
-    email: contact+inspector@tarmac.club
-    password: demo123
-  pilot:
-    email: contact+user@tarmac.club
-    password: demo123
+  manager: contact+manager@tarmac.club
+  inspector: contact+inspector@tarmac.club
+  pilot: contact+user@tarmac.club
 
 shots:
   - file: prise-en-main/images/premiers-pas-2.webp

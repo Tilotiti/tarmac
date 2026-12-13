@@ -24,6 +24,9 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  */
 class DemoSeed
 {
+    /** Le mot de passe de tous les comptes de démo. Il ne protège rien : ces comptes vivent en dev seulement. */
+    public const PASSWORD = 'demo123';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $passwordHasher,
@@ -66,31 +69,31 @@ class DemoSeed
                 'contact+manager@tarmac.club',
                 'Alice',
                 'Manager',
-                'demo123'
+                self::PASSWORD
             ),
             'inspector' => $this->createOrGetUser(
                 'contact+inspector@tarmac.club',
                 'Bob',
                 'Inspector',
-                'demo123'
+                self::PASSWORD
             ),
             'user' => $this->createOrGetUser(
                 'contact+user@tarmac.club',
                 'Charlie',
                 'Pilot',
-                'demo123'
+                self::PASSWORD
             ),
             'nonpilot' => $this->createOrGetUser(
                 'contact+nonpilot@tarmac.club',
                 'Eve',
                 'Member',
-                'demo123'
+                self::PASSWORD
             ),
             'admin' => $this->createOrGetUser(
                 'contact+admin@tarmac.club',
                 'Diana',
                 'Admin',
-                'demo123'
+                self::PASSWORD
             ),
         ];
 
@@ -151,7 +154,7 @@ class DemoSeed
             'contact+admin-system@tarmac.club',
             'Admin',
             'System',
-            'demo123',
+            self::PASSWORD,
             ['ROLE_ADMIN']
         );
         
@@ -759,12 +762,12 @@ class DemoSeed
             'Demo club URL: https://demo.tarmac.wip',
             '',
             'Demo users:',
-            '  - contact+manager@tarmac.club (Manager, Pilot) - password: demo123',
-            '  - contact+inspector@tarmac.club (Inspector, Pilot) - password: demo123',
-            '  - contact+user@tarmac.club (Pilot) - password: demo123',
-            '  - contact+nonpilot@tarmac.club (Non-Pilot Member) - password: demo123',
-            '  - contact+admin@tarmac.club (Manager, Inspector, Pilot) - password: demo123',
-            '  - contact+admin-system@tarmac.club (System Admin, ROLE_ADMIN, member of all clubs) - password: demo123',
+            '  - contact+manager@tarmac.club (Manager, Pilot) - password: '.self::PASSWORD,
+            '  - contact+inspector@tarmac.club (Inspector, Pilot) - password: '.self::PASSWORD,
+            '  - contact+user@tarmac.club (Pilot) - password: '.self::PASSWORD,
+            '  - contact+nonpilot@tarmac.club (Non-Pilot Member) - password: '.self::PASSWORD,
+            '  - contact+admin@tarmac.club (Manager, Inspector, Pilot) - password: '.self::PASSWORD,
+            '  - contact+admin-system@tarmac.club (System Admin, ROLE_ADMIN, member of all clubs) - password: '.self::PASSWORD,
         ]);
 
 

@@ -3,6 +3,7 @@
 namespace App\Command\Guide;
 
 use App\Service\Guide\Screenshot\Diff;
+use App\Service\Guide\Seed\DemoSeed;
 use App\Service\Guide\Screenshot\Manifest;
 use App\Service\Guide\Screenshot\VerifiedStamp;
 use Facebook\WebDriver\Exception\TimeoutException;
@@ -280,26 +281,26 @@ final class ScreenshotCommand extends Command
         throw new \RuntimeException('Le serveur de capture ne répond pas.');
     }
 
-    /** @param array{email: string, password: string}|null $credentials null signs out only */
-    private function login(Client $client, ?array $credentials, string $host): void
+    /** @param string|null $email null déconnecte seulement */
+    private function login(Client $client, ?string $email, string $host): void
     {
         // WebDriver efface seulement les cookies du domaine affiché : la session vit sur .tarmac.localhost, on l'efface
         // depuis www.
         $client->request('GET', \sprintf('http://www.%s/guide', $host));
         $client->manage()->deleteAllCookies();
-        if (null === $credentials) {
+        if (null === $email) {
             return;
         }
         $client->request('GET', \sprintf('http://www.%s/login', $host));
         $client->waitFor('input[name="_username"]', 15);
-        $client->executeScript(self::SUBMIT_LOGIN_FORM, [$credentials['email'], $credentials['password']]);
+        $client->executeScript(self::SUBMIT_LOGIN_FORM, [$email, DemoSeed::PASSWORD]);
         // Quitter la page de connexion prouve que les identifiants passent : un échec y ramène, et la capture suivante
         // montrerait le formulaire sans le dire.
         try {
             $client->wait(15)->until(static fn () => !str_contains($client->getCurrentURL(), '/login'));
         } catch (TimeoutException) {
             $alert = $client->getCrawler()->filter('.alert, .invalid-feedback, .toast')->each(static fn ($node): string => $node->text());
-            throw new \RuntimeException(\sprintf('Connexion refusée pour %s : %s', $credentials['email'], implode(' ', $alert) ?: 'la page de connexion est revenue'));
+            throw new \RuntimeException(\sprintf('Connexion refusée pour %s : %s', $email, implode(' ', $alert) ?: 'la page de connexion est revenue'));
         }
     }
 

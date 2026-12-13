@@ -10,7 +10,7 @@ use Symfony\Component\Yaml\Yaml;
 final class Manifest
 {
     /**
-     * @param array<string, array{email: string, password: string}>                                                                                                                       $users
+     * @param array<string, string>                                                                                                                       $users
      * @param list<array{file: string, url: string, user: ?string, selector: ?string, highlight: ?string, wait: ?string, steps: list<array{click?: string, wait?: string, pause?: string}>}> $shots
      */
     private function __construct(
@@ -30,10 +30,8 @@ final class Manifest
 
         $users = [];
         foreach ((array) ($data['users'] ?? []) as $name => $user) {
-            if (!\is_array($user) || !isset($user['email'], $user['password'])) {
-                throw new \RuntimeException(sprintf('Le compte « %s » demande un email et un mot de passe.', $name));
-            }
-            $users[(string) $name] = ['email' => self::text($user['email']), 'password' => self::text($user['password'])];
+            // Le mot de passe est celui de tous les comptes de démo (DemoSeed::PASSWORD) : le manifeste ne le répète pas.
+            $users[(string) $name] = self::text($user);
         }
 
         $shots = [];
