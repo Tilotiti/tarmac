@@ -4453,9 +4453,9 @@
         <source>workCardDone</source>
         <target>VA</target>
       </trans-unit>
-      <trans-unit id="2006" resname="workCardVisa">
-        <source>workCardVisa</source>
-        <target>Visa</target>
+      <trans-unit id="2006" resname="workCardSignature">
+        <source>workCardSignature</source>
+        <target>Signature</target>
       </trans-unit>
       <trans-unit id="2007" resname="workCardLegendCritical">
         <source>workCardLegendCritical</source>
@@ -4465,13 +4465,17 @@
         <source>workCardLegendDone</source>
         <target>Tâche réalisée.</target>
       </trans-unit>
-      <trans-unit id="2009" resname="workCardLegendVisa">
-        <source>workCardLegendVisa</source>
-        <target>Nom et signature du membre ayant effectué la tâche.</target>
+      <trans-unit id="2009" resname="workCardLegendSignature">
+        <source>workCardLegendSignature</source>
+        <target>Nom et signature du membre qui a fait la tâche.</target>
       </trans-unit>
       <trans-unit id="2010" resname="workCardSignedInTarmac">
         <source>workCardSignedInTarmac</source>
         <target>Émargez avec un T pour indiquer que vous avez signé sur Tarmac.</target>
+      </trans-unit>
+      <trans-unit id="2011" resname="workCardDateTime">
+        <source>workCardDateTime</source>
+        <target>{date} à {time}</target>
       </trans-unit>
     </body>
 </file>

@@ -6,15 +6,15 @@ La carte de travail est le PDF d'un plan appliqué à un matériel. Le mécanici
 
 - Le bouton **Imprimer la carte de travail** est sur la fiche du matériel, d'une tâche et d'une sous-tâche. Il demande l'orientation : paysage ou portrait.
 - Chaque page porte le même en-tête : le nom du matériel en grand, le plan, le club, la date d'application et l'avancement au moment de l'impression.
-- Une tâche ouvre un bandeau crème avec son numéro, son titre et sa description. Le bandeau revient en haut de page quand la tâche continue.
-- Une sous-tâche montre son titre, sa consigne, une case **VA** à cocher et une case de visa à signer. Une sous-tâche critique porte la pastille **TC** et une seconde case de visa, pour le membre qualifié qui valide.
-- Une sous-tâche déjà réalisée dans Tarmac arrive cochée. Sa case de visa porte le nom du membre et la date. Il en va de même pour la validation.
-- En portrait, la consigne suit le titre et les deux visas se suivent dans une colonne de 48 mm. En paysage, le titre et la consigne sont côte à côte, et chaque visa a sa colonne : **Réalisé par**, **Validé par**.
-- Le pied de page donne la légende (TC, VA, Visa), la consigne du « T » et le numéro de page.
+- Une tâche ouvre un bandeau crème avec son numéro, son titre et sa description. Le bandeau revient en haut de page quand la tâche continue. Aucun espace ne précède un bandeau : un seul filet bleu nuit sépare deux tâches. Le numéro de la tâche occupe la colonne de la pastille TC, et tous les titres partent du même bord.
+- Une sous-tâche montre son titre, sa consigne, une case **VA** à cocher et une case de signature. Une sous-tâche critique porte la pastille **TC** et une seconde case de signature, pour le membre qualifié qui valide.
+- Une sous-tâche déjà réalisée dans Tarmac arrive cochée. Sa case de signature porte le nom du membre et la date. Il en va de même pour la validation.
+- En portrait, la consigne suit le titre et les deux cases de signature se suivent dans une colonne de 48 mm. En paysage, le titre et la consigne sont côte à côte, et chaque signature a sa colonne : **Réalisé par**, **Validé par**.
+- Le pied de page donne la légende (TC, VA, Signature), la consigne du « T » et le numéro de page.
 
 ## Les choix de mise en page
 
-- Le fond reste blanc et l'encre est bleu nuit : la carte passe sur une imprimante noir et blanc. L'orange ne sert qu'à la pastille TC, qui se lit aussi sans couleur grâce à ses lettres. Le crème marque les bandeaux et les visas déjà remplis.
+- Le fond reste blanc et l'encre est bleu nuit : la carte passe sur une imprimante noir et blanc. L'orange ne sert qu'à la pastille TC, qui se lit aussi sans couleur grâce à ses lettres. Le crème marque les bandeaux et les signatures déjà remplies.
 - Le texte est en 8 points, le titre d'une sous-tâche en 9,5 points. L'ancienne carte était en 6 points : une visite annuelle de 293 sous-tâches passe de 18 à 34 pages en portrait, de 24 à 43 en paysage.
 - Une sous-tâche ne se coupe jamais entre deux pages. Un bandeau ne reste jamais seul en bas de page.
 

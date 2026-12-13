@@ -9,15 +9,15 @@
 	{% endfor %}
 {% endfor %}
 
-{# Case de visa : vide, elle se remplit au stylo ; remplie, elle porte le nom et la date saisis dans Tarmac. #}
-{% macro visa(label, member, date, showLabel) %}
-	<div class="visa-box{{ member ? ' visa-box-filled' }}">
+{# Case de signature : vide, elle se remplit au stylo ; remplie, elle porte le nom et la date saisis dans Tarmac. #}
+{% macro signature(label, member, date, showLabel) %}
+	<div class="signature-box{{ member ? ' signature-box-filled' }}">
 		{% if showLabel %}
-			<div class="visa-label">{{ label|trans }}</div>
+			<div class="signature-label">{{ label|trans }}</div>
 		{% endif %}
 		{% if member %}
-			<div class="visa-name">{{ member.fullname }}</div>
-			<div class="visa-date">{{ date|date('d/m/Y à H:i') }}</div>
+			<div class="signature-name">{{ member.fullname }}</div>
+			<div class="signature-date">{{ 'workCardDateTime'|trans({date: date|date('d/m/Y'), time: date|date('H:i')}) }}</div>
 		{% endif %}
 	</div>
 {% endmacro %}
@@ -31,7 +31,7 @@
 			/* Encre : bleu nuit #0b1d2e, bleu moyen #345b7c, orange #f4a261, crème #f4ecd8. Le fond reste blanc : la carte s'imprime, souvent en noir et blanc. */
 			@page {
 				size: A4 {{ orientation }};
-				margin: 26mm 12mm 20mm;
+				margin: 22mm 12mm 20mm;
 			}
 
 			body {
@@ -59,7 +59,7 @@
 			/* En-tête, répété sur chaque page : une feuille isolée dit de quel matériel elle parle. */
 			#header {
 				position: fixed;
-				top: -19mm;
+				top: -15mm;
 				left: 0;
 				right: 0;
 				height: 14.5mm;
@@ -79,11 +79,15 @@
 			}
 
 			.header-side {
-				width: 74mm;
+				width: 86mm;
 				text-align: right;
 				font-size: 8pt;
 				line-height: 1.4;
 				color: #345b7c;
+			}
+
+			.header-progress {
+				white-space: nowrap;
 			}
 
 			.header-document {
@@ -116,10 +120,6 @@
 			}
 
 			/* Une tâche : un tableau, dont le bandeau se répète quand la tâche continue sur la page suivante. */
-			.task {
-				margin-bottom: 4mm;
-			}
-
 			/* dompdf ne coupe pas la page entre le bandeau et la première sous-tâche. */
 			.task-band {
 				page-break-after: avoid;
@@ -138,9 +138,13 @@
 				line-height: 1.2;
 			}
 
-			.task-number {
+			/* Le numéro occupe la colonne de la pastille TC : titres de tâche et de sous-tâche partent du même bord. */
+			.task-band th.task-number {
+				font-size: 11pt;
+				font-weight: bold;
+				line-height: 1.2;
 				color: #345b7c;
-				padding-right: 1.5mm;
+				padding-right: 0;
 			}
 
 			.task-band .column-label {
@@ -215,48 +219,48 @@
 				height: 6mm;
 			}
 
-			.visa-box {
+			.signature-box {
 				min-height: 8.5mm;
 				border: 0.75pt solid #7d92a6;
 				border-radius: 1.5mm;
 				padding: 1mm 1.5mm 0.8mm;
 			}
 
-			.visa-box-filled {
+			.signature-box-filled {
 				background-color: #f4ecd8;
 				border-color: #f4ecd8;
 			}
 
-			.visa-label {
+			.signature-label {
 				font-size: 6.5pt;
 				line-height: 1.2;
 				color: #345b7c;
 			}
 
-			.visa-name {
+			.signature-name {
 				font-size: 8pt;
 				font-weight: bold;
 				line-height: 1.25;
 				margin-top: 0.3mm;
 			}
 
-			.visa-date {
+			.signature-date {
 				font-size: 7pt;
 				line-height: 1.25;
 			}
 
 			{% if landscape %}
-			/* Paysage : titre et consigne côte à côte, une colonne de visa par signataire. */
+			/* Paysage : titre et consigne côte à côte, une colonne de signature par signataire. */
 			.tc-column { width: 10mm; }
 			.title-column { width: 60mm; }
 			.va-column { width: 12mm; }
-			.visa-column { width: 36mm; }
+			.signature-column { width: 36mm; }
 
-			.subtask td.visa-column-first {
+			.subtask td.signature-column-first {
 				padding-right: 1mm;
 			}
 
-			.subtask td.visa-column-last {
+			.subtask td.signature-column-last {
 				padding-left: 1mm;
 			}
 
@@ -264,12 +268,12 @@
 				margin-top: 0.2mm;
 			}
 			{% else %}
-			/* Portrait : la consigne sous le titre, les deux visas l'un sous l'autre. */
+			/* Portrait : la consigne sous le titre, les deux cases l'un sous l'autre. */
 			.tc-column { width: 10mm; }
 			.va-column { width: 12mm; }
-			.visa-column { width: 48mm; }
+			.signature-column { width: 48mm; }
 
-			.visa-box + .visa-box {
+			.signature-box + .signature-box {
 				margin-top: 1.2mm;
 			}
 			{% endif %}
@@ -286,7 +290,7 @@
 					<td class="header-side">
 						<div class="header-document">{{ 'workCard'|trans }}</div>
 						<div>{{ club.name }} · {{ 'workCardAppliedAt'|trans({date: application.appliedAt|date('d/m/Y')}) }}</div>
-						<div>{{ 'workCardProgress'|trans({date: 'now'|date('d/m/Y à H:i'), done: doneCount, total: subTaskCount}) }}</div>
+						<div class="header-progress">{{ 'workCardProgress'|trans({date: 'workCardDateTime'|trans({date: 'now'|date('d/m/Y'), time: 'now'|date('H:i')}), done: doneCount, total: subTaskCount}) }}</div>
 					</td>
 				</tr>
 			</table>
@@ -298,7 +302,7 @@
 				<span class="legend-item"><strong>{{ 'workCardDone'|trans }}</strong> {{ 'workCardLegendDone'|trans }}</span>
 			</div>
 			<div>
-				<span class="legend-item"><strong>{{ 'workCardVisa'|trans }}</strong> {{ 'workCardLegendVisa'|trans }}</span>
+				<span class="legend-item"><strong>{{ 'workCardSignature'|trans }}</strong> {{ 'workCardLegendSignature'|trans }}</span>
 				{{ 'workCardSignedInTarmac'|trans }}
 			</div>
 		</div>
@@ -307,18 +311,19 @@
 			<table class="task">
 				<thead>
 					<tr class="task-band">
-						<th colspan="{{ landscape ? 3 : 2 }}">
-							<div class="task-title"><span class="task-number">{{ loop.index }}</span>{{ task.title }}</div>
+						<th class="tc-column task-number">{{ loop.index }}</th>
+						<th colspan="{{ landscape ? 2 : 1 }}">
+							<div class="task-title">{{ task.title }}</div>
 							{% if task.description %}
 								<div class="task-description">{{ task.description|nl2br }}</div>
 							{% endif %}
 						</th>
 						<th class="column-label column-label-va va-column">{{ 'workCardDone'|trans }}</th>
 						{% if landscape %}
-							<th class="column-label visa-column">{{ 'doneBy'|trans }}</th>
-							<th class="column-label visa-column">{{ 'inspectedBy'|trans }}</th>
+							<th class="column-label signature-column">{{ 'doneBy'|trans }}</th>
+							<th class="column-label signature-column">{{ 'inspectedBy'|trans }}</th>
 						{% else %}
-							<th class="column-label visa-column">{{ 'workCardVisa'|trans }}</th>
+							<th class="column-label signature-column">{{ 'workCardSignature'|trans }}</th>
 						{% endif %}
 					</tr>
 				</thead>
@@ -355,19 +360,19 @@
 								{% endif %}
 							</td>
 							{% if landscape %}
-								<td class="visa-column visa-column-first">
-									{{ _self.visa('doneBy', subtask.doneBy, subtask.doneAt, false) }}
+								<td class="signature-column signature-column-first">
+									{{ _self.signature('doneBy', subtask.doneBy, subtask.doneAt, false) }}
 								</td>
-								<td class="visa-column visa-column-last">
+								<td class="signature-column signature-column-last">
 									{% if subtask.requiresInspection %}
-										{{ _self.visa('inspectedBy', subtask.inspectedBy, subtask.inspectedAt, false) }}
+										{{ _self.signature('inspectedBy', subtask.inspectedBy, subtask.inspectedAt, false) }}
 									{% endif %}
 								</td>
 							{% else %}
-								<td class="visa-column">
-									{{ _self.visa('doneBy', subtask.doneBy, subtask.doneAt, true) }}
+								<td class="signature-column">
+									{{ _self.signature('doneBy', subtask.doneBy, subtask.doneAt, true) }}
 									{% if subtask.requiresInspection %}
-										{{ _self.visa('inspectedBy', subtask.inspectedBy, subtask.inspectedAt, true) }}
+										{{ _self.signature('inspectedBy', subtask.inspectedBy, subtask.inspectedAt, true) }}
 									{% endif %}
 								</td>
 							{% endif %}

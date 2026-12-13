@@ -134,15 +134,15 @@ class WorkCardTest extends FunctionalTestCase
             // « Contrôle des pneus » : ni critique ni réalisée, une seule case vide.
             $this->assertCount(0, $rows->eq(0)->filter('.tc-badge'), $orientation);
             $this->assertCount(1, $rows->eq(0)->filter('.va-box'), $orientation);
-            $this->assertCount(1, $rows->eq(0)->filter('.visa-box'), $orientation);
-            $this->assertCount(0, $rows->eq(0)->filter('.visa-box-filled'), $orientation);
+            $this->assertCount(1, $rows->eq(0)->filter('.signature-box'), $orientation);
+            $this->assertCount(0, $rows->eq(0)->filter('.signature-box-filled'), $orientation);
 
             $this->assertCount(1, $rows->eq(1)->filter('.tc-badge'), $orientation);
             $this->assertCount(1, $rows->eq(1)->filter('.va-done'), $orientation);
-            $this->assertCount(2, $rows->eq(1)->filter('.visa-box'), $orientation);
-            $this->assertCount(1, $rows->eq(1)->filter('.visa-box-filled'), $orientation);
-            $this->assertStringContainsString($this->manager->getFullname(), $rows->eq(1)->filter('.visa-box-filled')->text());
-            $this->assertStringContainsString('01/12/2026 à 10:30', $rows->eq(1)->filter('.visa-box-filled')->text());
+            $this->assertCount(2, $rows->eq(1)->filter('.signature-box'), $orientation);
+            $this->assertCount(1, $rows->eq(1)->filter('.signature-box-filled'), $orientation);
+            $this->assertStringContainsString($this->manager->getFullname(), $rows->eq(1)->filter('.signature-box-filled')->text());
+            $this->assertStringContainsString('01/12/2026 à 10:30', $rows->eq(1)->filter('.signature-box-filled')->text());
         }
     }
 
