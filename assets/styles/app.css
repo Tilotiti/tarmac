@@ -3168,6 +3168,9 @@ h3, .h3 { font-size: 1.2rem; }
     max-width: 46rem;
     margin-inline: auto;
 }
+.tarmac-news .card-link + .card-link {
+    margin-left: 0; /* Bootstrap décale un .card-link qui en suit un autre */
+}
 .tarmac-news-line {
     padding: .75rem 1rem;
     border-left: 3px solid var(--td-border-strong);
