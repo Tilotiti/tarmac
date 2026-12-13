@@ -4477,6 +4477,163 @@
         <source>workCardDateTime</source>
         <target>{date} à {time}</target>
       </trans-unit>
+      <!-- Tableau de bord de l'usage (admin) -->
+      <trans-unit id="2012" resname="usageDashboardTitle">
+        <source>usageDashboardTitle</source>
+        <target>Usage de Tarmac</target>
+      </trans-unit>
+      <trans-unit id="2013" resname="usageActiveClubs7">
+        <source>usageActiveClubs7</source>
+        <target>Clubs actifs sur 7 jours</target>
+      </trans-unit>
+      <trans-unit id="2014" resname="usageActiveClubs30">
+        <source>usageActiveClubs30</source>
+        <target>Clubs actifs sur 30 jours</target>
+      </trans-unit>
+      <trans-unit id="2015" resname="usageActingMembers">
+        <source>usageActingMembers</source>
+        <target>Membres qui agissent, sur 30 jours</target>
+      </trans-unit>
+      <trans-unit id="2016" resname="usageVisitingMembers">
+        <source>usageVisitingMembers</source>
+        <target>Membres venus, sur 30 jours</target>
+      </trans-unit>
+      <trans-unit id="2017" resname="usageWeeklyActions">
+        <source>usageWeeklyActions</source>
+        <target>Actions par semaine</target>
+      </trans-unit>
+      <trans-unit id="2018" resname="usageWeekOf">
+        <source>usageWeekOf</source>
+        <target>Semaine du {date}</target>
+      </trans-unit>
+      <trans-unit id="2019" resname="usageActionCount">
+        <source>usageActionCount</source>
+        <target>{count, plural, =0 {aucune action} one {# action} other {# actions}}</target>
+      </trans-unit>
+      <trans-unit id="2020" resname="usageClubCount">
+        <source>usageClubCount</source>
+        <target>{count, plural, =0 {aucun club} one {# club} other {# clubs}}</target>
+      </trans-unit>
+      <trans-unit id="2021" resname="usageMemberCount">
+        <source>usageMemberCount</source>
+        <target>{count, plural, =0 {aucun membre} one {# membre} other {# membres}}</target>
+      </trans-unit>
+      <trans-unit id="2022" resname="usageEquipmentCount">
+        <source>usageEquipmentCount</source>
+        <target>{count, plural, =0 {aucun équipement} one {# équipement} other {# équipements}}</target>
+      </trans-unit>
+      <trans-unit id="2023" resname="usageDoneSubTaskCount">
+        <source>usageDoneSubTaskCount</source>
+        <target>{count, plural, =0 {aucune sous-tâche réalisée} one {# sous-tâche réalisée} other {# sous-tâches réalisées}}</target>
+      </trans-unit>
+      <trans-unit id="2024" resname="usageClubsTitle">
+        <source>usageClubsTitle</source>
+        <target>Clubs</target>
+      </trans-unit>
+      <trans-unit id="2025" resname="usageFeaturesTitle">
+        <source>usageFeaturesTitle</source>
+        <target>Fonctions</target>
+      </trans-unit>
+      <trans-unit id="2026" resname="usageLastAction">
+        <source>usageLastAction</source>
+        <target>Dernière action :</target>
+      </trans-unit>
+      <trans-unit id="2027" resname="usageLastVisit">
+        <source>usageLastVisit</source>
+        <target>dernière visite :</target>
+      </trans-unit>
+      <trans-unit id="2028" resname="usageNever">
+        <source>usageNever</source>
+        <target>jamais</target>
+      </trans-unit>
+      <trans-unit id="2029" resname="usageDisabled">
+        <source>usageDisabled</source>
+        <target>Désactivé</target>
+      </trans-unit>
+      <trans-unit id="2030" resname="usageWindowHelp">
+        <source>usageWindowHelp</source>
+        <target>Les chiffres d'un club portent sur les 30 derniers jours. Une action est une ligne datée qu'un membre crée : sous-tâche réalisée ou validée, temps saisi, plan appliqué, anomalie, achat, invitation, demande d'adhésion traitée. Tarmac note les visites depuis décembre 2026 : « jamais » veut dire qu'aucune visite n'est notée. Le club de démonstration n'entre dans aucun chiffre.</target>
+      </trans-unit>
+      <trans-unit id="2031" resname="usageFeaturesHelp">
+        <source>usageFeaturesHelp</source>
+        <target>Pour chaque fonction : les clubs actifs qui s'en sont servis sur 30 jours, et leurs actions. La barre compare ce nombre de clubs aux clubs actifs.</target>
+      </trans-unit>
+      <trans-unit id="2032" resname="usageFeatureMaintenance">
+        <source>usageFeatureMaintenance</source>
+        <target>Maintenance</target>
+      </trans-unit>
+      <trans-unit id="2033" resname="usageFeatureInspection">
+        <source>usageFeatureInspection</source>
+        <target>Validation</target>
+      </trans-unit>
+      <trans-unit id="2034" resname="usageFeatureTimeEntry">
+        <source>usageFeatureTimeEntry</source>
+        <target>Saisie de temps</target>
+      </trans-unit>
+      <trans-unit id="2035" resname="usageFeaturePlan">
+        <source>usageFeaturePlan</source>
+        <target>Plans appliqués</target>
+      </trans-unit>
+      <trans-unit id="2036" resname="usageFeatureAnomaly">
+        <source>usageFeatureAnomaly</source>
+        <target>Anomalies</target>
+      </trans-unit>
+      <trans-unit id="2037" resname="usageFeaturePurchase">
+        <source>usageFeaturePurchase</source>
+        <target>Achats</target>
+      </trans-unit>
+      <trans-unit id="2038" resname="usageFeatureInvitation">
+        <source>usageFeatureInvitation</source>
+        <target>Invitations</target>
+      </trans-unit>
+      <trans-unit id="2039" resname="usageFeatureJoinRequest">
+        <source>usageFeatureJoinRequest</source>
+        <target>Demandes d'adhésion</target>
+      </trans-unit>
+      <trans-unit id="2040" resname="usageStateActive">
+        <source>usageStateActive</source>
+        <target>Actif</target>
+      </trans-unit>
+      <trans-unit id="2041" resname="usageStateDeclining">
+        <source>usageStateDeclining</source>
+        <target>En baisse</target>
+      </trans-unit>
+      <trans-unit id="2042" resname="usageStateReadOnly">
+        <source>usageStateReadOnly</source>
+        <target>Lecture seule</target>
+      </trans-unit>
+      <trans-unit id="2043" resname="usageStateDormant">
+        <source>usageStateDormant</source>
+        <target>Endormi</target>
+      </trans-unit>
+      <trans-unit id="2044" resname="usageStateNeverStarted">
+        <source>usageStateNeverStarted</source>
+        <target>Jamais démarré</target>
+      </trans-unit>
+      <trans-unit id="2045" resname="usageStateActiveHelp">
+        <source>usageStateActiveHelp</source>
+        <target>au moins une action sur 30 jours, et au moins la moitié des actions des 30 jours d'avant.</target>
+      </trans-unit>
+      <trans-unit id="2046" resname="usageStateDecliningHelp">
+        <source>usageStateDecliningHelp</source>
+        <target>au moins une action sur 30 jours, mais moins de la moitié des actions des 30 jours d'avant.</target>
+      </trans-unit>
+      <trans-unit id="2047" resname="usageStateReadOnlyHelp">
+        <source>usageStateReadOnlyHelp</source>
+        <target>aucune action sur 30 jours, mais au moins une visite.</target>
+      </trans-unit>
+      <trans-unit id="2048" resname="usageStateDormantHelp">
+        <source>usageStateDormantHelp</source>
+        <target>ni action ni visite sur 30 jours.</target>
+      </trans-unit>
+      <trans-unit id="2049" resname="usageStateNeverStartedHelp">
+        <source>usageStateNeverStartedHelp</source>
+        <target>aucune sous-tâche réalisée depuis la création du club.</target>
+      </trans-unit>
+      <trans-unit id="2050" resname="privacyDataVisit">
+        <source>privacyDataVisit</source>
+        <target>Quand vous ouvrez l'espace d'un club, Tarmac note le jour de votre dernière visite, pour savoir quels clubs utilisent l'application.</target>
+      </trans-unit>
     </body>
 </file>
 </xliff>

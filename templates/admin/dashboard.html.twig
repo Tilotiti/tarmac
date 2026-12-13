@@ -1,47 +1,104 @@
 {% extends "admin/base.html.twig" %}
 
-{% block page_title %}Tableau de bord
-{% endblock %}
+{% block page_title %}{{ 'usageDashboardTitle'|trans }}{% endblock %}
 
 {% block page_content %}
-	<div class="row">
+	{# Vue d'ensemble #}
+	<div class="row row-cards">
+		{% for key, label in {activeClubs7: 'usageActiveClubs7', activeClubs30: 'usageActiveClubs30', actingMembers: 'usageActingMembers', visitingMembers: 'usageVisitingMembers'} %}
+			<div class="col-6 col-md-3">
+				<div class="card card-sm h-100">
+					<div class="card-body">
+						<div class="h1 mb-1">{{ overview[key] }}</div>
+						<div class="text-secondary small">{{ label|trans }}</div>
+					</div>
+				</div>
+			</div>
+		{% endfor %}
+
 		<div class="col-12">
 			<div class="card">
+				<div class="card-header"><h3 class="card-title">{{ 'usageWeeklyActions'|trans }}</h3></div>
 				<div class="card-body">
-					<h3 class="card-title">Bienvenue dans l'administration</h3>
-					<p class="text-secondary">
-						Vous êtes connecté en tant qu'administrateur. Utilisez le menu de navigation pour accéder aux différentes sections de l'administration.
-					</p>
+					<div class="tarmac-usage-weeks" role="img" aria-label="{{ 'usageWeeklyActions'|trans }}">
+						{% for week in weeks %}
+							<div class="tarmac-usage-week" title="{{ 'usageWeekOf'|trans({date: week.week|date('d/m')}) }} : {{ 'usageActionCount'|trans({count: week.actions}) }}">
+								<span class="tarmac-usage-week__value">{{ week.actions }}</span>
+								<span class="tarmac-usage-week__track"><span class="tarmac-usage-week__bar" style="height: {{ (week.actions / weekMax * 100)|round }}%"></span></span>
+								<span class="tarmac-usage-week__label">{{ week.week|date('d/m') }}</span>
+							</div>
+						{% endfor %}
+					</div>
 				</div>
 			</div>
 		</div>
-	</div>
 
-	<div class="row mt-3">
+		{# Clubs #}
 		<div class="col-12">
 			<div class="card">
-				<div class="card-header"><h3 class="card-title">Clubs créés ces 30 derniers jours</h3></div>
-				{% if recentClubs is empty %}
-					<div class="card-body text-secondary"><em>Aucune création récente</em></div>
-				{% else %}
-					<div class="list-group list-group-flush">
-						{% for club in recentClubs %}
-							<a href="{{ path('admin_club_show', {id: club.id}) }}" class="list-group-item list-group-item-action">
-								<div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
-									<div>
-										<strong>{{ club.name }}</strong> <span class="text-secondary">· {{ club.subdomain }}.{{ domain }}</span><br>
-										<span class="text-secondary small">{{ club.createdAt|date('d/m/Y') }}{% if club.createdBy %} · {{ club.createdBy.fullName }}{% endif %}{% if club.locationText %} · {{ club.locationText }}{% endif %}</span>
-									</div>
-									<div class="d-flex gap-2">
-										<span class="badge bg-blue-lt"><i class="ti ti-plane-tilt me-1"></i>{{ club.equipments|length }}</span>
-										<span class="badge bg-green-lt"><i class="ti ti-users me-1"></i>{{ club.memberships|length }}</span>
-										<span class="badge bg-orange-lt"><i class="ti ti-mail me-1"></i>{{ club.invitations|length }}</span>
-									</div>
+				<div class="card-header"><h3 class="card-title">{{ 'usageClubsTitle'|trans }}</h3></div>
+				<div class="list-group list-group-flush">
+					{% for club in clubs %}
+						<a href="{{ path('admin_club_show', {id: club.id}) }}" class="list-group-item list-group-item-action{{ club.enabled ? '' : ' text-secondary' }}">
+							<div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+								<div>
+									<strong>{{ club.name }}</strong>
+									<span class="text-secondary small d-block">{{ club.subdomain }}.{{ domain }}</span>
 								</div>
-							</a>
+								<div class="d-flex gap-1 flex-wrap">
+									{% if not club.enabled %}<span class="badge bg-secondary-lt">{{ 'usageDisabled'|trans }}</span>{% endif %}
+									<span class="badge bg-{{ club.state.color }}-lt">{{ club.state.label|trans }}</span>
+								</div>
+							</div>
+							<div class="tarmac-usage-figures small mt-2">
+								<span><i class="ti ti-users me-1"></i>{{ 'usageMemberCount'|trans({count: club.members}) }}</span>
+								<span><i class="ti ti-plane-tilt me-1"></i>{{ 'usageEquipmentCount'|trans({count: club.equipments}) }}</span>
+								<span><i class="ti ti-activity me-1"></i>{{ 'usageActionCount'|trans({count: club.actions}) }}</span>
+								<span><i class="ti ti-checks me-1"></i>{{ 'usageDoneSubTaskCount'|trans({count: club.doneSubTasks}) }}</span>
+							</div>
+							<div class="text-secondary small mt-1">
+								{{ 'usageLastAction'|trans }} {{ club.lastActionAt ? club.lastActionAt|date('d/m/Y') : 'usageNever'|trans }}
+								· {{ 'usageLastVisit'|trans }} {{ club.lastVisitAt ? club.lastVisitAt|date('d/m/Y') : 'usageNever'|trans }}
+							</div>
+							{% if club.features is not empty %}
+								<div class="d-flex gap-1 flex-wrap mt-2">
+									{% for feature in club.features %}
+										<span class="badge bg-azure-lt"><i class="ti {{ feature.icon }} me-1"></i>{{ feature.label|trans }}</span>
+									{% endfor %}
+								</div>
+							{% endif %}
+						</a>
+					{% endfor %}
+				</div>
+				<div class="card-footer text-secondary small">
+					<p class="mb-1">{{ 'usageWindowHelp'|trans }}</p>
+					<ul class="mb-0 ps-3">
+						{% for state in states %}
+							<li><strong>{{ state.label|trans }}</strong> : {{ (state.label ~ 'Help')|trans }}</li>
 						{% endfor %}
-					</div>
-				{% endif %}
+					</ul>
+				</div>
+			</div>
+		</div>
+
+		{# Fonctions #}
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header"><h3 class="card-title">{{ 'usageFeaturesTitle'|trans }}</h3></div>
+				<div class="list-group list-group-flush">
+					{% for row in features %}
+						<div class="list-group-item">
+							<div class="d-flex justify-content-between align-items-center gap-2">
+								<span><i class="ti {{ row.feature.icon }} me-2 text-secondary"></i>{{ row.feature.label|trans }}</span>
+								<span class="text-secondary small text-end">{{ 'usageClubCount'|trans({count: row.clubs}) }} · {{ 'usageActionCount'|trans({count: row.actions}) }}</span>
+							</div>
+							<div class="progress progress-sm mt-2">
+								<div class="progress-bar" style="width: {{ overview.activeClubs30 > 0 ? (row.clubs / overview.activeClubs30 * 100)|round : 0 }}%"></div>
+							</div>
+						</div>
+					{% endfor %}
+				</div>
+				<div class="card-footer text-secondary small">{{ 'usageFeaturesHelp'|trans }}</div>
 			</div>
 		</div>
 	</div>

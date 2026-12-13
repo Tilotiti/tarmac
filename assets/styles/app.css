@@ -3497,3 +3497,66 @@ h3, .h3 { font-size: 1.2rem; }
     font-weight: 700;
     margin: 1.5rem 0 0.5rem;
 }
+
+/* Tableau de bord de l'administration : actions par semaine */
+.tarmac-usage-weeks {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    height: 10rem;
+}
+
+.tarmac-usage-week {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+}
+
+.tarmac-usage-week__value,
+.tarmac-usage-week__label {
+    font-size: 0.65rem;
+    color: var(--td-ink-mid, var(--tblr-secondary));
+    white-space: nowrap;
+}
+
+.tarmac-usage-week__track {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    width: 100%;
+}
+
+.tarmac-usage-week__bar {
+    width: 100%;
+    min-height: 2px;
+    border-radius: 3px 3px 0 0;
+    background: var(--td-deep);
+}
+
+.tarmac-usage-week__label {
+    margin-top: 0.25rem;
+}
+
+/* Sur mobile, une date sur deux : douze dates ne tiennent pas sur 320 px. */
+.tarmac-usage-week:nth-child(odd) .tarmac-usage-week__label {
+    visibility: hidden;
+}
+
+.tarmac-usage-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+}
+
+@media (min-width: 768px) {
+    .tarmac-usage-week:nth-child(odd) .tarmac-usage-week__label {
+        visibility: visible;
+    }
+
+    .tarmac-usage-week__value,
+    .tarmac-usage-week__label {
+        font-size: 0.75rem;
+    }
+}
