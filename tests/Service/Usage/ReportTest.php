@@ -95,14 +95,15 @@ class ReportTest extends FunctionalTestCase
         self::assertCount(count(Feature::cases()), $features);
     }
 
-    public function testWeeksEndWithTheCurrentWeek(): void
+    public function testHistoryOfAllClubsLeavesTheDemoClubOut(): void
     {
-        $weeks = $this->report()->weeks();
+        $weeks = $this->report()->history(null, Period::Week);
 
-        self::assertCount(Period::COUNT, $weeks);
-        self::assertSame($this->now->modify('monday this week')->format('Y-m-d'), end($weeks)['week']->format('Y-m-d'));
+        self::assertCount(Period::COUNT, $weeks['periods']);
+        self::assertSame($this->now->modify('monday this week')->format('Y-m-d'), end($weeks['periods'])->format('Y-m-d'));
         // Alpha 2, Bravo 3 + 1, l'invitation d'Echo : Charlie et Delta tombent avant, le club de démonstration ne compte pas.
-        self::assertSame(7, array_sum(array_column($weeks, 'actions')));
+        self::assertSame(7, array_sum($weeks['totals']));
+        self::assertSame([Feature::Maintenance, Feature::Invitation], array_column($weeks['rows'], 'feature'));
     }
 
     public function testHistoryCountsAClubActionsByFeatureAndPeriod(): void
@@ -159,6 +160,7 @@ class ReportTest extends FunctionalTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('body', 'En baisse');
+        $this->assertSelectorExists('.tarmac-usage-chart__segment');
         $this->assertSelectorTextNotContains('body', 'Club de démonstration');
     }
 

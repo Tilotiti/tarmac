@@ -4,10 +4,11 @@
 
 - L'administration vit sur `www`, sous `/admin`. Elle demande `ROLE_ADMIN`.
 - Le tableau de bord (`/admin`, `admin_dashboard`) montre l'usage de Tarmac en trois parties.
-  - **Vue d'ensemble :** clubs actifs sur 7 et sur 30 jours, membres qui agissent et membres venus sur 30 jours, actions par semaine sur 12 semaines.
+  - **Vue d'ensemble :** clubs actifs sur 7 et sur 30 jours, membres qui agissent et membres venus sur 30 jours, et le graphique des actions de tous les clubs actifs.
   - **Clubs :** une carte par club, triée par date de la dernière action. Elle donne les membres, les équipements, les actions et les sous-tâches réalisées sur 30 jours, les dates de la dernière action et de la dernière visite, les fonctions utilisées avec leurs actions, et l'état du club.
   - **Fonctions :** pour chaque fonction, les clubs actifs qui s'en sont servis sur 30 jours, et leurs actions.
-- La fiche d'un club (`/admin/clubs/{id}`, `admin_club_show`) montre ses actions par fonction et par période : 12 semaines par défaut, 12 mois avec `?period=month`. Une fonction sans action sur la fenêtre ne figure pas.
+- La fiche d'un club (`/admin/clubs/{id}`, `admin_club_show`) montre le même graphique, pour ce club seul.
+- Le graphique (`templates/admin/usageHistory.html.twig`) empile les actions par fonction, une barre par période : 12 semaines par défaut, 12 mois avec `?period=month`. Une fonction sans action sur la fenêtre ne figure pas. Chaque fonction garde sa couleur (`Feature::color()`, palette catégorielle validée pour les daltoniens). Le survol d'un segment donne la fonction, la période et le nombre. « Voir les chiffres » ouvre le tableau : quatre couleurs ont un contraste faible sur le fond blanc, et le tableau leur sert de relais.
 - Ces écrans ne nomment aucun membre.
 
 ## Le vocabulaire
@@ -48,12 +49,12 @@
 
 ## Les comptages
 
-- `Service/Usage/Report` lit les chiffres en SQL (DBAL), par requêtes groupées : aucune collection ne se charge. Une requête par club et par fonction sert les clubs, la vue d'ensemble et les fonctions. Trois autres donnent les clubs, les membres distincts et les semaines.
-- `Report::history()` compte les actions d'un club par fonction et par période (`Service/Usage/Period`).
+- `Service/Usage/Report` lit les chiffres en SQL (DBAL), par requêtes groupées : aucune collection ne se charge. Une requête par club et par fonction sert les clubs, la vue d'ensemble et les fonctions.
+- `Report::history()` compte les actions par fonction et par période (`Service/Usage/Period`), pour un club ou pour tous les clubs actifs. Trois autres requêtes donnent la vue d'ensemble et les clubs.
 - `Report` prend la date courante en argument : les tests fixent leur fenêtre.
 
 ## Tests
 
-- `tests/Service/Usage/ReportTest` : états, comptages par club et par fonction, historique d'un club et sa fiche, vue d'ensemble, semaines, club de démonstration et club désactivé, rendu de `/admin`.
+- `tests/Service/Usage/ReportTest` : états, comptages par club et par fonction, historique d'un club et sa fiche, vue d'ensemble, historique de tous les clubs, club de démonstration et club désactivé, rendu de `/admin`.
 - `tests/Service/Membership/MembershipManagerTest` : une écriture par jour au plus, une page de club note la visite, une page de `www` non.
 - `tests/Functional/AdminClubTest` : la liste et la fiche d'un club.

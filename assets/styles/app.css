@@ -3498,15 +3498,34 @@ h3, .h3 { font-size: 1.2rem; }
     margin: 1.5rem 0 0.5rem;
 }
 
-/* Tableau de bord de l'administration : actions par semaine */
-.tarmac-usage-weeks {
+/* Administration : actions par fonction et par période, en barres empilées */
+.tarmac-usage-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+}
+
+.tarmac-usage-legend__swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.35rem;
+    border-radius: 2px;
+    vertical-align: -1px;
+}
+
+.tarmac-usage-chart {
     display: flex;
     align-items: stretch;
     gap: 0.25rem;
-    height: 10rem;
+    height: 12rem;
 }
 
-.tarmac-usage-week {
+.tarmac-usage-chart__period {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -3514,33 +3533,51 @@ h3, .h3 { font-size: 1.2rem; }
     min-width: 0;
 }
 
-.tarmac-usage-week__value,
-.tarmac-usage-week__label {
+.tarmac-usage-chart__value,
+.tarmac-usage-chart__label {
     font-size: 0.65rem;
-    color: var(--td-ink-mid, var(--tblr-secondary));
+    color: var(--td-ink-mid);
     white-space: nowrap;
 }
 
-.tarmac-usage-week__track {
+.tarmac-usage-chart__value {
+    margin-bottom: 0.15rem;
+}
+
+.tarmac-usage-chart__track {
     display: flex;
     flex: 1;
-    align-items: flex-end;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
     width: 100%;
 }
 
-.tarmac-usage-week__bar {
+/* Les segments empilés, séparés par 2 px de fond ; le haut de la barre est arrondi. */
+.tarmac-usage-chart__bar {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     width: 100%;
+    overflow: hidden;
+    border-radius: 4px 4px 0 0;
+}
+
+.tarmac-usage-chart__segment {
+    flex-basis: 0;
     min-height: 2px;
-    border-radius: 3px 3px 0 0;
-    background: var(--td-deep);
 }
 
-.tarmac-usage-week__label {
+.tarmac-usage-chart__segment:hover {
+    opacity: 0.75;
+}
+
+.tarmac-usage-chart__label {
     margin-top: 0.25rem;
 }
 
 /* Sur mobile, une date sur deux : douze dates ne tiennent pas sur 320 px. */
-.tarmac-usage-week:nth-child(odd) .tarmac-usage-week__label {
+.tarmac-usage-chart__period:nth-child(odd) .tarmac-usage-chart__label {
     visibility: hidden;
 }
 
@@ -3551,12 +3588,12 @@ h3, .h3 { font-size: 1.2rem; }
 }
 
 @media (min-width: 768px) {
-    .tarmac-usage-week:nth-child(odd) .tarmac-usage-week__label {
+    .tarmac-usage-chart__period:nth-child(odd) .tarmac-usage-chart__label {
         visibility: visible;
     }
 
-    .tarmac-usage-week__value,
-    .tarmac-usage-week__label {
+    .tarmac-usage-chart__value,
+    .tarmac-usage-chart__label {
         font-size: 0.75rem;
     }
 }

@@ -82,40 +82,20 @@ class Report
     }
 
     /**
-     * Les actions de chaque semaine, du lundi au dimanche, la plus ancienne en tête ; la dernière est la semaine en cours.
+     * Les actions par fonction et par période, d'un club ou de tous les clubs actifs. Une fonction sans action sur la
+     * fenêtre ne figure pas.
      *
-     * @return list<array{week: \DateTimeImmutable, actions: int}>
+     * @return array{periods: list<\DateTimeImmutable>, rows: list<array{feature: Feature, counts: list<int>, total: int}>, totals: list<int>, max: int}
      */
-    public function weeks(): array
-    {
-        $rows = $this->connection->fetchAllKeyValue(
-            "SELECT TO_CHAR(DATE_TRUNC('week', action.at), 'YYYY-MM-DD') AS period, COUNT(*)
-                FROM (" . self::ACTIONS . ') action JOIN club ON club.id = action.club_id
-                WHERE club.active AND club.subdomain NOT IN (:reserved) AND action.at >= :since AND action.at <= :now
-                GROUP BY period',
-            $this->window(['since' => Period::Week->first($this->now)]),
-            $this->types(),
-        );
-
-        return array_map(
-            static fn (\DateTimeImmutable $week): array => ['week' => $week, 'actions' => (int) ($rows[$week->format('Y-m-d')] ?? 0)],
-            $this->periods(Period::Week),
-        );
-    }
-
-    /**
-     * Les actions d'un club, par fonction et par période. Une fonction sans action sur la fenêtre ne figure pas.
-     *
-     * @return array{periods: list<\DateTimeImmutable>, rows: list<array{feature: Feature, counts: list<int>, total: int}>, totals: list<int>}
-     */
-    public function history(int $clubId, Period $period): array
+    public function history(?int $clubId, Period $period): array
     {
         $rows = $this->connection->fetchAllAssociative(
             "SELECT action.feature, TO_CHAR(DATE_TRUNC(:unit, action.at), 'YYYY-MM-DD') AS period, COUNT(*) AS actions
-                FROM (" . self::ACTIONS . ') action
-                WHERE action.club_id = :club AND action.at >= :since AND action.at <= :now
+                FROM (" . self::ACTIONS . ') action JOIN club ON club.id = action.club_id
+                WHERE ' . (null === $clubId ? 'club.active AND club.subdomain NOT IN (:reserved)' : 'club.id = :club') . '
+                    AND action.at >= :since AND action.at <= :now
                 GROUP BY action.feature, period',
-            ['unit' => $period->value, 'club' => $clubId, 'since' => $period->first($this->now), 'now' => $this->now],
+            $this->window(['since' => $period->first($this->now)]) + ['unit' => $period->value, 'club' => $clubId],
             $this->types(),
         );
         $counts = [];
@@ -125,7 +105,7 @@ class Report
 
         $periods = $this->periods($period);
         $keys = array_map(static fn (\DateTimeImmutable $start): string => $start->format('Y-m-d'), $periods);
-        $history = ['periods' => $periods, 'rows' => [], 'totals' => array_fill(0, count($periods), 0)];
+        $history = ['periods' => $periods, 'rows' => [], 'totals' => array_fill(0, count($periods), 0), 'max' => 1];
         foreach (Feature::cases() as $feature) {
             if (!isset($counts[$feature->value])) {
                 continue;
@@ -136,6 +116,8 @@ class Report
                 $history['totals'][$index] += $count;
             }
         }
+
+        $history['max'] = max(1, ...$history['totals']);
 
         return $history;
     }

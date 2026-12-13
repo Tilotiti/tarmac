@@ -17,20 +17,7 @@
 		{% endfor %}
 
 		<div class="col-12">
-			<div class="card">
-				<div class="card-header"><h3 class="card-title">{{ 'usageWeeklyActions'|trans }}</h3></div>
-				<div class="card-body">
-					<div class="tarmac-usage-weeks" role="img" aria-label="{{ 'usageWeeklyActions'|trans }}">
-						{% for week in weeks %}
-							<div class="tarmac-usage-week" title="{{ 'usageWeekOf'|trans({date: week.week|date('d/m')}) }} : {{ 'usageActionCount'|trans({count: week.actions}) }}">
-								<span class="tarmac-usage-week__value">{{ week.actions }}</span>
-								<span class="tarmac-usage-week__track"><span class="tarmac-usage-week__bar" style="height: {{ (week.actions / weekMax * 100)|round }}%"></span></span>
-								<span class="tarmac-usage-week__label">{{ week.week|date('d/m') }}</span>
-							</div>
-						{% endfor %}
-					</div>
-				</div>
-			</div>
+			{{ include('admin/usageHistory.html.twig', {route: 'admin_dashboard', routeParameters: {}}) }}
 		</div>
 
 		{# Clubs #}

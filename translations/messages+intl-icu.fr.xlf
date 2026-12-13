@@ -4498,14 +4498,6 @@
         <source>usageVisitingMembers</source>
         <target>Membres venus, sur 30 jours</target>
       </trans-unit>
-      <trans-unit id="2017" resname="usageWeeklyActions">
-        <source>usageWeeklyActions</source>
-        <target>Actions par semaine</target>
-      </trans-unit>
-      <trans-unit id="2018" resname="usageWeekOf">
-        <source>usageWeekOf</source>
-        <target>Semaine du {date}</target>
-      </trans-unit>
       <trans-unit id="2019" resname="usageActionCount">
         <source>usageActionCount</source>
         <target>{count, plural, =0 {aucune action} one {# action} other {# actions}}</target>
@@ -4657,6 +4649,10 @@
       <trans-unit id="2056" resname="usagePeriodMonth">
         <source>usagePeriodMonth</source>
         <target>12 mois</target>
+      </trans-unit>
+      <trans-unit id="2057" resname="usageHistoryTable">
+        <source>usageHistoryTable</source>
+        <target>Voir les chiffres</target>
       </trans-unit>
     </body>
 </file>
