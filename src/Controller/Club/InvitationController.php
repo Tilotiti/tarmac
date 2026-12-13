@@ -106,6 +106,7 @@ class InvitationController extends ExtendedController
     }
 
     #[Route('/{id}', name: 'club_invitation_show', requirements: ['id' => '\d+'])]
+    #[IsGranted('MANAGE', 'invitation')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'members', 'route' => 'club_members'],
@@ -115,11 +116,6 @@ class InvitationController extends ExtendedController
     public function show(Request $request, Invitation $invitation): Response
     {
         $club = $this->clubResolver->resolve();
-
-        // Ensure invitation belongs to this club
-        if ($invitation->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         // Create form for the modal (email disabled since it can't be changed)
         $form = $this->createForm(InvitationType::class, $invitation, [
@@ -154,15 +150,9 @@ class InvitationController extends ExtendedController
     }
 
     #[Route('/{id}/resend', name: 'club_invitation_resend', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('MANAGE', 'invitation')]
     public function resendInvitation(Invitation $invitation): Response
     {
-        $club = $this->clubResolver->resolve();
-
-        // Ensure invitation belongs to this club
-        if ($invitation->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
-
         $this->invitationService->resendInvitation($invitation);
 
         $this->addFlash('success', 'invitationResent');
@@ -171,15 +161,9 @@ class InvitationController extends ExtendedController
     }
 
     #[Route('/{id}/delete', name: 'club_invitation_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('MANAGE', 'invitation')]
     public function deleteInvitation(Invitation $invitation): Response
     {
-        $club = $this->clubResolver->resolve();
-
-        // Ensure invitation belongs to this club
-        if ($invitation->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
-
         $this->invitationService->cancelInvitation($invitation);
 
         $this->addFlash('success', 'invitationCancelled');
@@ -188,12 +172,9 @@ class InvitationController extends ExtendedController
     }
 
     #[Route('/demandes/{id}/ignorer', name: 'club_join_request_ignore', methods: ['POST'])]
+    #[IsGranted('MANAGE', 'joinRequest')]
     public function ignoreJoinRequest(Request $request, JoinRequest $joinRequest): Response
     {
-        $club = $this->clubResolver->resolve();
-        if ($joinRequest->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
         if (!$this->isCsrfTokenValid('ignore-join-request-' . $joinRequest->getId(), (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException();
         }
@@ -206,10 +187,10 @@ class InvitationController extends ExtendedController
     }
 
     #[Route('/demandes/{id}/accepter', name: 'club_join_request_accept', methods: ['POST'])]
+    #[IsGranted('MANAGE', 'joinRequest')]
     public function acceptJoinRequest(Request $request, JoinRequest $joinRequest): Response
     {
-        $club = $this->clubResolver->resolve();
-        if ($joinRequest->getClub() !== $club || !$joinRequest->isOpen()) {
+        if (!$joinRequest->isOpen()) {
             throw $this->createNotFoundException();
         }
         if (!$this->isCsrfTokenValid('accept-join-request-' . $joinRequest->getId(), (string) $request->request->get('_token'))) {

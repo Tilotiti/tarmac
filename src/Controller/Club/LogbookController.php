@@ -66,6 +66,7 @@ class LogbookController extends ExtendedController
      * Show a specific member's logbook within the current club.
      */
     #[Route('/members/member/{id}/logbook', name: 'club_member_logbook')]
+    #[IsGranted('VIEW', 'membership')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'mechanicLogbook', 'route' => 'club_logbook'],
@@ -76,10 +77,6 @@ class LogbookController extends ExtendedController
     {
         $club = $this->clubResolver->resolve();
         $user = $this->getUser();
-
-        if ($membership->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         // Current user's membership in this club (for permission checks)
         $currentMembership = $this->membershipRepository->findOneBy([
@@ -130,15 +127,11 @@ class LogbookController extends ExtendedController
      * PDF export of logbook statistics for a member.
      */
     #[Route('/members/member/{id}/logbook/pdf', name: 'club_member_logbook_pdf')]
-    #[IsGranted('VIEW')]
+    #[IsGranted('VIEW', 'membership')]
     public function pdf(Request $request, #[MapEntity] Membership $membership): Response
     {
         $club = $this->clubResolver->resolve();
         $user = $this->getUser();
-
-        if ($membership->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         $currentMembership = $this->membershipRepository->findOneBy([
             'user' => $user,

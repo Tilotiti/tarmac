@@ -1,6 +1,6 @@
 {% extends 'layout/base.html.twig' %}
 
-{% block title %}Mon profil{% endblock %}
+{% block title %}{{ 'myProfile'|trans }}{% endblock %}
 
 {% block navbar_brand %}
 	{% include 'component/brandMark.html.twig' with {href: path('public_clubs')} %}
@@ -14,7 +14,7 @@
 					<span class="tarmac-page-eyebrow" style="cursor:default;">
 						<i class="ti ti-user-cog"></i>{{ 'myAccount'|trans|default('Mon compte') }}
 					</span>
-					<h2 class="page-title">Mon profil</h2>
+					<h2 class="page-title">{{ 'myProfile'|trans }}</h2>
 				</div>
 			</div>
 		</div>

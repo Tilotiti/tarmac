@@ -66,15 +66,10 @@ class MemberController extends ExtendedController
     }
 
     #[Route('/member/{id}/delete', name: 'club_member_delete', methods: ['POST'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'membership')]
     public function deleteMember(Membership $membership): Response
     {
         $club = $this->clubResolver->resolve();
-
-        // Ensure membership belongs to this club
-        if ($membership->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         // Prevent removing self if last manager
         $isSelf = $membership->getUser() === $this->getUser();
@@ -108,6 +103,7 @@ class MemberController extends ExtendedController
     }
 
     #[Route('/member/{id}', name: 'club_member_show')]
+    #[IsGranted('VIEW', 'membership')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'members', 'route' => 'club_members'],
@@ -116,11 +112,6 @@ class MemberController extends ExtendedController
     public function show(Request $request, Membership $membership): Response
     {
         $club = $this->clubResolver->resolve();
-
-        // Ensure membership belongs to this club
-        if ($membership->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         // Create form for the modal (only for managers)
         $form = null;

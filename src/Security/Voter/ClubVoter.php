@@ -3,8 +3,13 @@
 namespace App\Security\Voter;
 
 use App\Entity\Club;
+use App\Entity\Equipment;
+use App\Entity\Invitation;
+use App\Entity\JoinRequest;
+use App\Entity\Membership;
 use App\Entity\Plan;
 use App\Entity\PlanApplication;
+use App\Entity\Specialisation;
 use App\Entity\SubTask;
 use App\Entity\Task;
 use App\Entity\User;
@@ -75,7 +80,13 @@ class ClubVoter extends Voter
     {
         $club = match (true) {
             $subject instanceof Club => $subject,
-            $subject instanceof Plan, $subject instanceof Task => $subject->getClub(),
+            $subject instanceof Plan,
+            $subject instanceof Task,
+            $subject instanceof Equipment,
+            $subject instanceof Membership,
+            $subject instanceof Invitation,
+            $subject instanceof JoinRequest,
+            $subject instanceof Specialisation => $subject->getClub(),
             $subject instanceof SubTask => $subject->getTask()->getClub(),
             $subject instanceof PlanApplication => $subject->getEquipment()->getClub(),
             default => null,

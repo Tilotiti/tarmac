@@ -89,6 +89,7 @@ class SpecialisationController extends ExtendedController
     }
 
     #[Route('/{id}/edit', name: 'club_specialisation_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('MANAGE', 'specialisation')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'specialisations', 'route' => 'club_specialisations'],
@@ -97,10 +98,6 @@ class SpecialisationController extends ExtendedController
     public function edit(Request $request, Specialisation $specialisation): Response
     {
         $club = $this->clubResolver->resolve();
-
-        if ($specialisation->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         $form = $this->createForm(SpecialisationType::class, $specialisation);
         $form->handleRequest($request);
@@ -121,14 +118,9 @@ class SpecialisationController extends ExtendedController
     }
 
     #[Route('/{id}/delete', name: 'club_specialisation_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('MANAGE', 'specialisation')]
     public function delete(Request $request, Specialisation $specialisation): Response
     {
-        $club = $this->clubResolver->resolve();
-
-        if ($specialisation->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
-
         if (!$this->isCsrfTokenValid('delete' . $specialisation->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('error', 'invalidCsrfToken');
             return $this->redirectToRoute('club_specialisations');
@@ -143,6 +135,7 @@ class SpecialisationController extends ExtendedController
     }
 
     #[Route('/{id}/merge', name: 'club_specialisation_merge', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('MANAGE', 'specialisation')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'specialisations', 'route' => 'club_specialisations'],
@@ -151,10 +144,6 @@ class SpecialisationController extends ExtendedController
     public function merge(Request $request, Specialisation $specialisation): Response
     {
         $club = $this->clubResolver->resolve();
-
-        if ($specialisation->getClub() !== $club) {
-            throw $this->createNotFoundException();
-        }
 
         $others = array_filter(
             $this->specialisationRepository->findByClub($club),
