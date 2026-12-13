@@ -162,6 +162,7 @@ class PlanController extends ExtendedController
     }
 
     #[Route('/{id}', name: 'club_plan_show', requirements: ['id' => '\d+'])]
+    #[IsGranted('VIEW', 'plan')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'plans', 'route' => 'club_plans'],
@@ -193,7 +194,7 @@ class PlanController extends ExtendedController
     }
 
     #[Route('/{id}/edit', name: 'club_plan_edit', requirements: ['id' => '\d+'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'plan')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'plans', 'route' => 'club_plans'],
@@ -242,7 +243,7 @@ class PlanController extends ExtendedController
     }
 
     #[Route('/{id}/delete', name: 'club_plan_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'plan')]
     public function delete(Plan $plan, Request $request): Response
     {
         if ($this->isCsrfTokenValid('delete' . $plan->getId(), $request->request->get('_token'))) {
@@ -256,7 +257,7 @@ class PlanController extends ExtendedController
     }
 
     #[Route('/{id}/apply', name: 'club_plan_apply', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'plan')]
     #[Breadcrumb([
         ['label' => 'home', 'route' => 'club_dashboard'],
         ['label' => 'plans', 'route' => 'club_plans'],
@@ -326,7 +327,7 @@ class PlanController extends ExtendedController
     }
 
     #[Route('/{id}/export', name: 'club_plan_export', methods: ['GET'], requirements: ['id' => '\d+'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'plan')]
     public function export(Plan $plan): Response
     {
         $spreadsheet = $this->planSpreadsheetService->generateSpreadsheet($plan);
@@ -357,7 +358,7 @@ class PlanController extends ExtendedController
     }
 
     #[Route('/{id}/import', name: 'club_plan_import', methods: ['POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('MANAGE')]
+    #[IsGranted('MANAGE', 'plan')]
     public function import(Plan $plan, Request $request): Response
     {
         $form = $this->createForm(PlanImportType::class);

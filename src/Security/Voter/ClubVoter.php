@@ -3,6 +3,10 @@
 namespace App\Security\Voter;
 
 use App\Entity\Club;
+use App\Entity\Plan;
+use App\Entity\PlanApplication;
+use App\Entity\SubTask;
+use App\Entity\Task;
 use App\Entity\User;
 use App\Service\ClubResolver;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -35,13 +39,13 @@ class ClubVoter extends Voter
             return false;
         }
 
+        $club = $this->clubOf($subject);
+
         // Admins have access to everything
         if ($user->isAdmin()) {
             return true;
         }
 
-        // Sujet explicite (écrans www, admin) sinon résolution par le sous-domaine
-        $club = $subject instanceof Club ? $subject : $this->clubResolver->resolve();
         if (!$club) {
             return false;
         }
@@ -60,6 +64,32 @@ class ClubVoter extends Voter
             self::PILOT => $membership->isPilote(),
             default => false,
         };
+    }
+
+    /**
+     * Un club en sujet (écrans www, admin) vaut tel quel. Un objet d'un club donne son club, et n'existe
+     * que sur le sous-domaine de ce club : ailleurs, 404, même pour un admin. Sans sujet, le sous-domaine
+     * donne le club.
+     */
+    private function clubOf(mixed $subject): ?Club
+    {
+        $club = match (true) {
+            $subject instanceof Club => $subject,
+            $subject instanceof Plan, $subject instanceof Task => $subject->getClub(),
+            $subject instanceof SubTask => $subject->getTask()->getClub(),
+            $subject instanceof PlanApplication => $subject->getEquipment()->getClub(),
+            default => null,
+        };
+
+        if ($club === null) {
+            return $this->clubResolver->resolve();
+        }
+
+        if (!$subject instanceof Club) {
+            $this->clubResolver->assertCurrent($club);
+        }
+
+        return $club;
     }
 }
 

@@ -40,6 +40,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[IsGranted('VIEW')]
 class SubTaskController extends ExtendedController
 {
+    /** L'URL nomme la tâche et la sous-tâche : une sous-tâche d'une autre tâche répond 404. */
+    public const SUBTASK_OF_TASK = 'repository.findOneBy({"id": id, "task": taskId})';
+
     public function __construct(
         SubdomainService $subdomainService,
         private readonly ClubResolver $clubResolver,
@@ -195,7 +198,7 @@ class SubTaskController extends ExtendedController
         ['label' => '$subTask.task.title', 'route' => 'club_task_show', 'routeParameters' => ['id' => '$subTask.task.id']],
         ['label' => 'editSubTask'],
     ])]
-    public function edit(SubTask $subTask, Request $request): Response
+    public function edit(#[MapEntity(expr: self::SUBTASK_OF_TASK)] SubTask $subTask, Request $request): Response
     {
 
         $club = $this->clubResolver->resolve();
@@ -237,7 +240,7 @@ class SubTaskController extends ExtendedController
 
     #[Route('/{id}', name: 'club_subtask_show', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(SubTaskVoter::VIEW, 'subTask')]
-    public function show(SubTask $subTask, Request $request, BreadcrumbBuilder $breadcrumbBuilder): Response
+    public function show(#[MapEntity(expr: self::SUBTASK_OF_TASK)] SubTask $subTask, Request $request, BreadcrumbBuilder $breadcrumbBuilder): Response
     {
         $club = $this->clubResolver->resolve();
         $task = $subTask->getTask();
@@ -344,7 +347,7 @@ class SubTaskController extends ExtendedController
 
     #[Route('/{id}/complete', name: 'club_subtask_complete', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(SubTaskVoter::DO , 'subTask')]
-    public function complete(SubTask $subTask, Request $request): Response
+    public function complete(#[MapEntity(expr: self::SUBTASK_OF_TASK)] SubTask $subTask, Request $request): Response
     {
         $club = $this->clubResolver->resolve();
         $task = $subTask->getTask();
@@ -445,7 +448,7 @@ class SubTaskController extends ExtendedController
 
     #[Route('/{id}/delete-documentation', name: 'club_subtask_delete_documentation', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted(SubTaskVoter::EDIT, 'subTask')]
-    public function deleteDocumentation(SubTask $subTask, Request $request): Response
+    public function deleteDocumentation(#[MapEntity(expr: self::SUBTASK_OF_TASK)] SubTask $subTask, Request $request): Response
     {
         $task = $subTask->getTask();
         $token = $request->query->get('_token');
@@ -491,7 +494,7 @@ class SubTaskController extends ExtendedController
 
     #[Route('/{id}/inspect/approve', name: 'club_subtask_inspect_approve', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(SubTaskVoter::INSPECT, 'subTask')]
-    public function inspectApprove(SubTask $subTask): Response
+    public function inspectApprove(#[MapEntity(expr: self::SUBTASK_OF_TASK)] SubTask $subTask): Response
     {
         $task = $subTask->getTask();
         $this->taskStatusService->handleSubTaskInspectApprove($subTask, $this->getUser());
@@ -503,7 +506,7 @@ class SubTaskController extends ExtendedController
 
     #[Route('/{id}/inspect/reject', name: 'club_subtask_inspect_reject', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(SubTaskVoter::INSPECT, 'subTask')]
-    public function inspectReject(SubTask $subTask, Request $request): Response
+    public function inspectReject(#[MapEntity(expr: self::SUBTASK_OF_TASK)] SubTask $subTask, Request $request): Response
     {
         $task = $subTask->getTask();
         $form = $this->createForm(ActivityFormType::class, null, [
@@ -528,7 +531,7 @@ class SubTaskController extends ExtendedController
 
     #[Route('/{id}/cancel', name: 'club_subtask_cancel', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(SubTaskVoter::CANCEL, 'subTask')]
-    public function cancel(SubTask $subTask, Request $request): Response
+    public function cancel(#[MapEntity(expr: self::SUBTASK_OF_TASK)] SubTask $subTask, Request $request): Response
     {
 
         $form = $this->createForm(ActivityFormType::class, null, [
@@ -553,7 +556,7 @@ class SubTaskController extends ExtendedController
 
     #[Route('/{id}/reopen', name: 'club_subtask_reopen', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(SubTaskVoter::REOPEN, 'subTask')]
-    public function reopen(SubTask $subTask, Request $request): Response
+    public function reopen(#[MapEntity(expr: self::SUBTASK_OF_TASK)] SubTask $subTask, Request $request): Response
     {
         $task = $subTask->getTask();
 
@@ -594,17 +597,10 @@ class SubTaskController extends ExtendedController
     }
 
     #[Route('/{id}/toggle-priority', name: 'club_subtask_toggle_priority', methods: ['POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('MANAGE')]
-    public function togglePriority(SubTask $subTask): Response
+    #[IsGranted('MANAGE', 'subTask')]
+    public function togglePriority(#[MapEntity(expr: self::SUBTASK_OF_TASK)] SubTask $subTask): Response
     {
-        $club = $this->clubResolver->resolve();
         $task = $subTask->getTask();
-
-        // Check user has access to this task's club
-        if (!$this->getUser()->hasAccessToClub($club) || $task->getClub() !== $club) {
-            $this->addFlash('error', 'accessDenied');
-            return $this->redirectToRoute('club_tasks');
-        }
 
         // Toggle priority
         $newPriority = !$subTask->isPriority();
@@ -622,7 +618,7 @@ class SubTaskController extends ExtendedController
 
     #[Route('/{id}/comment', name: 'club_subtask_comment', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(SubTaskVoter::COMMENT, 'subTask')]
-    public function addComment(SubTask $subTask, Request $request): Response
+    public function addComment(#[MapEntity(expr: self::SUBTASK_OF_TASK)] SubTask $subTask, Request $request): Response
     {
 
         $form = $this->createForm(ActivityFormType::class);

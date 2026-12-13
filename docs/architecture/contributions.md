@@ -23,7 +23,7 @@
 
 - `Form/SubTaskCompleteFormType` porte la collection `contributions`, avec `Form/ContributionItemType` pour chaque ligne, et le valideur `doneBy` quand l'option `with_done_by` vaut `true`. `templates/club/task/subtask/timeSpentPanel.html.twig` l'affiche.
 - Le formulaire part vers `club_subtask_contribution_save`. Le bouton **Clôturer la sous-tâche** le détourne vers `club_subtask_complete` par `formaction`.
-- `ContributionController::save` répond 404 pour une sous-tâche d'un autre club que celui du sous-domaine, même à un membre des deux clubs.
+- `ContributionController::save` répond 404 pour une sous-tâche d'un autre club que celui du sous-domaine, même à un membre des deux clubs, ou d'une autre tâche que `taskId`. Voir `docs/architecture/securite.md`.
 - `ContributionController::save` (`club_subtask_contribution_save`, POST) relit le formulaire sans valideur (`with_done_by: false`, `allow_extra_fields`), puis appelle `Service/Maintenance/ContributionManager::save()`.
 - `SubTaskController::complete` (`club_subtask_complete`) enregistre la liste et clôture. Sans contribution, il note 1 h pour le valideur. Il appelle aussi `ContributionManager::reattachStored()`.
 - Limite connue : le formulaire relie une ligne enregistrée à sa contribution par sa position dans la liste (`createdAt DESC`). Si un autre membre enregistre entre l'affichage et l'envoi, les positions glissent, et un temps peut passer sur la ligne d'un autre membre. Le risque reste faible.

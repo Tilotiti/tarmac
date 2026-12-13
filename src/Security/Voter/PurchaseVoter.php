@@ -5,6 +5,7 @@ namespace App\Security\Voter;
 use App\Entity\Enum\PurchaseStatus;
 use App\Entity\Purchase;
 use App\Entity\User;
+use App\Service\ClubResolver;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -22,7 +23,8 @@ class PurchaseVoter extends Voter
     public const COMMENT = 'PURCHASE_COMMENT';
 
     public function __construct(
-        private readonly Security $security
+        private readonly Security $security,
+        private readonly ClubResolver $clubResolver,
     ) {
     }
 
@@ -51,6 +53,9 @@ class PurchaseVoter extends Voter
         if (!$user instanceof User) {
             return false;
         }
+
+        // Hors de son sous-domaine, l'objet n'existe pas : 404, avant tout rôle, même pour un admin
+        $this->clubResolver->assertCurrent($subject->getClub());
 
         // Admins have access to everything
         if ($user->isAdmin()) {
